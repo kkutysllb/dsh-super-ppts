@@ -146,11 +146,15 @@ export const inject = ['slots', 'locale', 'sessions', 'uiConversation', 'uiWorks
 
 /**
  * 设置页导航图标标记（与 lib/client.js 的 registerSettingsNavIcon 同构）：
- * 按本地化文案找到 [role="dialog"] nav button 中本插件的行并打标记，
+ * 按本地化文案找到 [role="dialog"] nav button 中本插件的行并打标记，同时给
+ * 宿主的图标容器打 {@link NAV_ICON_MARKER}（新版宿主把图标包在 span.navIcon 里，
+ * 旧的「隐藏直接子 svg」不再命中，会与 ::before 各画一个图标）。
  * MutationObserver 跟随语言切换与弹窗重开；返回的 disposer 清除全部标记。
  * 缺 DOM/Observer 时为空操作。
  */
 export const NAV_MARKER = 'data-dsh-super-ppts-settings-nav'
+/** 宿主图标容器标记：直接 svg（老宿主）与 span.navIcon（3.1.9+）统一由 CSS 隐藏。 */
+export const NAV_ICON_MARKER = 'data-dsh-super-ppts-nav-icon'
 
 export function registerSettingsNavIcon(label: () => string): () => void {
   if (typeof document === 'undefined' || typeof MutationObserver === 'undefined') return () => {}
@@ -162,8 +166,19 @@ export function registerSettingsNavIcon(label: () => string): () => void {
     const buttons = document.querySelectorAll('[role="dialog"] nav button')
     for (const button of buttons) {
       const matches = current.length > 0 && (button.textContent || '').trim() === current
-      if (matches) button.setAttribute(NAV_MARKER, '')
-      else button.removeAttribute(NAV_MARKER)
+      // 先清掉上一轮的图标标记：宿主可能复用按钮节点、只换掉子元素。
+      for (const stale of button.querySelectorAll('[' + NAV_ICON_MARKER + ']')) stale.removeAttribute(NAV_ICON_MARKER)
+      if (!matches) {
+        button.removeAttribute(NAV_MARKER)
+        continue
+      }
+      button.setAttribute(NAV_MARKER, '')
+      // 图标容器：老宿主是直接 <svg>（自带 querySelector 不含自身，交给 CSS 通道），
+      // 新宿主是内部含 svg 的无文本首个子元素。
+      const glyph = button.firstElementChild
+      if (glyph !== null && (glyph.textContent || '').trim() === '' && glyph.querySelector('svg') !== null) {
+        glyph.setAttribute(NAV_ICON_MARKER, '')
+      }
     }
   }
   sync()
@@ -172,8 +187,8 @@ export function registerSettingsNavIcon(label: () => string): () => void {
   return () => {
     disposed = true
     observer.disconnect()
-    const marked = document.querySelectorAll('[' + NAV_MARKER + ']')
-    for (const element of marked) element.removeAttribute(NAV_MARKER)
+    for (const element of document.querySelectorAll('[' + NAV_MARKER + ']')) element.removeAttribute(NAV_MARKER)
+    for (const element of document.querySelectorAll('[' + NAV_ICON_MARKER + ']')) element.removeAttribute(NAV_ICON_MARKER)
   }
 }
 
