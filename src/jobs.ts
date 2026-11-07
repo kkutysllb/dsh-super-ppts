@@ -502,15 +502,57 @@ export function approveGate(jobId: string, gateId: GateId, actor = 'user', note?
   return saveJob(job)
 }
 
+/** 用户驳回后的修改工单：G4/G5 回到 build，G1 回到 plan；G0 只等用户补 Brief。 */
+function scheduleUserRevision(job: Job, gateId: GateId, note: string): void {
+  const reason = note.trim() === '' ? '用户未填写具体原因，请按 Brief 与验收标准自查后修改。' : note.trim()
+  const isPlan = gateId === 'G1'
+  const title = isPlan ? '按 G1 驳回意见修订规划' : '按 ' + gateId + ' 驳回意见修改'
+  const artifacts = job.artifacts.map(item => '- ' + item.kind + ' v' + item.revision + '：' + item.path).join('\n')
+  const prompt = [
+    '【流水线工单】用户在 ' + gateId + ' 驳回了当前交付。',
+    '',
+    '驳回原因 / 修改要求：',
+    reason,
+    '',
+    '当前产物：',
+    artifacts === '' ? '（暂无）' : artifacts,
+    '',
+    'Brief：',
+    JSON.stringify(job.brief, null, 2),
+    '',
+    isPlan
+      ? '请按驳回意见修订页面规划/大纲，提交新版本后停下等待用户确认；不要直接生成 PPTX。'
+      : '请基于现有产物按意见修改，不要整份重做；修改后重新生成并登记新 revision（ppts_job action=artifact），再 action=complete。模板任务继续遵守 ppts_contract 与 sp:<role> 标签。',
+  ].join('\n')
+  const existing = job.workorders.find(item => item.status !== 'done' && item.status !== 'cancelled' && item.stage === (isPlan ? 'plan' : 'build') && item.title === title)
+  if (existing === undefined) {
+    createWorkOrderInternal(job, {
+      role: isPlan ? 'planner' : 'builder',
+      stage: isPlan ? 'plan' : 'build',
+      title,
+      prompt,
+      acceptance: isPlan ? ['规划修订已提交', '等待用户再次确认'] : ['按驳回意见修改完成', '新 revision 已登记', '结构/规范门由宿主复跑'],
+    })
+  }
+  job.status = 'active'
+  job.stage = isPlan ? 'plan' : 'build'
+  appendEvent(job, 'revision.requested', { gateId, note: reason })
+}
+
 export function rejectGate(jobId: string, gateId: GateId, note?: string): Job {
   const job = requireJob(jobId)
   const gate = job.gates[gateId]
   if (gate === undefined) throw new JobStoreError('bad-request', '未知闸门：' + gateId)
   if (gate.kind !== 'user') throw new JobStoreError('bad-request', '机器闸门只能由宿主拒绝：' + gateId)
+  const reason = String(note ?? '').trim()
   gate.status = 'rejected'
-  if (note !== undefined) gate.note = note
-  job.status = 'waiting-user'
-  appendEvent(job, 'gate.rejected', { gateId })
+  if (reason !== '') gate.note = reason
+  appendEvent(job, 'gate.rejected', { gateId, note: reason || undefined })
+  if (gateId === 'G4' || gateId === 'G5' || gateId === 'G1') {
+    scheduleUserRevision(job, gateId, reason)
+  } else {
+    job.status = 'waiting-user'
+  }
   return saveJob(job)
 }
 

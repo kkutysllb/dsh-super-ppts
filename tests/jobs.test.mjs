@@ -99,6 +99,22 @@ test('workorders dedupe and serialize', () => {
   assert.equal(jobs.requireJob(job.id).workorders.find(item => item.id === b.id).status, 'running')
 })
 
+test('user rejection creates a revision work order and returns to build', () => {
+  const job = newJob()
+  jobs.approveGate(job.id, 'G0'); jobs.approveGate(job.id, 'G1')
+  jobs.recordGateChecks(job.id, 'G2', [{ id: 'structure', status: 'PASS' }])
+  jobs.recordGateChecks(job.id, 'G3', [{ id: 'conformance', status: 'PASS' }])
+  const rejected = jobs.rejectGate(job.id, 'G4', '第 3 页图表与结论不一致；标题字号统一 18pt')
+  assert.equal(rejected.gates.G4.status, 'rejected')
+  assert.equal(rejected.gates.G4.note, '第 3 页图表与结论不一致；标题字号统一 18pt')
+  assert.equal(rejected.stage, 'build')
+  assert.equal(rejected.nextAction.kind, 'workorder')
+  const revision = rejected.workorders.find((item) => item.title.includes('G4 驳回意见'))
+  assert.ok(revision)
+  assert.ok(revision.prompt.includes('第 3 页图表与结论不一致'))
+  assert.equal(revision.role, 'builder')
+})
+
 test('job model is persisted', () => {
   const job = jobs.createJob({ title: 'M', brief: { topic: 't', format: 'pptx' }, workspace: { id: 'w', name: 'w', path: '/tmp' }, model: { provider: 'deepseek', model: 'deepseek-chat', label: 'DeepSeek · Chat' } })
   assert.equal(job.model.provider, 'deepseek')

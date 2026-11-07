@@ -693,3 +693,11 @@ delivery.accept
 - 新增模型选择：读取引擎 modelDirectories catalog（provider·model），选中项随 jobs.create 落库；派出工单时 sendToChatV4 将选择应用到承载工单的会话（失败只降级，不阻断派单）；
 - 旧宿主/DSH 无 modelDirectories 时选择器自动隐藏，不影响创建；
 - 验证：Node 39/39、Python 7/7、smoke 通过。
+
+
+## 23. 驳回闭环（2026-11-07）
+
+- G4/G5/G1 的「驳回」不再是空动作：先弹原因/修改要求编辑器（可点快捷原因，必填），提交后写 gate.note，并由宿主生成修改工单（G4/G5 → builder+build，G1 → planner+plan），回到 build/plan；
+- 工单 prompt 带驳回原因、当前产物路径、Brief 与「不要整份重做、登记新 revision」要求；Job 详情的自动派单 effect 直接把工单投给 Agent；
+- 新 revision 落盘会重置 G3/G4/G5；Job 详情在 G2/G3 就绪时自动跑 QC（失败保留手动重试入口），QC 通过后回到 G4，流程闭环；
+- 验证：Node 40/40、Python 7/7、smoke 通过。
