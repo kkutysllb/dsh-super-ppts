@@ -17,6 +17,8 @@
     "src/templates.ts",
     "src/routes.ts",
     "src/builtin-templates.ts",
-    "src/tasks.ts"
+    "src/tasks.ts",
+    "src/python.ts",
+    "src/contracts.ts"
   ]
 }

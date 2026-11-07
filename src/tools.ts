@@ -15,7 +15,6 @@
  * 工程红线：所有外部进程一律 execFile 参数数组（禁 shell 字符串拼接）、带
  * timeout、固定 cwd 到插件包根。
  */
-import { execFile } from 'node:child_process'
 import { existsSync, statSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { packageRoot } from './paths.js'
@@ -26,6 +25,7 @@ import {
   type TemplateRecord,
 } from './templates.js'
 import { BUILTIN_TEMPLATES, type BuiltinTemplate } from './builtin-templates.js'
+import { findPython, runOne } from './python.js'
 import {
   TaskStoreError,
   addArtifact,
@@ -46,34 +46,7 @@ export { packageRoot }
 const COMPILER_SCRIPT = resolve(packageRoot, 'compiler', 'build_pptx.py')
 const RENDER_SCRIPT = resolve(packageRoot, 'skills', 'ppts-pptx', 'scripts', 'render_pptx.py')
 
-interface PythonCandidate {
-  cmd: string
-  args: readonly string[]
-}
-
-const PYTHON_CANDIDATES: readonly PythonCandidate[] = [
-  { cmd: 'python3', args: [] },
-  { cmd: 'python', args: [] },
-  { cmd: 'py', args: ['-3'] },
-]
-
-function runOne(cmd: string, args: readonly string[], timeoutMs: number): Promise<{ ok: boolean; stdout: string; stderr: string }> {
-  return new Promise((resolvePromise) => {
-    // maxBuffer 显式放宽（默认 1MB）：--check 报告/渲染输出超长时不至于误判失败
-    execFile(cmd, [...args], { timeout: timeoutMs, cwd: packageRoot, maxBuffer: 10 * 1024 * 1024 }, (error, stdout, stderr) => {
-      resolvePromise({ ok: !error, stdout: String(stdout ?? ''), stderr: String(stderr ?? error?.message ?? '') })
-    })
-  })
-}
-
-/** 依次探测候选 Python（py -3 → python3 → python），返回第一个可执行者。 */
-export async function findPython(): Promise<PythonCandidate | null> {
-  for (const candidate of PYTHON_CANDIDATES) {
-    const probe = await runOne(candidate.cmd, [...candidate.args, '--version'], 10_000)
-    if (probe.ok && /python/i.test(probe.stdout + probe.stderr)) return candidate
-  }
-  return null
-}
+export { findPython } from './python.js'
 
 export interface PptsCheckResult {
   ok: boolean

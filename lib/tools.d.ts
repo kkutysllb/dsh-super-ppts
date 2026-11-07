@@ -3,12 +3,7 @@ import { type PptsPrefs } from './templates.js';
 import { type BuiltinTemplate } from './builtin-templates.js';
 import { type OutlinePage, type TaskHistoryInsights, type TaskStatus } from './tasks.js';
 export { packageRoot };
-interface PythonCandidate {
-    cmd: string;
-    args: readonly string[];
-}
-/** 依次探测候选 Python（py -3 → python3 → python），返回第一个可执行者。 */
-export declare function findPython(): Promise<PythonCandidate | null>;
+export { findPython } from './python.js';
 export interface PptsCheckResult {
     ok: boolean;
     message: string;
