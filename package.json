@@ -11,7 +11,8 @@
     "smoke": "node scripts/smoke-plugin.mjs",
     "prepack": "npm run build && npm run smoke",
     "sync:mirror": "node scripts/sync-to-dsh-plugins.mjs",
-    "sync:check": "node scripts/sync-to-dsh-plugins.mjs --check"
+    "sync:check": "node scripts/sync-to-dsh-plugins.mjs --check",
+    "test:unit": "node --test tests/*.test.mjs"
   },
   "main": "lib/index.js",
   "types": "lib/index.d.ts",

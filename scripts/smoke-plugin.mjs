@@ -1242,8 +1242,9 @@ const enDict = () => (dictCalls.find((d) => d.ns === 'superPpts') || {}).dicts?.
 // + validateJsonSchemaValue——type 数组会让插件树加载失败、引擎无法启动），
 // 运行时不在时退回手写静态遍历。
 {
-  const { pptsCheckTool, pptsRenderTool, pptsTemplatesTool, pptsTaskTool } = await import('../lib/tools.js')
-  const tools = [pptsCheckTool, pptsRenderTool, pptsTemplatesTool, pptsTaskTool]
+  const { pptsCheckTool, pptsContractTool, pptsRenderTool, pptsTemplatesTool, pptsTaskTool } = await import('../lib/tools.js')
+  const tools = [pptsCheckTool, pptsRenderTool, pptsTemplatesTool, pptsContractTool, pptsTaskTool]
+  check('ppts_contract 工具已注册（模板排版契约）', pptsContractTool.name === 'ppts_contract')
   let validator = null
   try {
     const dshTools = await import(RUNTIME_NODE_MODULES + '/@deepseek-ai/dsh-tools/lib/index.js')
@@ -1287,6 +1288,14 @@ const enDict = () => (dictCalls.find((d) => d.ns === 'superPpts') || {}).dicts?.
     }
     check('工具 schema 全部单一 type（手写遍历兜底）', violations.length === 0, violations.join('; ').slice(0, 200))
   }
+}
+
+// 模板一致性硬门：源码/技能锚点（行为单测在 tests/，smoke 只保证接线未漂移）
+{
+  const toolsSource = readFileSync(join(packageRoot, 'src', 'tools.ts'), 'utf8')
+  check('ppts_task done 接到模板一致性门', toolsSource.includes('runTemplateGate') && toolsSource.includes("code: 'qc-blocked'"))
+  const skill = readFileSync(join(packageRoot, 'skills', 'ppts-pptx', 'SKILL.md'), 'utf8')
+  check('SKILL.md 要求读契约 + 过一致性门', skill.includes('ppts_contract') && skill.includes('check_template_conformance.py'))
 }
 
 // ppts_task 状态桥行为：阶段上报 / 大纲提交即停 / 确认可见 / 产物登记 / 失败记录
