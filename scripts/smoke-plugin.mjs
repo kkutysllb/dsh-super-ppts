@@ -1979,6 +1979,7 @@ const enDict = () => (dictCalls.find((d) => d.ns === 'superPpts') || {}).dicts?.
   check('默认落在工作区任务列表（不再默认新建表单）', renderedByClass(tree, 'sp-view-jobs').length === 1)
   check('工作区创建走 Job + G0 立项（startJob 桥）', clientSource.includes('function startJob') && clientSource.includes('jobs.create') && clientSource.includes('gates.approve'))
   check('流水线素材上传路由已接线', clientSource.includes('/super-ppts/jobs/material-upload'))
+  check('历史任务删除已接线（确认 + tasks.delete + 行内按钮）', clientSource.includes('sp-history-delete') && clientSource.includes('tasks.delete') && clientSource.includes('historyDeleteConfirm'))
   check('面板壳不存在嵌套自建侧边栏/全屏容器',
     renderedByClass(tree, 'sp-sidebar').length === 0 && renderedByClass(tree, 'sp-fullscreen').length === 0)
 }
