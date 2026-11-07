@@ -51,6 +51,15 @@ export interface JobGate {
   note?: string
 }
 
+export interface JobMaterial {
+  id: string
+  name: string
+  size: number
+  status: 'pending' | 'ready' | 'error'
+  path?: string
+  createdAt: string
+}
+
 export interface JobArtifact {
   id: string
   kind: ArtifactKind
@@ -101,6 +110,7 @@ export interface Job {
   sessionId?: string
   gates: Record<GateId, JobGate>
   artifacts: JobArtifact[]
+  materials: JobMaterial[]
   workorders: WorkOrder[]
   repairCycles: number
   nextAction: NextAction
@@ -195,6 +205,7 @@ export function loadJob(id: string): Job | null {
     const parsed: unknown = JSON.parse(readFileSync(file, 'utf8'))
     if (!isJobShape(parsed)) return null
     const job = parsed as Job
+    if (!Array.isArray(job.materials)) job.materials = []
     job.nextAction = computeNextAction(job)
     return job
   } catch {
@@ -252,6 +263,7 @@ export function createJob(input: CreateJobInput): Job {
     sessionId: input.sessionId,
     gates: emptyGates(),
     artifacts: [],
+    materials: [],
     workorders: [],
     repairCycles: 0,
     nextAction: { kind: 'gate', gateId: 'G0' },
@@ -281,6 +293,25 @@ export function setJobStage(jobId: string, stage: JobStage): Job {
   const job = requireJob(jobId)
   job.stage = stage
   appendEvent(job, 'job.stage', { stage })
+  return saveJob(job)
+}
+
+/* ── 素材 ── */
+
+export function addJobMaterial(jobId: string, input: { name: string; size?: number; path?: string; status?: JobMaterial['status'] }): Job {
+  const job = requireJob(jobId)
+  const name = String(input.name ?? '').trim()
+  if (name === '') throw new JobStoreError('bad-request', '素材名称不能为空')
+  const material: JobMaterial = {
+    id: 'mat-' + randomBytes(4).toString('hex'),
+    name,
+    size: Number(input.size ?? 0),
+    status: input.status ?? 'ready',
+    path: input.path,
+    createdAt: nowIso(),
+  }
+  job.materials.push(material)
+  appendEvent(job, 'material.added', { materialId: material.id, name })
   return saveJob(job)
 }
 
@@ -347,6 +378,7 @@ export function recordGateChecks(jobId: string, gateId: GateId, checks: JobGateC
     if (gateId === 'G3') return scheduleRepair(job, gate)
     job.status = 'waiting-user'
   } else {
+    if (gateId === 'G2') closeStageWorkOrders(job, ['build'], 'artifact passed G2')
     if (gateId === 'G3') closeRepairWorkOrders(job, 'corrected artifact passed conformance')
     job.stage = STAGE_AFTER_GATE[gateId]
     job.status = 'active'
@@ -363,6 +395,43 @@ function closeRepairWorkOrders(job: Job, reason: string): void {
       workorder.result = { summary: reason }
     }
   }
+}
+
+function closeStageWorkOrders(job: Job, stages: readonly JobStage[], reason: string): void {
+  for (const workorder of job.workorders) {
+    if ((workorder.status === 'queued' || workorder.status === 'running') && stages.includes(workorder.stage)) {
+      workorder.status = 'done'
+      workorder.finishedAt = nowIso()
+      workorder.result = { summary: reason }
+    }
+  }
+}
+
+/** G0 批准后派规划工单；G1 批准后派生成工单（已有则不重复）。 */
+function ensureStageWorkOrder(job: Job, gateId: GateId): WorkOrder | null {
+  if (gateId === 'G0') {
+    const existing = job.workorders.find(item => item.stage === 'plan' && item.role === 'planner' && item.status !== 'cancelled')
+    if (existing !== undefined) return existing
+    return createWorkOrderInternal(job, {
+      role: 'planner',
+      stage: 'plan',
+      title: '立项与页面规划',
+      prompt: '【流水线工单】请基于 Brief 产出：1) 确认的受众/场景/页数/风格；2) 逐页大纲（title/purpose/bullets/pageType）；3) 视觉方向与模板契约使用方式。不要开始生成 PPTX。\n\nBrief:\n' + JSON.stringify(job.brief, null, 2) + '\\n\\n素材:\\n' + JSON.stringify(job.materials, null, 2),
+      acceptance: ['Brief 要素齐全', '逐页大纲完整', '视觉方向可执行'],
+    })
+  }
+  if (gateId === 'G1') {
+    const existing = job.workorders.find(item => item.stage === 'build' && item.role === 'builder' && item.status !== 'cancelled')
+    if (existing !== undefined) return existing
+    return createWorkOrderInternal(job, {
+      role: 'builder',
+      stage: 'build',
+      title: '按大纲生成演示文稿',
+      prompt: '【流水线工单】按已确认的页面规划生成演示文稿。模板任务先 ppts_contract 读取契约，所有文本 shape 打 sp:<role> 标签；产物用 ppts_job action=artifact 登记，然后用 action=complete 回执。机器闸门由宿主判定。',
+      acceptance: ['产物已登记', '结构/排版/模板一致性门由宿主执行'],
+    })
+  }
+  return null
 }
 
 function scheduleRepair(job: Job, gate: JobGate): Job {
@@ -415,8 +484,10 @@ export function approveGate(jobId: string, gateId: GateId, actor = 'user', note?
     job.status = 'delivered'
     job.stage = 'delivery'
   } else {
+    if (gateId === 'G1') closeStageWorkOrders(job, ['plan'], 'plan approved')
     job.status = 'active'
     job.stage = STAGE_AFTER_GATE[gateId]
+    if (gateId === 'G0' || gateId === 'G1') ensureStageWorkOrder(job, gateId)
   }
   return saveJob(job)
 }

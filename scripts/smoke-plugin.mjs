@@ -68,7 +68,7 @@ check('路由已注册（api + upload + tasks/upload + thumb + builtin-thumb）'
   routes.has('/super-ppts/api/*') && routes.has('/super-ppts/upload') && routes.has('/super-ppts/tasks/upload')
     && routes.has('/super-ppts/templates/thumb/*') && routes.has('/super-ppts/templates/builtin-thumb/*')
     && routes.has('/super-ppts/jobs/artifact-upload'))
-check('effect 已登记', effects.length === 6)
+check('effect 已登记', effects.length === 7)
 
 async function callApi(method, payload) {
   const handler = routes.get('/super-ppts/api/*')
@@ -1211,7 +1211,7 @@ const enDict = () => (dictCalls.find((d) => d.ns === 'superPpts') || {}).dicts?.
   const jobsView = hooks.makeJobsView(t, { onOpen: () => {}, onCreated: () => {} })
   const jobsTree = renderTree(jobsView({}))
   const exactCount = (tree, name) => collectElements(tree).filter(element => String(element?.props?.className ?? '').split(/\s+/).includes(name)).length
-  check('流水线列表渲染：表单 + 列表根', byClass(jobsTree, 'sp-view-jobs').length === 1 && exactCount(jobsTree, 'sp-job-form') === 1 && byClass(jobsTree, 'sp-job-list').length === 1, `form=${exactCount(jobsTree, 'sp-job-form')} list=${byClass(jobsTree, 'sp-job-list').length}`)
+  check('工作区列表渲染：jobs + history 两个列表根（不再有内嵌新建表单）', byClass(jobsTree, 'sp-view-jobs').length === 1 && exactCount(jobsTree, 'sp-job-form') === 0 && byClass(jobsTree, 'sp-job-list').length >= 2, `form=${exactCount(jobsTree, 'sp-job-form')} list=${byClass(jobsTree, 'sp-job-list').length}`)
 
   const gates = {}
   for (const gateId of ['G0', 'G1', 'G2', 'G3', 'G4', 'G5']) {
@@ -1972,11 +1972,13 @@ const enDict = () => (dictCalls.find((d) => d.ns === 'superPpts') || {}).dicts?.
   const tree = panel.component({ useWorkspaces: (selector) => selector({ items: [], phase: 'ready' }) })
   // 断言走渲染入口：stub React 不调用函数组件，子组件内部结构（sp-tabs / 视图根类名）
   // 只有先 renderTree 展开才可见。
-  check('面板壳渲染出视图切换（新建任务 / 最近任务）',
-    renderedByClass(tree, 'sp-tabs').length === 1
-      && renderedText(renderedByClass(tree, 'sp-tabs')[0]).includes('newTask')
-      && renderedText(renderedByClass(tree, 'sp-tabs')[0]).includes('recent'))
-  check('默认落在新建任务视图', renderedByClass(tree, 'sp-view-new-task').length === 1)
+  check('单一工作区头替代三 tab（无 sp-tabs，有 workspace head）',
+    renderedByClass(tree, 'sp-tabs').length === 0
+      && renderedByClass(tree, 'sp-workspace-head').length >= 1,
+    `tabs=${renderedByClass(tree, 'sp-tabs').length} head=${renderedByClass(tree, 'sp-workspace-head').length} jobs=${renderedByClass(tree, 'sp-view-jobs').length}`)
+  check('默认落在工作区任务列表（不再默认新建表单）', renderedByClass(tree, 'sp-view-jobs').length === 1)
+  check('工作区创建走 Job + G0 立项（startJob 桥）', clientSource.includes('function startJob') && clientSource.includes('jobs.create') && clientSource.includes('gates.approve'))
+  check('流水线素材上传路由已接线', clientSource.includes('/super-ppts/jobs/material-upload'))
   check('面板壳不存在嵌套自建侧边栏/全屏容器',
     renderedByClass(tree, 'sp-sidebar').length === 0 && renderedByClass(tree, 'sp-fullscreen').length === 0)
 }
@@ -2006,7 +2008,15 @@ const enDict = () => (dictCalls.find((d) => d.ns === 'superPpts') || {}).dicts?.
   }
   loadedModule.apply(ctxStub)
   const panel = registrations.find(r => r.options.name === 'main')
-  const tree = panel.component({
+  const tree = loadedModule.__testHooks.makeNewTaskView((key) => key, {
+    onCreated() {},
+    tasks: [],
+    useWorkspaces: (selector) => selector({
+      items: [{ workspaceId: 'ws1', path: '/tmp/ws1', title: '季度汇报', sessionIds: [] }],
+      phase: 'ready',
+    }),
+    bridges: { createTask: async () => ({ phase: 'waiting-launch', task: { id: 'task-smoke-1' } }) },
+  })({
     useWorkspaces: (selector) => selector({
       items: [{ workspaceId: 'ws1', path: '/tmp/ws1', title: '季度汇报', sessionIds: [] }],
       phase: 'ready',
@@ -2124,7 +2134,11 @@ const enDict = () => (dictCalls.find((d) => d.ns === 'superPpts') || {}).dicts?.
   }
   loadedModule.apply(ctxStub)
   const panel = registrations.find(r => r.options.name === 'main')
-  const tree = panel.component({})
+  const tree = loadedModule.__testHooks.makeNewTaskView((key) => key, {
+    onCreated() {},
+    tasks: [],
+    bridges: { createTask: async () => ({ phase: 'waiting-launch', task: { id: 'task-smoke-1' } }) },
+  })({})
   // 模板选择器在展开「更多制作选项」后才出现（快速路径保持极简）
   const advancedToggle = byClass(tree, 'sp-advanced-toggle')[0]
   // 直接构造选择器组件的渲染结果做结构断言（不依赖交互模拟）
@@ -3427,7 +3441,7 @@ const enDict = () => (dictCalls.find((d) => d.ns === 'superPpts') || {}).dicts?.
     // 手动执行已注册的 effect（refreshTasks / 轮询；返回函数则调用其 cancel）
     const registered = hookLog.effects.slice(beforeEffects)
     for (const fn of registered) { try { const d = fn(); if (typeof d === 'function') d(); } catch { /* 断言型 effect 容错 */ } }
-    check('壳层渲染 tabs（新建任务/最近任务/流水线）', tabCount === 3)
+    check('壳层无并列 tab（单一工作区头）', tabCount === 0)
     check('effect 注册了 tasks.list 刷新（手动执行后命中 tasks.list）', shellApiCalls.some((c) => c.method === 'tasks.list'))
     check('壳层初始渲染不出现 sp-attention-hint（tasks=null → attentionEntries 空，提示行依赖列表数据）',
       byClass(panel, 'sp-attention-hint').length === 0)
@@ -3442,11 +3456,10 @@ const enDict = () => (dictCalls.find((d) => d.ns === 'superPpts') || {}).dicts?.
     check('轮询仅在详情视图注册（effect 含 view!==SP_VIEW_TASK 门且 view 参与 deps）',
       clientSource.includes('if (view !== SP_VIEW_TASK) return undefined;')
       && clientSource.includes('[view, active && active.id, active && active.status]'))
-    check('离开任务视图出口都走 leaveTaskView（定义 + 3 tab + backToRecent ≥5 调用点）', (() => {
+    check('离开任务视图出口都走 leaveTaskView（定义 + goWorkspace/goNew ≥2 调用点）', (() => {
       const calls = clientSource.match(/leaveTaskView\(\)/g) || []
-      return clientSource.includes('function leaveTaskView()') && calls.length >= 5
-        && /onClick: function \(\) \{ leaveTaskView\(\); setView\(SP_VIEW_NEW\)/.test(clientSource)
-        && /onClick: function \(\) \{ leaveTaskView\(\); setView\(SP_VIEW_RECENT\)/.test(clientSource)
+      return clientSource.includes('function leaveTaskView()') && calls.length >= 2
+        && clientSource.includes('function goWorkspace()') && clientSource.includes('function goNew()')
     })())
     // 滚动兜底（实机反馈：宿主 main 容器裁剪内容且不可滚，展开卡片后够不着下方）
     check('面板根 CSS 自滚：height:100% + overflow-y:auto（宿主给定高度时生效）',

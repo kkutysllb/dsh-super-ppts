@@ -1275,3 +1275,8 @@ export function apply(ctx: PptsClientContext): void {
 export const SP_VIEW_JOBS = 'jobs'
 export function makeJobsView(t: unknown, options: Record<string, unknown>): unknown { return null }
 export function makeJobDetailView(t: unknown, options: Record<string, unknown>): unknown { return null }
+
+/* 单一工作区（2026-11-07 收敛）：不再有「新建任务 / 最近任务 / 流水线」三个并列 tab；
+ * 默认落 makeJobsView（Jobs + 历史任务），主按钮「新建制作」进 makeNewTaskView，
+ * 创建走 startJob（jobs.create → 素材上传 → gates.approve G0）后直接进 Job 详情。
+ * 旧 task 只在「历史任务」中只读打开，不再新建。 */

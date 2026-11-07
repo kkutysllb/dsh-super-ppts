@@ -27,6 +27,14 @@ export interface JobGate {
     approvedAt?: string;
     note?: string;
 }
+export interface JobMaterial {
+    id: string;
+    name: string;
+    size: number;
+    status: 'pending' | 'ready' | 'error';
+    path?: string;
+    createdAt: string;
+}
 export interface JobArtifact {
     id: string;
     kind: ArtifactKind;
@@ -77,6 +85,7 @@ export interface Job {
     sessionId?: string;
     gates: Record<GateId, JobGate>;
     artifacts: JobArtifact[];
+    materials: JobMaterial[];
     workorders: WorkOrder[];
     repairCycles: number;
     nextAction: NextAction;
@@ -102,6 +111,12 @@ export declare function createJob(input: CreateJobInput): Job;
 export declare function requireJob(id: string): Job;
 export declare function setJobStatus(jobId: string, status: JobStatus, reason?: string): Job;
 export declare function setJobStage(jobId: string, stage: JobStage): Job;
+export declare function addJobMaterial(jobId: string, input: {
+    name: string;
+    size?: number;
+    path?: string;
+    status?: JobMaterial['status'];
+}): Job;
 export declare function addJobArtifact(jobId: string, input: {
     kind: ArtifactKind;
     path: string;

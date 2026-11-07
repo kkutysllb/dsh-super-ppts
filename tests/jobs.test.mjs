@@ -34,9 +34,10 @@ test('user gates advance stages; machine gates cannot be approved by user', () =
   const job = newJob()
   jobs.approveGate(job.id, 'G0')
   assert.equal(jobs.requireJob(job.id).stage, 'plan')
-  assert.equal(jobs.requireJob(job.id).nextAction.gateId, 'G1')
+  assert.equal(jobs.requireJob(job.id).nextAction.kind, 'workorder')
   jobs.approveGate(job.id, 'G1')
   assert.equal(jobs.requireJob(job.id).stage, 'build')
+  assert.equal(jobs.requireJob(job.id).nextAction.kind, 'workorder')
   assert.throws(() => jobs.approveGate(job.id, 'G2'), /机器闸门/)
 })
 
@@ -47,8 +48,9 @@ test('G2 pass advances to conformance; G3 failure creates a repair workorder', (
   assert.equal(jobs.requireJob(job.id).stage, 'conformance')
   const repaired = jobs.recordGateChecks(job.id, 'G3', [{ id: 'conformance', status: 'FAIL' }], [{ page: 1, shape: 'sp:title', expected: 18, actual: 28 }])
   assert.equal(repaired.repairCycles, 1)
-  assert.equal(repaired.workorders.length, 1)
-  assert.equal(repaired.workorders[0].role, 'builder')
+  const repair = repaired.workorders.find((item) => item.title.startsWith('修复'))
+  assert.ok(repair)
+  assert.equal(repair.role, 'builder')
   assert.equal(repaired.nextAction.kind, 'workorder')
   assert.equal(jobs.requireJob(job.id).stage, 'build')
 })
@@ -76,7 +78,7 @@ test('G3 pass closes stale repair workorders and advances to G4', () => {
   jobs.approveGate(job.id, 'G0'); jobs.approveGate(job.id, 'G1')
   jobs.recordGateChecks(job.id, 'G2', [{ id: 'structure', status: 'PASS' }])
   const repaired = jobs.recordGateChecks(job.id, 'G3', [{ id: 'conformance', status: 'FAIL' }], [{ page: 1 }])
-  const woId = repaired.workorders[0].id
+  const woId = repaired.workorders.find((item) => item.title.startsWith('修复')).id
   const passed = jobs.recordGateChecks(job.id, 'G3', [{ id: 'conformance', status: 'PASS' }])
   assert.equal(passed.gates.G3.status, 'passed')
   assert.equal(passed.workorders.find(item => item.id === woId).status, 'cancelled')
@@ -95,6 +97,14 @@ test('workorders dedupe and serialize', () => {
   jobs.completeWorkOrder(job.id, a.id)
   jobs.claimWorkOrder(job.id, b.id)
   assert.equal(jobs.requireJob(job.id).workorders.find(item => item.id === b.id).status, 'running')
+})
+
+test('job materials are recorded on the job', () => {
+  const job = newJob()
+  const next = jobs.addJobMaterial(job.id, { name: '数据.xlsx', size: 123, path: '/tmp/x.xlsx', status: 'ready' })
+  assert.equal(next.materials.length, 1)
+  assert.equal(next.materials[0].name, '数据.xlsx')
+  assert.equal(jobs.requireJob(job.id).materials.length, 1)
 })
 
 test('artifacts bump revision, stale old ones, invalidate later gates', () => {
