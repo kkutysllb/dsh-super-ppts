@@ -1,0 +1,582 @@
+# dsh-super-ppts 制作流水线、QC 闸门与派单设计
+
+日期：2026-11-07
+状态：待用户评审
+范围：PPTX / HTML 两条交付线的「一次制作」全流程；本期以模板字号一致性为第一优先级。
+
+## 1. 摘要
+
+把现在的「面板发起、聊天执行、Agent 自觉上报」改造成「工单驱动、宿主验收、闸门阻断」的流水线：
+
+- 任务从表单升级为 Job（一次制作），带工件、revision、事件流；
+- 6 个阶段、6 个闸门，机器能判定的全部由宿主判定，用户只做审美与交付批准；
+- 模板规范在生成前物化为结构化契约，生成脚本必须消费契约，生成后逐层级机检；
+- 模板一致性门失败 → 自动修复 ≤3 轮 → 仍失败进入人工纠正门（上传纠正版、重检），**MUST 规则不允许放行**；
+- 派单采用单会话 + 工位工单队列（A 方案），工单有 owner、依赖、验收标准、交接单；
+- 用户可见的交付物必须 100% 通过全部门禁；「一次过门率」作为优化指标持续提升。
+
+## 2. 背景
+
+### 2.1 现状
+
+- 面板：sidebar.panellist → main keyed 任务面板，顶部「新建/最近」，详情按状态落大纲/进度/结果三视图（[lib/client.js](../lib/client.js) 1472-1709）。
+- 执行：新建任务落盘后把 Brief 投进聊天会话，Agent 通过 `ppts_task` 自报 stage/outline/artifact/done（[lib/tools.js](../lib/tools.js) 439-470）。
+- 状态：creating / waiting-launch / analyzing / waiting-outline / needs-input / building / reviewing / completed / failed / cancelled（[lib/tasks.js](../lib/tasks.js) 28-39）。
+- 现有 QC：`validate_pptx.py`、`check_typography.py`、`template_spec.py`、`render_pptx.py` 都有三态报告 + `--json` + 退出码，但只写在 SKILL.md 里靠 Agent 自觉；任务态没有验收证据。
+
+### 2.2 实机问题：模板字号不落实
+
+用户上传带字号规范的模板，交付物字号不对；需要再次强调、人工修改后才「参考完成」。
+
+复现（/usr/bin/python3 + python-pptx，spec 为标题 18pt / 正文 12pt）：
+
+| 实际 | 现有 `check_typography --spec` 结果 |
+|---|---|
+| 标题 28pt / 正文 20pt | `exit 0`；字号偏差只有 WARN |
+| 标题 12pt / 正文 18pt（层级颠倒） | `exit 0`；PASS「仅用 [12.0, 18.0]」 |
+
+### 2.3 根因
+
+1. Brief 只带模板 id/name/source，分层规则不进入任务（[lib/client.js](../lib/client.js) 1770-1775）。
+2. `constraints` 是模板描述 + 风格备注的散文拆句，不是模板文件解析结果（[lib/tools.js](../lib/tools.js) 170-182）。
+3. 真正的规范解析（`template_spec.py`）只有 Agent 自愿执行，产出不落盘、不进交接、不传给生成脚本。
+4. 现有排版门只比较「字号集合 ⊆ 规范集合」与最小字号，不做层级归属，不查上限；解析不到字号只 WARN（[skills/ppts-pptx/scripts/check_typography.py](../skills/ppts-pptx/scripts/check_typography.py) 89-165）。
+5. 完成无前置：`done` 不要求机检证据，artifact 不校验文件存在（[lib/tools.js](../lib/tools.js) 399-409、349-358）。
+6. 人工纠正没有入口：结果页是终态，用户改完文件无法回检、无法升版本。
+
+## 3. 目标与非目标
+
+### 3.1 目标
+
+- 一次制作的全过程在面板内可见、可操作、可追溯：阶段、工单、工件、闸门、证据。
+- 模板规范从「提示词」变成「契约 + 机器门」：生成前可见、生成中消费、生成后逐层级阻断。
+- 所有已知失败模式（结构、占位符、字体、字号、层级、渲染、交付登记）都有机器门或明确的人工门。
+- 交付物 100% 通过全部门禁；未过门的产物不可能被标记为 delivered/completed。
+- 自动修复优先，人工纠正兜底；Agent 不能给自己发合格证。
+
+### 3.2 非目标
+
+- 不做多工位独立会话（B 方案列为后续演进）。
+- 不做多用户/权限系统；仍是单用户本地面板。
+- 不重写现有 PPTX/HTML 技能；在技能之上加契约与门。
+- 不为内置模板造 .pptx 基底；内置模板仍走设计指引 + 通用排版门。
+
+### 3.3 反目标
+
+- 「有闸门但可一键放行」：MUST 规则不可放行。
+- 「Agent 自报 has passed」：机器证据必须由宿主产生。
+- 「过了门但产物不存在」：artifact 路径必须真实存在。
+- 「失败静默」：任何阻断都要有结构化原因、责任阶段和下一步。
+
+## 4. 已定决策
+
+| ID | 决策 | 来源 |
+|---|---|---|
+| D1 | 模板 MUST 规则严格阻断：不通过不能交付，人工只能改文件后重检 | 用户 2026-11-07 |
+| D2 | 执行模型 A：单会话 + 工位工单队列；B 多工位后续 | 本文建议，待评审 |
+| D3 | QC 权威在宿主：机器检查由宿主执行，Agent 不能判定通过 | 本文 |
+| D4 | 用户上传模板必须有模板契约；解析不出规则时禁止静默回落默认排版 | 本文 |
+| D5 | 闸门批准只属于用户；Agent 只能提交工件、工单和修复 | 本文 |
+| D6 | 本期每个 Job 串行执行工单；并行留给后续 | 本文 |
+| D7 | 旧任务保持可读；新流程只对新任务启用 | 本文 |
+
+## 5. 方案总览
+
+```
+立项 G0 ──▶ 规划 G1 ──▶ 生成 G2 ──▶ 规范门 G3 ──▶ 视觉门 G4 ──▶ 交付门 G5
+ 用户        用户         机器          机器          用户          用户
+ Brief       模板契约      产物存在      validate      PNG 全页       manifest
+ 验收表      页面规划      生成脚本      typography    用户确认      产物存在
+ 环境预检    视觉方向                    conformance                证据齐全
+                                        │ 失败
+                                        ▼
+                                  自动修复工单 ≤3 轮
+                                        │ 仍失败
+                                        ▼
+                                  人工纠正门 G3.5
+                                  （下载/手工改/上传重检）
+```
+
+- 每个阶段产出一个或多个带 revision 的工件；闸门只认工件与证据。
+- G3 是本期的核心：模板一致性由 `check_template_conformance.py` 逐层级判定。
+- 自动修复与人工纠正都产生新 revision，旧版本标 stale；任何版本都必须重跑全部门。
+
+## 6. 领域模型与存储
+
+### 6.1 目录
+
+```
+<DSH_HOME>/super-ppts/jobs/<jobId>/
+  job.json                 # 权威状态：stage/gates/currentWorkOrder/nextAction
+  brief.json               # Brief + 验收表 R1..Rn
+  plan.md                  # 页面规划 + 视觉方向
+  template-contract.json   # 模板契约快照（引用模板 id + hash）
+  outline-vN.json          # 页面大纲（已有能力，迁入 job）
+  build/
+    build.py               # 生成脚本（唯一可复现事实源）
+    artifacts.json         # 本轮产物清单
+  artifacts/
+    deck-rN.pptx
+    deck-rN.pdf
+    index-rN.html
+  qc/
+    env-rN.json
+    structure-rN.json
+    typography-rN.json
+    conformance-rN.json
+    render-rN/             # PNG + render.log
+  handoffs/
+    ho-*.json
+  workorders/
+    wo-*.json
+  events.jsonl             # 追加式事件
+  delivery/
+    manifest.json
+```
+
+### 6.2 Job
+
+```json
+{
+  "schemaVersion": 1,
+  "id": "job-xxxx",
+  "title": "...",
+  "format": "pptx | html",
+  "stage": "brief|plan|build|conformance|visual|delivery|blocked",
+  "status": "active|waiting-user|blocked|delivered|cancelled",
+  "brief": {"topic": "...", "audience": "...", "pageCount": 12, "templateId": "tpl-x"},
+  "templateContract": {"path": "...", "hash": "...", "status": "parsed|missing|stale"},
+  "revisions": {"artifact": 2, "outline": 3},
+  "gates": {"G0": {...}, "G1": {...}},
+  "currentWorkOrderId": "wo-...",
+  "nextAction": {"kind": "gate|workorder|manual|none", "targetId": "..."},
+  "workspace": {"id": "...", "name": "...", "path": "..."},
+  "sessionId": "session-...",
+  "createdAt": "...", "updatedAt": "..."
+}
+```
+
+### 6.3 Artifact
+
+```json
+{
+  "id": "art-...",
+  "kind": "pptx|pdf|html|png|report|script",
+  "path": "绝对路径（必须在 job 目录内或用户模板目录内）",
+  "revision": 2,
+  "sha256": "...",
+  "size": 12345,
+  "status": "ready|stale|missing",
+  "producedBy": "builder|host|user",
+  "createdAt": "..."
+}
+```
+
+规则：同名工件按 `kind+revision` 存储；新 revision 落盘后旧版标 stale；结果页默认展示最新 ready。
+
+### 6.4 Gate
+
+```json
+{
+  "id": "G3",
+  "stage": "conformance",
+  "status": "pending|ready|approved|rejected|blocked",
+  "checks": [
+    {"id": "structure", "status": "PASS|WARN|FAIL", "reportPath": "qc/structure-r2.json"},
+    {"id": "typography", "status": "PASS", "reportPath": "qc/typography-r2.json"},
+    {"id": "conformance", "status": "FAIL", "reportPath": "qc/conformance-r2.json"}
+  ],
+  "blockers": [
+    {"kind": "typography", "page": 3, "shape": "sp:title", "expected": "18pt 微软雅黑", "actual": "28pt 微软雅黑", "action": "rebuild"}
+  ],
+  "approvedBy": null,
+  "approvedAt": null,
+  "note": ""
+}
+```
+
+- 机器门的 status 由宿主根据报告计算，Schema 校验 + 路径存在校验后才写。
+- 用户门（G0/G1/G4/G5）只能由用户动作批准；Agent 工具无批准权限。
+- 严格阻断：G3 有 FAIL/UNVERIFIED 时，G4 不可进入，G5 不可交付；不存在 override 字段。
+
+### 6.5 Work Order（工单）
+
+```json
+{
+  "id": "wo-...",
+  "jobId": "job-...",
+  "role": "planner|builder|inspector|user",
+  "stage": "plan|build|conformance|visual|delivery",
+  "title": "...",
+  "prompt": "自包含工单正文（含交接摘要与验收标准）",
+  "inputs": [{"ref": "brief.json", "revision": 1}],
+  "acceptance": ["逐条可判定"],
+  "dependsOn": ["wo-..."],
+  "status": "queued|running|done|failed|cancelled|blocked",
+  "attempt": 1,
+  "handoffId": "ho-...",
+  "sessionId": "session-...",
+  "createdAt": "...", "startedAt": "...", "finishedAt": "..."
+}
+```
+
+规则：同一 Job 串行；依赖未完成不能开工；重复派单按 `jobId+stage+title` 去重；失败保留工单并记录原因。
+
+### 6.6 验收表
+
+`brief.json` 内嵌验收表，G0 由用户确认，G4/G5 逐条核对：
+
+```json
+{
+  "requirements": [
+    {"id": "R1", "text": "沉稳高级感", "evidence": "克制的色板、留白充足", "priority": "MUST", "pages": [1, 2]},
+    {"id": "R2", "text": "讲清三段流程", "evidence": "一页可读的三阶段流程页", "priority": "MUST", "pages": [5]}
+  ]
+}
+```
+
+- 每条 MUST 必须有可观察证据与落点页；G1 检查「每条 MUST 至少映射一页」。
+- G4 用户逐条确认；G5 manifest 记录未满足项（严格模式下不允许未满足 MUST 交付）。
+
+### 6.7 事件
+
+`events.jsonl` 追加 `job.created / workorder.created / workorder.claimed / workorder.done / artifact.registered / qc.ran / gate.ready / gate.approved / gate.rejected / repair.dispatched / manual.uploaded / delivered`。事件只追加，不修改。
+
+## 7. 模板契约（Template Contract）
+
+### 7.1 物化
+
+- 模板上传/首次使用时，宿主执行：
+  1. `template_spec.py <template.pptx> --json` → `levelRules/observed`；
+  2. `template_thumbnails.py`（已有）生成版式缩略图；
+  3. 归一化为 `template-contract.json`，记录 `sourceHash`（模板文件 sha256）。
+- 同时合并模板描述与全局风格备注里的硬约束（沿用 `constraintsOf` 的拆句），逐条标 `source: "description" | "style-notes" | "file"`；与文件解析冲突时契约标 `ambiguous`，交用户裁决。
+- 缓存位置：`<STORE_ROOT>/template-contracts/<templateId>.json`；模板文件 hash 变化即 stale，重新解析；契约 revision 变化会使旧 gate 证据失效。
+- 内置模板没有 .pptx 基底，不产生契约；走通用排版门（最小字号/字体白名单/配色数）。
+
+### 7.2 契约结构
+
+```json
+{
+  "templateId": "tpl-...",
+  "sourceHash": "sha256:...",
+  "parsedAt": "...",
+  "status": "parsed|missing|ambiguous|stale",
+  "levels": [
+    {"level": "顶部标题", "role": "title", "font": "微软雅黑", "sizePt": 18, "lineSpacing": 1.2, "color": "#1A1A1A", "bold": true},
+    {"level": "正文", "role": "body", "font": "微软雅黑", "sizePt": 12}
+  ],
+  "fonts": ["微软雅黑"],
+  "sizes": [12, 18],
+  "palette": ["#1A1A1A", "#3B5FD9"],
+  "tolerances": {"sizePt": 0.5, "colorDeltaE": 3, "lineSpacing": 0.05}
+}
+```
+
+### 7.3 层级归一化
+
+- 内置映射：顶部标题/标题/一级标题→title；副标题→subtitle；正文/内容→body；注释/页脚/来源→footnote；页码→page-number；图表标签→chart-label。
+- 未知层级保留原名 + `role: "custom:<name>"`；用户可在设置页改映射。
+- 同一层级出现冲突规则（字号不一致）→ 契约 `status: "ambiguous"`，G1 阻断，要求用户裁决。
+
+### 7.4 解析失败策略
+
+- `status: missing`（模板没有可读规则）或 `ambiguous`：
+  - G1 阻断，三个动作：①补充规范页并重解析；②在面板表单里逐级填写字体/字号（写入契约，`source: "user"`）；③显式选择「自由设计，不套模板规范」（该 Job 不启用 conformance 门，交付 manifest 标注）。
+  - 不允许静默回落默认排版。
+- 用户确认后的契约是 G1 的证据之一；解析结果与 `observed` 冲突时在面板高亮，要求用户确认。
+
+## 8. 生成消费契约
+
+- Job 创建后把 `template-contract.json` 复制到 `jobs/<id>/template-contract.json`，Brief 与交接单只引用，不复制正文。
+- 派给 builder 的工单正文包含「层级 → 字体/字号/行距/颜色」表 + 硬规则：
+  - 必须从 `template-contract.json` 读取 token，不得手写字号；
+  - 每个文本元素必须打层级标签：`shape.name = "sp:<role>"`（title/subtitle/body/footnote/page-number/chart-label/custom:*）；装饰性文本标 `sp:decoration`（不参与 conformance）；
+  - 修改必须落在 `build/build.py`，不得只改导出的 pptx。
+- 模板任务默认 VI Build：`Presentation(templatePath)` 为基底，保留母版/版式/主题字体；新增页复制版式，不另起默认排版。
+- HTML 线：契约的字体/字号/色板转成 CSS 变量写入 `tokens.css` 片段（单文件内联），生成后由 HTML 门校验。
+
+## 9. QC 引擎与闸门
+
+### 9.1 宿主 QC 引擎
+
+- 新增 `lib/qc.js`：固定命令 + 参数数组 + 超时 + cwd 闭合，禁用 shell 拼接（沿用 tools.js 的 execFile 纪律）。
+- 输入：jobId、工件路径、契约路径；输出：报告写入 `qc/`，返回 `{check, status, reportPath, summary}`。
+- Python 解析：沿用 `python3/python/py -3` 候选链；优先使用插件可用的 python-pptx 环境；环境缺失 → G0 阻断。
+- 宿主只调用固定脚本，不接受 Agent 传入任意命令/路径（路径必须解析在 job 目录内）。
+
+### 9.2 检查清单
+
+| 门 | 检查 | 实现 | 判定 |
+|---|---|---|---|
+| G0 环境 | python/pptx-designer/soffice/pdftoppm/ffmpeg | `build_pptx.py --check` / `ppts_check` | FAIL 阻断 |
+| G2 产物 | 文件存在、zip 头/文件可读、build.py 已记录 | 宿主文件检查 + zip 头校验 | FAIL 阻断 |
+| G3a 结构 | 容器/rels/占位符/空页 | `validate_pptx.py --json` | FAIL 阻断 |
+| G3b 排版 | 最小字号/字体白名单/配色数 | `check_typography.py --spec --json` | FAIL 阻断 |
+| G3c 模板一致性 | 层级→字体/字号/行距/颜色；上下界；继承解析 | 新 `check_template_conformance.py --json` | FAIL/UNVERIFIED 阻断 |
+| G4 视觉 | PNG 数量=页数、非空、渲染日志无 error | `render_pptx.py` + 宿主清点 | FAIL 阻断；用户确认审美 |
+| G5 交付 | 产物存在、pptx+pdf 成对、报告齐全、manifest 完整 | 宿主校验 | FAIL 阻断；用户接受 |
+
+### 9.3 模板一致性检查算法
+
+1. 遍历 slides → shapes → text frames。
+2. 定级：
+   - 优先 `shape.name` 的 `sp:<role>` 标签；
+   - 其次占位符类型/idx（title/ctrTitle→title；subTitle→subtitle；body→body；footer/slide number→footnote/page-number）；
+   - 都没有 → `UNVERIFIED`（模板任务阻断，要求 builder 补标签）；`sp:decoration` 跳过。
+   - 人工纠正版可先跑「标注辅助」：按占位符 + 字号最近层级生成候选，面板要求用户确认后才写入 shape 标签；未确认仍 `UNVERIFIED`。
+3. 解析有效字号：run → paragraph → text frame → placeholder → layout → master；主题字体（+mj/+mn）走 theme 解析；仍未知 → `UNVERIFIED`。
+4. 逐项比较：
+   - 字体：精确匹配 + 别名表（如 微软雅黑/Microsoft YaHei）；主题字体按 face 解析后比较；
+   - 字号：`|actual - expected| <= tolerance.sizePt`，同时检查「规范外字号」；
+   - 行距/颜色：契约声明时才检查；
+   - 全局：字体/字号/配色不得超出契约集合（装饰与图表例外需显式标记）。
+5. 输出：
+```json
+{"ok": false, "contractHash": "...", "items": [
+  {"page": 3, "shape": "sp:title", "role": "title", "check": "sizePt",
+   "expected": 18, "actual": 28, "status": "FAIL"}
+], "summary": {"fail": 1, "unverified": 0, "pass": 41}}
+```
+6. 退出码：有 FAIL/UNVERIFIED → 1；否则 0。
+7. 容差与例外：契约内配置；图表标签、装饰文本需在契约中显式声明豁免，不能默认放过。
+
+### 9.4 严格阻断语义
+
+- G3 任一检查 FAIL/UNVERIFIED → Job `stage=conformance`，G4 未就绪；G5 拒绝。
+- 不存在「接受偏差」按钮；`override` 字段不写入 Schema。
+- 人工只能：
+  1. 让 builder 修脚本重生成；
+  2. 下载产物手工修改后上传纠正版；
+  3. 修正模板契约（仅当确实是契约解析错误，需用户确认并留事件）。
+- 交付 manifest 只接受「全门 PASS」的 revision。
+
+### 9.5 HTML 交付线的门
+
+- G2：单文件存在、可读、无外链 CSS/JS（Google Fonts 除外）、无 emoji 图标、16:9 舞台。
+- G3-html：静态检查（外链、内联完整性、viewport）+ `shot.js` 关键帧截图；截图失败阻断。
+- G4：用户看关键帧截图确认；G5：单文件 + 截图 + 交付说明齐全。
+
+### 9.6 证据绑定与失效
+
+- 每份 QC 报告记录 `artifactSha256 + revision + contractHash`；gate 的 checks 引用报告路径与 sha。
+- 工件 revision 变化、契约变化、模板文件变化 → 相关 gate 证据标 stale，G3/G4 回到未就绪，必须重跑。
+- 人工上传纠正版 = 新 revision；旧版 resource 标 stale，不复用旧报告。
+
+## 10. 派单模型（A：单会话 + 工位工单队列）
+
+### 10.1 角色
+
+| 角色 | 谁执行 | 职责 | 不能做 |
+|---|---|---|---|
+| producer | 宿主 + 用户 | 建 Job、算下一步、开/关闸门、派单 | 不改工件 |
+| planner | Agent（主会话） | Brief、页面规划、视觉方向、大纲 | 不生成成品 |
+| builder | Agent（主会话） | 读契约、写 build.py、生成、按修复单返工 | 不批准闸门 |
+| inspector | 宿主 | 跑全部机器检查、写报告 | 不做审美判断 |
+| user | 用户 | 审美确认、交付接受、契约裁决/纠正 | 不能放行 MUST 失败 |
+
+v1 只有一个 Agent 会话；角色是工单上的逻辑标签 + 提示词边界，不是独立 session。
+
+### 10.2 工单生命周期
+
+`queued → running → done | failed | blocked`。
+
+- 宿主计算 ready：`dependsOn` 全部 done、同 Job 无 running（v1 串行）。
+- 派发 = 把工单正文（含交接摘要）投进 Job 会话；Agent 用 `ppts_task action=workorder` 认领/完成。
+- 完成必须带产物与自检摘要；宿主随后独立跑 QC，不采信 Agent 自检。
+- 失败保留工单与原因；可重派（attempt+1），或转人工。
+- 去重：同 `jobId+stage+title` 的 queued/running 工单复用，不重复创建。
+- 幂等：派单/完成/重派都走事件 + 状态 CAS（读 revision，写前校验）。
+
+### 10.3 交接单
+
+```json
+{
+  "schemaVersion": 1,
+  "id": "ho-...",
+  "jobId": "job-...",
+  "from": "planner", "to": "builder",
+  "stage": "build",
+  "artifacts": [{"ref": "outline-v3.json", "revision": 3}, {"ref": "template-contract.json", "revision": 1}],
+  "decisions": [{"id": "D-1", "text": "标题 18pt / 正文 12pt"}],
+  "constraints": ["按 sp:role 打标签", "只改 build.py"],
+  "acceptance": ["产物存在", "conformance PASS"],
+  "nextAction": "读合同与大纲，改 build.py 后重建"
+}
+```
+
+### 10.4 单一「下一步」
+
+`nextAction` 纯函数推导，优先级：待用户批准的闸门 > 待人工纠正 > ready 工单 > running 工单 > 完成。面板所有卡片从同一结果派生，禁止各视图自行判断。
+
+### 10.5 看门狗
+
+- 工单 running 超过 `stageTimeout`（默认 15 分钟）无事件 → 标 stalled，面板给「重派 / 终止 / 转人工」。
+- 会话丢失：Job 保留在磁盘，可从 brief/交接/工件恢复；重派生成自包含工单。
+- 状态永久 building 不再可能：completed 只能由 G5 批准产生。
+
+## 11. UI/UX
+
+### 11.1 信息架构
+
+- 侧边栏入口不变（「演示文稿」）。
+- 主面板：
+  - 顶层：新建 / 最近（保留）。
+  - 最近：按状态分组（待你处理 / 进行中 / 已交付 / 失败），每行显示阶段、下一闸门、更新时间、格式。
+  - Job 工作区（替代现有详情三视图）：
+    1. 头部：返回、标题、状态、格式、模板、当前阶段；
+    2. 下一步卡（唯一 CTA：继续 / 批准闸门 / 修复 / 重派）；
+    3. 阶段轨：6 段 + 闸门状态（未开始/进行中/待确认/通过/阻断）；
+    4. 待你处理：闸门审批、人工纠正、needs-input；
+    5. 工单队列：角色、状态、依赖、attempt；
+    6. 产物与版本：按 revision 列，stale 标记；
+    7. QC 报告：每项 PASS/FAIL/WARN，点开看明细；
+    8. 模板规范（模板任务）：层级期望 vs 实际对照表 + 页缩略图；
+    9. 交付：manifest、成对产物、证据清单。
+- 新建任务：
+  - 选模板后立即显示契约摘要；`missing/ambiguous` 时就地提供「补充规范 / 手动填写 / 自由设计」；
+  - Brief 表单增加验收表编辑（R1..Rn），提交前可增删；
+  - 创建成功后直接进入 Job 工作区，不再回聊天等推进。
+
+### 11.2 模板规范面板
+
+- 表格列：页 / 元素 / 层级 / 期望字体/字号 / 实际字体/字号 / 状态 / 证据；
+- 失败行可跳转缩略图；顶部汇总「42 项通过 / 3 项失败 / 1 项未验证」；
+- 行动：按规范重生成、下载产物、上传纠正版、重新检测（严格模式下没有「接受偏差」）；
+- 上传纠正版：仅接受 .pptx/.html，大小上限，落新 revision，旧版 stale，重跑 G2/G3。
+
+### 11.3 设置页
+
+- 模板列表增加契约状态（已解析/缺失/过期）与「重新解析」；
+- 层级映射编辑（中文标签→role）；
+- 生成偏好保留；严格模式无开关（MUST 始终阻断）。
+
+### 11.4 国际化与主题
+
+- 所有新文案进 zh/en 字典；沿用 --dsw-alias-* 令牌与现有控件样式；不自建全屏容器。
+
+## 12. API 与工具面
+
+### 12.1 Host 路由（fenced JSON，loopback 信任）
+
+```
+jobs.create | jobs.get | jobs.list | jobs.update
+contracts.get | contracts.refresh | contracts.set
+workorders.list | workorders.create | workorders.claim | workorders.complete | workorders.fail | workorders.dispatch
+qc.run
+gates.get | gates.approve | gates.reject
+artifacts.uploadCorrected | artifacts.list
+delivery.accept
+```
+
+- 所有路径参数解析后必须仍在 job 目录/模板目录内；拒绝 `..`、绝对路径外溢。
+- `gates.approve` 只接受用户会话（同现有 UI 会话凭证）；Agent 工具不暴露。
+- 响应统一 `{ok, ...}` 与稳定错误码。
+
+### 12.2 Agent 工具
+
+- `ppts_task` 扩展：
+  - `action=workorder`：`op=get|claim|complete`，完成带 `summary + artifacts`；
+  - `action=artifact` 增加 `revision/sha256`（宿主仍会校验存在与 hash）；
+  - `action=done` 改为**仅提交交付申请**，宿主校验 G5 后才 completed；
+  - 新增 `action=qc-report` 只读，便于 Agent 读取阻断原因（不能写入）。
+- 新增 `ppts_contract`：读取模板契约（只读）与层级映射，便于 Agent 在生成前拿到结构化规则。
+- `ppts_check/ppts_render` 保留，但面板门以宿主执行为准。
+
+### 12.3 安全
+
+- 沿用现有 fenced API 的 loopback 403 规则；上传文件做扩展名/大小/zip 头校验；不执行 Agent 提供的脚本路径。
+- 事件与报告写入走原子写；路径拼接前做 id 白名单校验（沿用 tasks.js 的 taskId 纪律）。
+
+## 13. 失败语义
+
+| 场景 | 行为 |
+|---|---|
+| 环境缺 python-pptx/soffice | G0 阻断，给出安装指引；不允许跳过视觉门交付 |
+| 模板契约 missing/ambiguous | G1 阻断，三选一（补规范/手填/自由设计） |
+| 结构/排版/一致性 FAIL | 自动修复工单，最多 3 轮；每轮留报告 |
+| 修复 3 轮仍 FAIL | Job blocked；进入人工纠正门 |
+| 用户上传纠正版 | 新 revision；重跑全部门；旧版 stale |
+| 渲染链不可用 | G4 阻断；不接受「降级交付」 |
+| 会话/进程中断 | 工单 stalled；可重派；Job 从磁盘恢复 |
+| 旧任务 | 只读展示，可「升级为流水线任务」（复制为新 Job） |
+| Agent 直接 done | 只产生交付申请；G5 未过则保持 blocked |
+
+## 14. 兼容与迁移
+
+- 现有 `tasks/*` 数据保留；新 Job 存储与旧任务分离，最近列表合并展示（旧任务标「旧版」）。
+- `tasks.*` API 继续可用；新 UI 优先走 jobs.*。
+- 旧任务不自动迁移；用户点「升级」时复制 brief/outline/artifacts 到新 Job，重新走门。
+- DSH / QiLin 双通道：新 routes/tools 不依赖 QiLin 专有服务；UI 仅用现有 slots。
+- 内置模板：无契约，走通用排版门；用户上传模板才强制契约。
+
+## 15. 测试与验收
+
+### 15.1 新增测试
+
+- Python：`check_template_conformance.py` 单测
+  - 正确字号/字体 PASS；
+  - 字号超出规范 FAIL；
+  - 层级颠倒 FAIL（修正现有 false pass）；
+  - 继承字号正确解析；
+  - 未打标签文本 UNVERIFIED；
+  - 装饰文本豁免。
+- Node：gate 规则（严格阻断）、workorder 依赖/去重/串行、nextAction 优先级、路径校验。
+- Smoke：现有套件 + 契约提取、conformance 报告、G3 阻断、done 被拒。
+- Playwright：阶段轨、下一步、模板规范面板、上传纠正版、交付页。
+- E2E：模板 18/12 → 生成 28/20 → G3 FAIL → 修复单 → 重建 PASS；以及 3 轮失败 → 人工纠正 → PASS。
+
+### 15.2 验收标准
+
+- 交付 Job 的 manifest 中所有机器门 PASS，且无 override 字段。
+- 故意构造字号错误/层级颠倒的 deck 无法进入 G4/G5。
+- 人工上传纠正版后必须重跑全部机器门；旧 revision 标 stale。
+- 旧任务与新面板不崩溃；DSH 与 QiLin 下 UI 均可渲染。
+
+## 16. 实施切片
+
+1. **契约与一致性门（最高优先）**
+   - `template_spec` 物化 + 契约存储/失效 + 设置页展示；
+   - 新 `check_template_conformance.py` + 单测（含本次复现用例）；
+   - `ppts_contract` 工具 + Brief/工单注入契约；
+   - 面板「模板规范」只读对照。
+2. **Job + 闸门 + 工单**
+   - job store、事件流、gate 状态机、宿主 QC 引擎；
+   - `jobs.* / gates.* / workorders.* / qc.run` 路由；
+   - 严格阻断接入 `ppts_task`（done 降级为交付申请）。
+3. **修复闭环**
+   - 自动修复工单（≤3 轮）；
+   - 人工纠正上传 + 重检 + revision/stale；
+   - delivery manifest 与 G5。
+4. **UI 收口**
+   - 阶段轨、下一步卡、工单队列、QC 面板、产物版本；
+   - 新建任务契约提示；i18n；Playwright 验收。
+
+## 17. 指标
+
+- `delivery_compliance`：交付物全门 PASS 比例（目标 100%）。
+- `conformance_first_pass`：首次生成即过 G3 的比例。
+- `repair_rounds`：平均修复轮次。
+- `blocked_rate` 与阻断原因分布。
+- `manual_correction_rate`：进入人工纠正的比例与耗时。
+- `stage_time`：各阶段耗时。
+- 事件流全量留痕，面板可查。
+
+## 18. 方案比较
+
+| 方案 | 内容 | 结论 |
+|---|---|---|
+| A 单会话 + 工位工单（选中） | 一个会话，工单队列 + 宿主 QC + 严格门 | 改动可控、风险低；先把门硬起来 |
+| B 多工位独立会话 | 每阶段独立 preset/session，像 KToon | 需要会话生命周期、幂等、交接、重复派单全套；本期不做 |
+| C 单会话 + QC 子 Agent | A 基础上 QC 由子 Agent 跑 | 宿主脚本已足够独立；子 Agent 只增加成本 |
+| 只改 check_typography | 把 WARN 改 FAIL | 解决不了「规范没进任务/层级不映射/继承读不到」，否决 |
+| 只改 UI | 加阶段轨展示 | 没有权威状态可展示，否决 |
+
+## 19. 风险与待定
+
+- 层级标签可靠性：builder 必须打标；未打标阻断。人工纠正版可能没标签，需提供「按占位符/字号聚类辅助标注」的导入工具（后续）。
+- template_spec 解析准确率：用 G1 用户确认兜底；解析与 observed 冲突高亮。
+- Python 环境碎片化：G0 预检 + 固定候选链；必要时缓存 venv。
+- 单会话串行吞吐：v1 接受；后续按页并行再评估 B/子 Agent。
+- 旧任务迁移：本期只读 + 手动升级，不做批量迁移。
+- 契约豁免：装饰/图表标签的豁免范围需要真实模板样本校准（后续用用户模板回归）。
