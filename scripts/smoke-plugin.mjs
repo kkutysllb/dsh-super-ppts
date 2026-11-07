@@ -1436,7 +1436,14 @@ const enDict = () => (dictCalls.find((d) => d.ns === 'superPpts') || {}).dicts?.
     check('旧预设目录已清理（0.1.16 适配）', !existsSync(legacyPresetDir))
     if (typeof dispose === 'function') dispose()
   } catch (error) {
-    check('插件树加载：apply() 全量通过（真 cordis + 真 ToolRuntime）', false, String(error.message || error).slice(0, 300))
+    const message = String(error.message || error)
+    // 本机没有 dsh 运行时（kcoder-runtime 路径不存在）时这是环境缺失，不是插件缺陷：
+    // 与其它运行时校验一样 SKIP，有运行时的环境仍会真跑 apply。
+    if (message.includes('Cannot find module') && message.includes('@deepseek-ai/')) {
+      console.log('SKIP  插件树加载（运行时 dsh 不可用）：' + message.slice(0, 160))
+    } else {
+      check('插件树加载：apply() 全量通过（真 cordis + 真 ToolRuntime）', false, message.slice(0, 300))
+    }
   }
 }
 
@@ -3420,7 +3427,7 @@ const enDict = () => (dictCalls.find((d) => d.ns === 'superPpts') || {}).dicts?.
     // 手动执行已注册的 effect（refreshTasks / 轮询；返回函数则调用其 cancel）
     const registered = hookLog.effects.slice(beforeEffects)
     for (const fn of registered) { try { const d = fn(); if (typeof d === 'function') d(); } catch { /* 断言型 effect 容错 */ } }
-    check('壳层渲染 tabs（新建任务/最近任务）', tabCount === 2)
+    check('壳层渲染 tabs（新建任务/最近任务/流水线）', tabCount === 3)
     check('effect 注册了 tasks.list 刷新（手动执行后命中 tasks.list）', shellApiCalls.some((c) => c.method === 'tasks.list'))
     check('壳层初始渲染不出现 sp-attention-hint（tasks=null → attentionEntries 空，提示行依赖列表数据）',
       byClass(panel, 'sp-attention-hint').length === 0)
@@ -3435,9 +3442,9 @@ const enDict = () => (dictCalls.find((d) => d.ns === 'superPpts') || {}).dicts?.
     check('轮询仅在详情视图注册（effect 含 view!==SP_VIEW_TASK 门且 view 参与 deps）',
       clientSource.includes('if (view !== SP_VIEW_TASK) return undefined;')
       && clientSource.includes('[view, active && active.id, active && active.status]'))
-    check('离开任务视图出口都走 leaveTaskView（定义 + 2 tab + backToRecent ≥4 调用点）', (() => {
+    check('离开任务视图出口都走 leaveTaskView（定义 + 3 tab + backToRecent ≥5 调用点）', (() => {
       const calls = clientSource.match(/leaveTaskView\(\)/g) || []
-      return clientSource.includes('function leaveTaskView()') && calls.length >= 4
+      return clientSource.includes('function leaveTaskView()') && calls.length >= 5
         && /onClick: function \(\) \{ leaveTaskView\(\); setView\(SP_VIEW_NEW\)/.test(clientSource)
         && /onClick: function \(\) \{ leaveTaskView\(\); setView\(SP_VIEW_RECENT\)/.test(clientSource)
     })())
