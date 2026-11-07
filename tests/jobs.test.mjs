@@ -71,6 +71,19 @@ test('three repair cycles then blocked', () => {
   assert.equal(blocked.nextAction.kind, 'blocked')
 })
 
+test('G3 pass closes stale repair workorders and advances to G4', () => {
+  const job = newJob()
+  jobs.approveGate(job.id, 'G0'); jobs.approveGate(job.id, 'G1')
+  jobs.recordGateChecks(job.id, 'G2', [{ id: 'structure', status: 'PASS' }])
+  const repaired = jobs.recordGateChecks(job.id, 'G3', [{ id: 'conformance', status: 'FAIL' }], [{ page: 1 }])
+  const woId = repaired.workorders[0].id
+  const passed = jobs.recordGateChecks(job.id, 'G3', [{ id: 'conformance', status: 'PASS' }])
+  assert.equal(passed.gates.G3.status, 'passed')
+  assert.equal(passed.workorders.find(item => item.id === woId).status, 'cancelled')
+  assert.equal(passed.nextAction.kind, 'gate')
+  assert.equal(passed.nextAction.gateId, 'G4')
+})
+
 test('workorders dedupe and serialize', () => {
   const job = newJob()
   const a = jobs.createWorkOrder(job.id, { role: 'builder', stage: 'build', title: '生成', prompt: 'p' })

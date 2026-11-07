@@ -1276,9 +1276,10 @@ const enDict = () => (dictCalls.find((d) => d.ns === 'superPpts') || {}).dicts?.
 // + validateJsonSchemaValue——type 数组会让插件树加载失败、引擎无法启动），
 // 运行时不在时退回手写静态遍历。
 {
-  const { pptsCheckTool, pptsContractTool, pptsRenderTool, pptsTemplatesTool, pptsTaskTool } = await import('../lib/tools.js')
-  const tools = [pptsCheckTool, pptsRenderTool, pptsTemplatesTool, pptsContractTool, pptsTaskTool]
+  const { pptsCheckTool, pptsContractTool, pptsJobTool, pptsRenderTool, pptsTemplatesTool, pptsTaskTool } = await import('../lib/tools.js')
+  const tools = [pptsCheckTool, pptsRenderTool, pptsTemplatesTool, pptsContractTool, pptsJobTool, pptsTaskTool]
   check('ppts_contract 工具已注册（模板排版契约）', pptsContractTool.name === 'ppts_contract')
+  check('ppts_job 工具已注册（流水线工单桥）', pptsJobTool.name === 'ppts_job')
   let validator = null
   try {
     const dshTools = await import(RUNTIME_NODE_MODULES + '/@deepseek-ai/dsh-tools/lib/index.js')

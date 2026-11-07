@@ -162,4 +162,14 @@ export type TemplateGateResult = {
 export declare function runTemplateGate(task: TaskRecord, deps?: TemplateGateDeps): Promise<TemplateGateResult>;
 /** action=done 的工具层入口：先过门，再 completed。 */
 export declare function runTaskDone(params: PptsTaskParams, deps?: TemplateGateDeps): Promise<PptsTaskResult>;
+export interface PptsJobParams {
+    action: 'get' | 'claim' | 'complete' | 'fail' | 'artifact';
+    jobId: string;
+    workOrderId?: string;
+    summary?: string;
+    reason?: string;
+    kind?: 'pptx' | 'pdf' | 'html' | 'png' | 'report' | 'script';
+    path?: string;
+}
+export declare const pptsJobTool: DshToolDefinition;
 export declare const pptsTaskTool: DshToolDefinition;

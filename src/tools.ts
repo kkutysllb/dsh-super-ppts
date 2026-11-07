@@ -27,6 +27,7 @@ import {
 import { BUILTIN_TEMPLATES, type BuiltinTemplate } from './builtin-templates.js'
 import { findPython, runOne } from './python.js'
 import { runPptxQc, type QcRunDeps } from './qc.js'
+import { addJobArtifact, claimWorkOrder, completeWorkOrder, failWorkOrder, requireJob } from './jobs.js'
 import { contractFile, ensureContract, readContract, type TemplateContract } from './contracts.js'
 import {
   TaskStoreError,
@@ -778,6 +779,76 @@ export async function runTaskDone(params: PptsTaskParams, deps: TemplateGateDeps
     const message = error instanceof TaskStoreError ? error.message : String(error)
     return { ok: false, message: `任务完成门失败：${message}` }
   }
+}
+
+/* ── ppts_job：Job 流水线工单桥（Agent 侧） ── */
+
+export interface PptsJobParams {
+  action: 'get' | 'claim' | 'complete' | 'fail' | 'artifact'
+  jobId: string
+  workOrderId?: string
+  summary?: string
+  reason?: string
+  kind?: 'pptx' | 'pdf' | 'html' | 'png' | 'report' | 'script'
+  path?: string
+}
+
+export const pptsJobTool: DshToolDefinition = {
+  name: 'ppts_job',
+  description:
+    'Job 流水线工单桥（侧边栏「流水线」创建的任务）。收到以「【流水线工单】」开头的消息时使用：' +
+    'action=claim 认领工单，action=complete 完成后回执（summary），action=fail 记录失败，' +
+    'action=artifact 登记产物（kind/path），action=get 读取 Job 状态与 nextAction。' +
+    '机器闸门由宿主脚本判定；不要自行宣称已通过。',
+  parameters: {
+    type: 'object',
+    properties: {
+      action: { type: 'string', enum: ['get', 'claim', 'complete', 'fail', 'artifact'], description: '操作' },
+      jobId: { type: 'string', description: 'Job id（工单消息内）' },
+      workOrderId: { type: 'string', description: '工单 id（claim/complete/fail 必填）' },
+      summary: { type: 'string', description: 'complete：交付摘要' },
+      reason: { type: 'string', description: 'fail：失败原因' },
+      kind: { type: 'string', enum: ['pptx', 'pdf', 'html', 'png', 'report', 'script'], description: 'artifact：工件类型' },
+      path: { type: 'string', description: 'artifact：绝对路径' },
+    },
+    required: ['action', 'jobId'],
+    additionalProperties: false,
+  },
+  output: {
+    schema: {
+      type: 'object',
+      properties: {
+        ok: { type: 'boolean' },
+        message: { type: 'string' },
+        job: { type: 'object' },
+      },
+      required: ['ok', 'message'],
+    },
+    render: jsonRender,
+  },
+  timeoutMs: 30_000,
+  execute: async (args: PptsJobParams) => {
+    const jobId = String(args.jobId ?? '').trim()
+    if (jobId === '') return { ok: false, message: '缺少 jobId' }
+    try {
+      if (args.action === 'get') return { ok: true, message: 'Job 状态已读取', job: requireJob(jobId) }
+      const workOrderId = String(args.workOrderId ?? '').trim()
+      if (args.action === 'artifact') {
+        const kind = args.kind
+        const path = String(args.path ?? '').trim()
+        if (kind === undefined || path === '') return { ok: false, message: 'artifact 需要 kind 与 path' }
+        const job = addJobArtifact(jobId, { kind, path, producedBy: 'builder' })
+        return { ok: true, message: '产物已登记', job }
+      }
+      if (workOrderId === '') return { ok: false, message: args.action + ' 需要 workOrderId' }
+      if (args.action === 'claim') return { ok: true, message: '工单已认领', job: claimWorkOrder(jobId, workOrderId) }
+      if (args.action === 'complete') return { ok: true, message: '工单已完成', job: completeWorkOrder(jobId, workOrderId, { summary: String(args.summary ?? '') }) }
+      if (args.action === 'fail') return { ok: true, message: '工单失败已记录', job: failWorkOrder(jobId, workOrderId, String(args.reason ?? '')) }
+      return { ok: false, message: '未知 action：' + String(args.action) }
+    } catch (error) {
+      return { ok: false, message: 'Job 工单操作失败：' + String((error as Error)?.message ?? error) }
+    }
+  },
 }
 
 export const pptsTaskTool: DshToolDefinition = {

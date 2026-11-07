@@ -347,11 +347,22 @@ export function recordGateChecks(jobId: string, gateId: GateId, checks: JobGateC
     if (gateId === 'G3') return scheduleRepair(job, gate)
     job.status = 'waiting-user'
   } else {
+    if (gateId === 'G3') closeRepairWorkOrders(job, 'corrected artifact passed conformance')
     job.stage = STAGE_AFTER_GATE[gateId]
     job.status = 'active'
     appendEvent(job, 'gate.passed', { gateId })
   }
   return saveJob(job)
+}
+
+function closeRepairWorkOrders(job: Job, reason: string): void {
+  for (const workorder of job.workorders) {
+    if ((workorder.status === 'queued' || workorder.status === 'running') && workorder.title.startsWith('修复模板一致性问题')) {
+      workorder.status = 'cancelled'
+      workorder.finishedAt = nowIso()
+      workorder.result = { summary: reason }
+    }
+  }
 }
 
 function scheduleRepair(job: Job, gate: JobGate): Job {
