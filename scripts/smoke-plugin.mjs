@@ -1980,6 +1980,7 @@ const enDict = () => (dictCalls.find((d) => d.ns === 'superPpts') || {}).dicts?.
   check('工作区创建走 Job + G0 立项（startJob 桥）', clientSource.includes('function startJob') && clientSource.includes('jobs.create') && clientSource.includes('gates.approve'))
   check('流水线素材上传路由已接线', clientSource.includes('/super-ppts/jobs/material-upload'))
   check('驳回原因输入 + 修改工单已接线', clientSource.includes('sp-reject-input') && clientSource.includes('sp-reject-panel') && clientSource.includes('gates.reject'))
+  check('驳回提交显式派单（不依赖 effect）+ 旧宿主兜底', clientSource.includes('dispatchRevision') && clientSource.includes('workorders.create'))
   check('新建制作模型选择已接线（modelCatalog + sp-model-select）', clientSource.includes('modelCatalog: modelCatalogList') && clientSource.includes('sp-model-select'))
   check('历史任务删除已接线（确认 + tasks.delete + 行内按钮）', clientSource.includes('sp-history-delete') && clientSource.includes('tasks.delete') && clientSource.includes('historyDeleteConfirm'))
   check('面板壳不存在嵌套自建侧边栏/全屏容器',

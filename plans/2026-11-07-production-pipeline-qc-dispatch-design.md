@@ -701,3 +701,11 @@ delivery.accept
 - 工单 prompt 带驳回原因、当前产物路径、Brief 与「不要整份重做、登记新 revision」要求；Job 详情的自动派单 effect 直接把工单投给 Agent；
 - 新 revision 落盘会重置 G3/G4/G5；Job 详情在 G2/G3 就绪时自动跑 QC（失败保留手动重试入口），QC 通过后回到 G4，流程闭环；
 - 验证：Node 40/40、Python 7/7、smoke 通过。
+
+
+## 24. 驳回派单修正（2026-11-07）
+
+- 排查：客户端「自动派单 effect」存在，但 KCoder 宿主进程启动于改动前，host 侧 rejectGate 仍是旧实现（只置 rejected，不建工单），因此页面上看不到新工单/Agent 消息；刷新页面只重载 client，不重载 host。
+- 修正：提交驳回成功后**显式派单**（dispatchRevision）：优先使用 reject 返回的 nextAction 工单；旧宿主没有工单时，客户端调用 workorders.create 补一张修改工单，再 claim + send，不再只依赖 effect。
+- 自动派单/自动 QC 的 status 守卫放宽为「非 delivered/cancelled/blocked」，兼容旧宿主 reject 后的 waiting-user 状态。
+- 仍需重启 KCoder 才能加载 host 侧 rejectGate（gate.note/stage/workorder）改动。
