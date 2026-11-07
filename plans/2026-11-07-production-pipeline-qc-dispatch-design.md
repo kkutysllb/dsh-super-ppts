@@ -709,3 +709,12 @@ delivery.accept
 - 修正：提交驳回成功后**显式派单**（dispatchRevision）：优先使用 reject 返回的 nextAction 工单；旧宿主没有工单时，客户端调用 workorders.create 补一张修改工单，再 claim + send，不再只依赖 effect。
 - 自动派单/自动 QC 的 status 守卫放宽为「非 delivered/cancelled/blocked」，兼容旧宿主 reject 后的 waiting-user 状态。
 - 仍需重启 KCoder 才能加载 host 侧 rejectGate（gate.note/stage/workorder）改动。
+
+
+## 25. 内置模板显示与提示修正（2026-11-07）
+
+- 现象：Job brief 为 templateId=builtin-tech-sharing / templateSource=builtin，详情页「模板规范」却显示「未选择模板」。
+- 原因：详情页只调用 contracts.get（只支持用户上传的 .pptx 模板）；内置模板没有 .pptx 契约，404 后统一落到空态。
+- 修正：详情页区分 builtin 与用户模板，builtin 显示模板名 + 「内置模板」+「内置视觉风格；无用户 .pptx 契约，不走模板一致性门」；用户模板契约失败显示「契约不可用/未解析」；只有真的没选模板才显示空态。
+- 同时修正工单 prompt：内置模板不再要求 ppts_contract，用户模板仍要求读契约并打 sp:<role> 标签。
+- 验证：Node 41/41、Python 7/7、smoke 通过。

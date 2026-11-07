@@ -417,6 +417,19 @@ function closeStageWorkOrders(job: Job, stages: readonly JobStage[], reason: str
   }
 }
 
+/** 模板提示：内置模板不走 ppts_contract；用户模板才要求读契约。 */
+function templateInstruction(job: Job): string {
+  const templateId = job.brief.templateId
+  const templateName = job.brief.templateName || (typeof templateId === 'string' ? templateId : '')
+  if (job.brief.templateSource === 'builtin' || (typeof templateId === 'string' && templateId.startsWith('builtin-'))) {
+    return '使用内置模板「' + templateName + '」的视觉风格生成；内置模板没有用户 .pptx 排版契约，不要调用 ppts_contract。'
+  }
+  if (typeof templateId === 'string' && templateId !== '') {
+    return '先调用 ppts_contract 读取用户模板「' + templateName + '」的契约，按 levelRules 的字体/字号生成，并给每个文本 shape 打 sp:<role> 标签。'
+  }
+  return '未选择模板，按默认视觉规范生成。'
+}
+
 /** G0 批准后派规划工单；G1 批准后派生成工单（已有则不重复）。 */
 function ensureStageWorkOrder(job: Job, gateId: GateId): WorkOrder | null {
   if (gateId === 'G0') {
@@ -426,7 +439,7 @@ function ensureStageWorkOrder(job: Job, gateId: GateId): WorkOrder | null {
       role: 'planner',
       stage: 'plan',
       title: '立项与页面规划',
-      prompt: '【流水线工单】请基于 Brief 产出：1) 确认的受众/场景/页数/风格；2) 逐页大纲（title/purpose/bullets/pageType）；3) 视觉方向与模板契约使用方式。不要开始生成 PPTX。\n\nBrief:\n' + JSON.stringify(job.brief, null, 2) + '\\n\\n素材:\\n' + JSON.stringify(job.materials, null, 2),
+      prompt: '【流水线工单】请基于 Brief 产出：1) 确认的受众/场景/页数/风格；2) 逐页大纲（title/purpose/bullets/pageType）；3) 视觉方向。' + templateInstruction(job) + ' 不要开始生成 PPTX。\n\nBrief:\n' + JSON.stringify(job.brief, null, 2) + '\\n\\n素材:\\n' + JSON.stringify(job.materials, null, 2),
       acceptance: ['Brief 要素齐全', '逐页大纲完整', '视觉方向可执行'],
     })
   }
@@ -437,7 +450,7 @@ function ensureStageWorkOrder(job: Job, gateId: GateId): WorkOrder | null {
       role: 'builder',
       stage: 'build',
       title: '按大纲生成演示文稿',
-      prompt: '【流水线工单】按已确认的页面规划生成演示文稿。模板任务先 ppts_contract 读取契约，所有文本 shape 打 sp:<role> 标签；产物用 ppts_job action=artifact 登记，然后用 action=complete 回执。机器闸门由宿主判定。',
+      prompt: '【流水线工单】按已确认的页面规划生成演示文稿。' + templateInstruction(job) + ' 产物用 ppts_job action=artifact 登记，然后用 action=complete 回执。机器闸门由宿主判定。',
       acceptance: ['产物已登记', '结构/排版/模板一致性门由宿主执行'],
     })
   }
@@ -522,7 +535,7 @@ function scheduleUserRevision(job: Job, gateId: GateId, note: string): void {
     '',
     isPlan
       ? '请按驳回意见修订页面规划/大纲，提交新版本后停下等待用户确认；不要直接生成 PPTX。'
-      : '请基于现有产物按意见修改，不要整份重做；修改后重新生成并登记新 revision（ppts_job action=artifact），再 action=complete。模板任务继续遵守 ppts_contract 与 sp:<role> 标签。',
+      : '请基于现有产物按意见修改，不要整份重做；修改后重新生成并登记新 revision（ppts_job action=artifact），再 action=complete。' + templateInstruction(job),
   ].join('\n')
   const existing = job.workorders.find(item => item.status !== 'done' && item.status !== 'cancelled' && item.stage === (isPlan ? 'plan' : 'build') && item.title === title)
   if (existing === undefined) {

@@ -99,6 +99,22 @@ test('workorders dedupe and serialize', () => {
   assert.equal(jobs.requireJob(job.id).workorders.find(item => item.id === b.id).status, 'running')
 })
 
+test('builtin template prompts skip ppts_contract', () => {
+  const job = jobs.createJob({
+    title: 'Builtin',
+    brief: { topic: 't', format: 'pptx', templateId: 'builtin-tech-sharing', templateName: '技术架构分享', templateSource: 'builtin' },
+    workspace: { id: 'w', name: 'w', path: '/tmp' },
+  })
+  const plan = jobs.approveGate(job.id, 'G0')
+  const planWo = plan.workorders.find((item) => item.role === 'planner')
+  assert.ok(planWo.prompt.includes('内置模板'))
+  assert.ok(!planWo.prompt.includes('先调用 ppts_contract'))
+  const build = jobs.approveGate(job.id, 'G1')
+  const buildWo = build.workorders.find((item) => item.role === 'builder')
+  assert.ok(buildWo.prompt.includes('内置模板'))
+  assert.ok(!buildWo.prompt.includes('先调用 ppts_contract'))
+})
+
 test('user rejection creates a revision work order and returns to build', () => {
   const job = newJob()
   jobs.approveGate(job.id, 'G0'); jobs.approveGate(job.id, 'G1')
