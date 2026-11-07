@@ -1,6 +1,7 @@
 import { packageRoot } from './paths.js';
-import { type PptsPrefs } from './templates.js';
+import { type PptsPrefs, type TemplateRecord } from './templates.js';
 import { type BuiltinTemplate } from './builtin-templates.js';
+import { type TemplateContract } from './contracts.js';
 import { type OutlinePage, type TaskHistoryInsights, type TaskStatus } from './tasks.js';
 export { packageRoot };
 export { findPython } from './python.js';
@@ -58,7 +59,15 @@ interface TemplateToolEntry {
     isDefault: boolean;
     /** 逐条硬性约束（模板描述 + 全局风格备注分句）；空数组 = 未声明任何约束。 */
     constraints: string[];
+    /** 模板排版契约状态；none = 尚未解析。 */
+    contract: {
+        status: TemplateContract['status'] | 'none';
+        path: string | null;
+        hash: string | null;
+    };
 }
+/** 按 id 或名称查用户模板（大小写不敏感；供 detail / ppts_contract 共用）。 */
+export declare function findUserTemplate(key: string): TemplateRecord | null;
 /** 模板库查询：list 返回全部模板 + 生成偏好 + 内置模板；detail 按 id/名称取单条；history 返回生成画像。 */
 export declare function runTemplates(params?: PptsTemplatesParams): {
     ok: true;
@@ -76,6 +85,14 @@ export declare function runTemplates(params?: PptsTemplatesParams): {
     message: string;
 };
 export declare const pptsTemplatesTool: DshToolDefinition;
+export interface PptsContractParams {
+    /** get=读取（无缓存时物化）；ensure=强制物化；status=只看状态。 */
+    action?: 'get' | 'ensure' | 'status';
+    /** 模板 id 或名称（精确，不区分大小写）。 */
+    id: string;
+}
+/** 模板契约的 agent 侧读取面：生成前拿结构化层级规则，而不是只看模板名。 */
+export declare const pptsContractTool: DshToolDefinition;
 export interface PptsTaskParams {
     action: 'stage' | 'outline' | 'artifact' | 'material' | 'needs-input' | 'fail' | 'done' | 'get';
     /** 任务 id（由工作台创建任务时写入 Brief 的「任务 ID」）。 */

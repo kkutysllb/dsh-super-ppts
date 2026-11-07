@@ -24,6 +24,7 @@ import { existsSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { packageRoot } from './paths.js'
 import { BUILTIN_TEMPLATES } from './builtin-templates.js'
+import { ensureContract } from './contracts.js'
 import {
   TemplateStoreError,
   addTemplate,
@@ -438,7 +439,10 @@ export function registerPptsRoutes(ctx: PptsRoutesContext, options: PptsRoutesOp
         const name = url.searchParams.get('name') ?? ''
         const description = url.searchParams.get('description') ?? ''
         const tmp = await writeUploadTemp(req, options.uploadLimitBytes)
-        writeOk(res, await addTemplate(name, description, tmp))
+        const record = await addTemplate(name, description, tmp)
+        writeOk(res, record)
+        // 上传成功后异步物化模板契约（best-effort；不阻断上传响应）
+        void ensureContract(record).catch(() => { /* 解析失败由 ppts_contract 状态暴露 */ })
       } catch (error) {
         writeError(res, error)
       }

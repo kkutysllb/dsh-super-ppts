@@ -26,6 +26,7 @@ import {
 } from './templates.js'
 import { BUILTIN_TEMPLATES, type BuiltinTemplate } from './builtin-templates.js'
 import { findPython, runOne } from './python.js'
+import { contractFile, ensureContract, readContract, type TemplateContract } from './contracts.js'
 import {
   TaskStoreError,
   addArtifact,
@@ -217,6 +218,8 @@ interface TemplateToolEntry {
   isDefault: boolean
   /** 逐条硬性约束（模板描述 + 全局风格备注分句）；空数组 = 未声明任何约束。 */
   constraints: string[]
+  /** 模板排版契约状态；none = 尚未解析。 */
+  contract: { status: TemplateContract['status'] | 'none'; path: string | null; hash: string | null }
 }
 
 function sizeMbOf(record: TemplateRecord): number {
@@ -242,6 +245,24 @@ function constraintsOf(description: string, styleNotes: string): string[] {
   return items
 }
 
+function contractSummaryOf(record: TemplateRecord): TemplateToolEntry['contract'] {
+  const contract = readContract(record.id)
+  if (contract === null) return { status: 'none', path: null, hash: null }
+  let path: string | null = null
+  try { path = contractFile(record.id) } catch { path = null }
+  return { status: contract.status, path, hash: contract.sourceHash }
+}
+
+/** 按 id 或名称查用户模板（大小写不敏感；供 detail / ppts_contract 共用）。 */
+export function findUserTemplate(key: string): TemplateRecord | null {
+  const wanted = String(key ?? '').trim()
+  if (wanted === '') return null
+  const lowered = wanted.toLowerCase()
+  return loadRegistry().templates.find(
+    item => item.id === wanted || item.name.toLowerCase() === lowered,
+  ) ?? null
+}
+
 function toToolEntry(record: TemplateRecord, defaultId: string | null, styleNotes: string): TemplateToolEntry {
   return {
     id: record.id,
@@ -252,6 +273,7 @@ function toToolEntry(record: TemplateRecord, defaultId: string | null, styleNote
     uploadedAt: record.uploadedAt,
     isDefault: record.id === defaultId,
     constraints: constraintsOf(record.description, styleNotes),
+    contract: contractSummaryOf(record),
   }
 }
 
@@ -326,6 +348,7 @@ export const pptsTemplatesTool: DshToolDefinition = {
     + 'constraints 为空表示用户未声明约束，此时才回落到技能线默认排版。'
     + '另外模板 .pptx 内部可能以文字写明分层字号规范（如「标题 24px / 正文 16px」）——'
     + '先用 template_spec.py 读出这些文字规则，不要只看缩略图。'
+    + '每个模板条目还带 contract 摘要（status/path/hash）：status=parsed 才可用；生成前用 ppts_contract 读取层级规则。'
     + '返回中的 builtinTemplates 为插件内置模板（source=builtin，随插件版本提供，不可删除）；'
     + 'templates 为用户上传模板（source=user 口径，见各自 isDefault）。',
   parameters: {
@@ -356,8 +379,95 @@ export const pptsTemplatesTool: DshToolDefinition = {
     },
     render: jsonRender,
   },
-  timeoutMs: 10_000,
-  execute: async (args: PptsTemplatesParams) => runTemplates(args),
+  timeoutMs: 180_000,
+  execute: async (args: PptsTemplatesParams) => {
+    if (args.action === 'detail' && typeof args.id === 'string') {
+      const record = findUserTemplate(args.id)
+      if (record !== null) {
+        try { await ensureContract(record) } catch { /* 解析失败由 contract 摘要暴露，不阻断 detail */ }
+      }
+    }
+    return runTemplates(args)
+  },
+}
+
+/* ── ppts_contract：模板排版契约（只读/物化） ── */
+
+export interface PptsContractParams {
+  /** get=读取（无缓存时物化）；ensure=强制物化；status=只看状态。 */
+  action?: 'get' | 'ensure' | 'status'
+  /** 模板 id 或名称（精确，不区分大小写）。 */
+  id: string
+}
+
+/** 模板契约的 agent 侧读取面：生成前拿结构化层级规则，而不是只看模板名。 */
+export const pptsContractTool: DshToolDefinition = {
+  name: 'ppts_contract',
+  description:
+    '读取/物化用户模板的排版契约（template_contract）。模板任务在生成前必须先调用：' +
+    'action=ensure 让宿主用 template_spec.py 解析模板、归一化为 levelRules（role/字体/字号/行距/颜色），' +
+    'action=get 返回已物化契约，action=status 只返回状态。' +
+    '契约 status 必须是 parsed 才能继续；missing/ambiguous 时用 needs-input 让用户补规范或裁决，' +
+    '不得按自己的默认排版继续。返回的 levels[].role 就是生成脚本要写到 shape.name 的 sp:<role> 标签。',
+  parameters: {
+    type: 'object',
+    properties: {
+      action: { type: 'string', enum: ['get', 'ensure', 'status'], description: 'get=读取（必要时物化）；ensure=强制物化；status=只看状态' },
+      id: { type: 'string', description: '模板 id 或名称（精确，不区分大小写）' },
+    },
+    required: ['id'],
+    additionalProperties: false,
+  },
+  output: {
+    schema: {
+      type: 'object',
+      properties: {
+        ok: { type: 'boolean' },
+        message: { type: 'string' },
+        contract: { type: 'object', description: '模板契约（levels/constraints/observed/status 等）' },
+        contractPath: { type: 'string' },
+        contractStatus: { type: 'string' },
+        levels: { type: 'array', items: { type: 'object' } },
+        constraints: { type: 'array', items: { type: 'object' } },
+      },
+      required: ['ok', 'message'],
+    },
+    render: jsonRender,
+  },
+  timeoutMs: 180_000,
+  execute: async (args: PptsContractParams) => {
+    const key = String(args.id ?? '').trim()
+    if (key === '') return { ok: false, message: 'action 需要 id（模板 id 或名称）' }
+    const record = findUserTemplate(key)
+    if (record === null) return { ok: false, message: `模板不存在：${key}（用 ppts_templates action=list 查看）` }
+    const action = args.action ?? 'get'
+    if (action === 'status') {
+      const cached = readContract(record.id)
+      return {
+        ok: true,
+        message: cached === null ? '契约尚未物化' : `契约状态：${cached.status}`,
+        contract: cached,
+        contractStatus: cached?.status ?? 'none',
+        contractPath: cached === null ? undefined : contractFile(record.id),
+      }
+    }
+    let contract: TemplateContract | null = readContract(record.id)
+    if (action === 'ensure' || contract === null) {
+      contract = await ensureContract(record)
+    }
+    const ok = contract.status === 'parsed'
+    return {
+      ok,
+      message: ok
+        ? `模板契约已就绪（${contract.levels.length} 个层级，hash ${contract.sourceHash.slice(0, 19)}…）`
+        : `模板契约不可用（${contract.status}）：${contract.error ?? '请让用户补充模板规范'}`,
+      contract,
+      contractPath: contractFile(record.id),
+      contractStatus: contract.status,
+      levels: contract.levels,
+      constraints: contract.constraints,
+    }
+  },
 }
 
 /* ── ppts_task：演示任务状态桥（面板 Agent 之间唯一的显式状态通道） ──

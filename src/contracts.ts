@@ -62,7 +62,7 @@ export interface EnsureContractDeps {
 
 const TEMPLATE_SPEC_SCRIPT = join(packageRoot, 'skills', 'ppts-pptx', 'scripts', 'template_spec.py')
 const CONTRACTS_DIR = join(STORE_ROOT, 'template-contracts')
-const TEMPLATE_ID_RE = /^[a-z0-9][a-z0-9-]{2,63}$/i
+const TEMPLATE_ID_RE = /^[a-z0-9]{3,64}$/i
 
 const FONT_ALIASES: Record<string, string> = {
   '雅黑': '微软雅黑',

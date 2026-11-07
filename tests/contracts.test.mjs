@@ -14,7 +14,7 @@ const spec = JSON.parse(readFileSync(new URL('./fixtures/contract-spec.json', im
 
 test('normalizeSpec maps declared levels, fonts and colors', () => {
   const contract = normalizeSpec({
-    templateId: 'tpl-test',
+    templateId: 'tpltest',
     sourceHash: 'sha256:abc',
     spec,
     description: '字体严格按照PPT内容页的要求实现，包括字号尺寸。整体PPT文字不要多。',
@@ -53,7 +53,7 @@ test('normalizeSpec marks conflicting levels ambiguous', () => {
 })
 
 test('contract path stays inside template-contracts', () => {
-  assert.match(contractFile('tpl-test'), /template-contracts[\\/]tpl-test\.json$/)
+  assert.match(contractFile('tpltest'), /template-contracts[\\/]tpltest\.json$/)
   assert.throws(() => contractFile('../escape'))
 })
 
@@ -73,7 +73,7 @@ test('ensureContract writes cache and reuses it when hash matches', async () => 
 
 test('readContract tolerates corrupt files', () => {
   const file = contractFile('tplcorrupt')
-  mkdirSync(join(HOME, 'super-ppts', 'template-contracts'), { recursive: true })
+  mkdirSync(join(HOME, '.dsh', 'super-ppts', 'template-contracts'), { recursive: true })
   writeFileSync(file, '{not json')
   assert.equal(readContract('tplcorrupt'), null)
 })
