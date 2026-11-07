@@ -3129,7 +3129,7 @@ const enDict = () => (dictCalls.find((d) => d.ns === 'superPpts') || {}).dicts?.
       const events = byClass(tree, 'sp-event')
       return !!byClass(tree, 'sp-progress-line').length && !!byClass(tree, 'sp-progress-detail').length
         && events.length > 0 && events.length <= 5
-    })())
+    })(), `line=${byClass(tree, 'sp-progress-line').length} detail=${byClass(tree, 'sp-progress-detail').length} events=${byClass(tree, 'sp-event').length}`)
     check('进行中：sp-open-session 与 sp-cancel 存在', !!findElement(tree, (el) => classOf(el) === 'sp-open-session') && !!findElement(tree, (el) => classOf(el) === 'sp-cancel'))
 
     reset()
