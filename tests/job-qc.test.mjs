@@ -62,7 +62,7 @@ test('qc fail rejects G3 and creates repair workorder', async () => {
   const outcome = await runJobQc(job.id, deps('fail'))
   assert.equal(outcome.job.gates.G3.status, 'rejected')
   assert.equal(outcome.job.repairCycles, 1)
-  assert.equal(outcome.job.workorders.length, 1)
+  assert.ok(outcome.job.workorders.some((item) => item.title.startsWith('修复')))
   assert.equal(outcome.job.nextAction.kind, 'workorder')
 })
 
