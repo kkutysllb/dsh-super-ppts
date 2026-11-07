@@ -79,6 +79,9 @@
 | D5 | 闸门批准只属于用户；Agent 只能提交工件、工单和修复 | 本文 |
 | D6 | 本期每个 Job 串行执行工单；并行留给后续 | 本文 |
 | D7 | 旧任务保持可读；新流程只对新任务启用 | 本文 |
+| D8 | 默认节奏：机器门自动跑，Agent 工单在 Job 活跃且会话空闲时自动派发；用户门/人工纠正必须点击；v1 同时只自动推进一个 Job | 本文默认，待用户确认 |
+| D9 | 已交付 Job 不可变；要改就克隆为新 Job 重走全流程 | 本文 |
+| D10 | HTML 线本期只做结构/截图门，逐层级 conformance 后续 | 本文 |
 
 ## 5. 方案总览
 
@@ -180,7 +183,7 @@
 {
   "id": "G3",
   "stage": "conformance",
-  "status": "pending|ready|approved|rejected|blocked",
+  "status": "pending|ready|passed|approved|rejected|blocked",
   "checks": [
     {"id": "structure", "status": "PASS|WARN|FAIL", "reportPath": "qc/structure-r2.json"},
     {"id": "typography", "status": "PASS", "reportPath": "qc/typography-r2.json"},
@@ -195,8 +198,10 @@
 }
 ```
 
-- 机器门的 status 由宿主根据报告计算，Schema 校验 + 路径存在校验后才写。
-- 用户门（G0/G1/G4/G5）只能由用户动作批准；Agent 工具无批准权限。
+- 机器门（G2/G3）由宿主根据报告计算：全部检查 PASS → `passed`，`approvedBy: "host:qc"`；任一 FAIL/UNVERIFIED → `rejected`。Schema 校验 + 路径存在校验后才写。
+- 用户门（G0/G1/G4/G5）只能由用户动作批准（`approved`）；Agent 工具无批准权限。
+- G4 ready 的前置是 G3 `passed`；G5 只接受全门 `passed/approved` 的 revision。
+- G1 与现有大纲确认的关系：**不新增重复确认**。G1 含两个检查点——① 现有 `ppts_task action=outline` → `waiting-outline` → 用户确认（保留 confirmedOutlineVersion）；② 契约确认 + plan/视觉方向确认。两个都通过后 G1 才 `approved`；只确认大纲不构成 G1 通过。
 - 严格阻断：G3 有 FAIL/UNVERIFIED 时，G4 不可进入，G5 不可交付；不存在 override 字段。
 
 ### 6.5 Work Order（工单）
@@ -205,7 +210,7 @@
 {
   "id": "wo-...",
   "jobId": "job-...",
-  "role": "planner|builder|inspector|user",
+  "role": "planner|builder|user",
   "stage": "plan|build|conformance|visual|delivery",
   "title": "...",
   "prompt": "自包含工单正文（含交接摘要与验收标准）",
@@ -251,6 +256,7 @@
   2. `template_thumbnails.py`（已有）生成版式缩略图；
   3. 归一化为 `template-contract.json`，记录 `sourceHash`（模板文件 sha256）。
 - 同时合并模板描述与全局风格备注里的硬约束（沿用 `constraintsOf` 的拆句），逐条标 `source: "description" | "style-notes" | "file"`；与文件解析冲突时契约标 `ambiguous`，交用户裁决。
+- 物化时机：上传时**异步 best-effort** 解析（不阻塞上传）；首次 `jobs.create` 时若仍 `pending`，先跑 G0 再解析。上传时 python 环境不可用 → 契约 `status: "pending"` 并把原因写进设置页；不标 `missing`、不静默回落。G0 通过后仍解析失败才转 `missing`，由 G1 处理。
 - 缓存位置：`<STORE_ROOT>/template-contracts/<templateId>.json`；模板文件 hash 变化即 stale，重新解析；契约 revision 变化会使旧 gate 证据失效。
 - 内置模板没有 .pptx 基底，不产生契约；走通用排版门（最小字号/字体白名单/配色数）。
 
@@ -261,11 +267,16 @@
   "templateId": "tpl-...",
   "sourceHash": "sha256:...",
   "parsedAt": "...",
-  "status": "parsed|missing|ambiguous|stale",
+  "status": "pending|parsed|missing|ambiguous|stale",
   "levels": [
-    {"level": "顶部标题", "role": "title", "font": "微软雅黑", "sizePt": 18, "lineSpacing": 1.2, "color": "#1A1A1A", "bold": true},
-    {"level": "正文", "role": "body", "font": "微软雅黑", "sizePt": 12}
+    {"level": "顶部标题", "role": "title", "font": "微软雅黑", "sizePt": 18, "color": "#8B0000", "enforced": true, "source": "file"},
+    {"level": "综述内容", "role": "body", "font": "微软雅黑", "sizePt": 12, "lineSpacing": 1.5, "color": "#000000", "enforced": true, "source": "file"},
+    {"level": "KPI 数值", "role": "kpi-value", "font": "微软雅黑", "sizePt": 21, "enforced": false, "source": "observed"},
+    {"level": "KPI 标签", "role": "kpi-label", "font": "微软雅黑", "sizePt": 10, "enforced": false, "source": "observed"},
+    {"level": "小节标题", "role": "section", "font": "微软雅黑", "sizePt": 13, "enforced": false, "source": "observed"},
+    {"level": "脚注/页码", "role": "footnote", "font": "微软雅黑", "sizePt": 9, "enforced": false, "source": "observed"}
   ],
+  "enforcement": {"declared": "strict", "observed": "advisory", "exemptRatioWarn": 0.15},
   "fonts": ["微软雅黑"],
   "sizes": [12, 18],
   "palette": ["#1A1A1A", "#3B5FD9"],
@@ -275,8 +286,11 @@
 
 ### 7.3 层级归一化
 
-- 内置映射：顶部标题/标题/一级标题→title；副标题→subtitle；正文/内容→body；注释/页脚/来源→footnote；页码→page-number；图表标签→chart-label。
+- 内置映射：顶部标题/标题/一级标题→title；副标题→subtitle；正文/内容/综述内容→body；注释/页脚/来源→footnote；页码→page-number；图表标签→chart-label。
 - 未知层级保留原名 + `role: "custom:<name>"`；用户可在设置页改映射。
+- 字体别名：`雅黑`→微软雅黑、`Microsoft YaHei`→微软雅黑、`宋体`↔SimSun 等；别名表写进契约，检查时按解析后的 face 比较。
+- 颜色归一：中文色名（深红/黑色/…）查色名词典转 hex；无法归一化的规则在 G1 显示「无法解析颜色」并让用户选择/排除，排除后该条不参与机检且留事件。
+- 行距/字号/字体三类规则必须是数值/枚举可判定的；否则契约标 `ambiguous`。
 - 同一层级出现冲突规则（字号不一致）→ 契约 `status: "ambiguous"`，G1 阻断，要求用户裁决。
 
 ### 7.4 解析失败策略
@@ -285,6 +299,34 @@
   - G1 阻断，三个动作：①补充规范页并重解析；②在面板表单里逐级填写字体/字号（写入契约，`source: "user"`）；③显式选择「自由设计，不套模板规范」（该 Job 不启用 conformance 门，交付 manifest 标注）。
   - 不允许静默回落默认排版。
 - 用户确认后的契约是 G1 的证据之一；解析结果与 `observed` 冲突时在面板高亮，要求用户确认。
+
+### 7.5 实测样例（本机「公司分析模板」）
+
+`~/.kcoder/super-ppts/templates/tmvfa2d3rhlqgbl.pptx`（描述：「字体严格按照PPT内容页的要求实现，包括字号尺寸」）解析结果：
+
+```json
+{
+  "levelRules": [
+    {"level": "顶部标题", "font": "雅黑", "sizePt": 18, "sizeAsWritten": "24px", "color": "深红"},
+    {"level": "综述内容", "font": "雅黑", "sizePt": 12, "sizeAsWritten": "16px", "lineSpacing": 1.5, "color": "黑色"}
+  ],
+  "observed": {
+    "sizesPt": {"9": 2, "10": 37, "10.5": 12, "12": 26, "13": 8, "14": 11, "16": 15, "18": 29, "21": 6, "24": 8, "40": 2, "48": 3},
+    "fonts": {"微软雅黑": 241, "+mj-ea": 33, "+mn-ea": 30, "Arial": 4, "宋体": 4},
+    "minSizePt": 9.0
+  }
+}
+```
+
+逐页检查还发现：声明规则只有 title 18pt / body 12pt，但模板示例页实际使用 9 / 10 / 10.5 / 13 / 21pt 的 KPI 数值、KPI 标签、小节标题、脚注/pagenumber；title 占位符本身不带 `sz`（继承版式）。由此确定五条实现约束：
+
+1. **不能只看全局最小字号**：模板自身就有 9/10/10.5pt 的页码、图表标签、脚注；按 body 12pt 全局卡会把模板自己的合法元素判错。必须按 role 分级 + 显式豁免。
+2. **契约要分「声明级」与「观察级」**：声明级（文件文字写明）默认 `enforced: true` 严格阻断；示例页观察到的层级作为 `observed` 候选，G1 用「自动分析 + 人工确认」决定哪些升级为 enforced。这样既覆盖用户真正写的规则，又不把模板自己的设计元素误杀。
+3. **字体与颜色需要归一化**：`雅黑` → 微软雅黑（别名表）；`深红`/`黑色` 是中文色名，需查色名词典转 hex；无法归一化的规则在 G1 让用户确认或显式排除，不能静默当 PASS。
+4. **继承字号必须解析**：title 占位符没有 `sz` 时要走 layout/master 解析；解析不到 `UNVERIFIED`，不能因为读不到就放过。
+5. **规则句解析会混入示例正文**：该模板的 `source` 已包含整段示例文本，但层级/字号/行距解析正确。G1 必须把解析结果以表格给人确认，避免「解析对了但人不知道」。
+
+验收时以该模板为本地真实样本（不入库）；仓库单测用同等规则的合成 fixture。
 
 ## 8. 生成消费契约
 
@@ -301,6 +343,7 @@
 ### 9.1 宿主 QC 引擎
 
 - 新增 `lib/qc.js`：固定命令 + 参数数组 + 超时 + cwd 闭合，禁用 shell 拼接（沿用 tools.js 的 execFile 纪律）。
+- Python 解释器解析统一走 `lib/python.js`（新）：优先 `python3` → `python` → `py -3`，逐个探测 `pptx` 与 `pptx_designer` 可导入；结果缓存；探测失败由 G0 阻断。生成与 QC 用同一个解释器，避免「Agent 能跑、宿主不能跑」。
 - 输入：jobId、工件路径、契约路径；输出：报告写入 `qc/`，返回 `{check, status, reportPath, summary}`。
 - Python 解析：沿用 `python3/python/py -3` 候选链；优先使用插件可用的 python-pptx 环境；环境缺失 → G0 阻断。
 - 宿主只调用固定脚本，不接受 Agent 传入任意命令/路径（路径必须解析在 job 目录内）。
@@ -310,6 +353,8 @@
 | 门 | 检查 | 实现 | 判定 |
 |---|---|---|---|
 | G0 环境 | python/pptx-designer/soffice/pdftoppm/ffmpeg | `build_pptx.py --check` / `ppts_check` | FAIL 阻断 |
+| G0 立项 | Brief + 验收表 | 宿主 Schema 校验 + 用户批准 | FAIL 阻断；用户批准 |
+| G1 规划 | 契约 parsed/confirmed；大纲每页完整；每条 MUST 映射页；视觉方向已确认 | 宿主校验 + 用户确认（含现有大纲确认） | FAIL 阻断；用户批准 |
 | G2 产物 | 文件存在、zip 头/文件可读、build.py 已记录 | 宿主文件检查 + zip 头校验 | FAIL 阻断 |
 | G3a 结构 | 容器/rels/占位符/空页 | `validate_pptx.py --json` | FAIL 阻断 |
 | G3b 排版 | 最小字号/字体白名单/配色数 | `check_typography.py --spec --json` | FAIL 阻断 |
@@ -326,11 +371,16 @@
    - 都没有 → `UNVERIFIED`（模板任务阻断，要求 builder 补标签）；`sp:decoration` 跳过。
    - 人工纠正版可先跑「标注辅助」：按占位符 + 字号最近层级生成候选，面板要求用户确认后才写入 shape 标签；未确认仍 `UNVERIFIED`。
 3. 解析有效字号：run → paragraph → text frame → placeholder → layout → master；主题字体（+mj/+mn）走 theme 解析；仍未知 → `UNVERIFIED`。
-4. 逐项比较：
-   - 字体：精确匹配 + 别名表（如 微软雅黑/Microsoft YaHei）；主题字体按 face 解析后比较；
+4. 逐项比较（只对 `enforced: true` 的 role 取对应规则，`observed` 仅作 G1 建议，不参与阻断）：
+   - 字体：按别名表解析后的 face 精确匹配；主题字体（+mj/+mn）先解析 theme 再比较；
    - 字号：`|actual - expected| <= tolerance.sizePt`，同时检查「规范外字号」；
-   - 行距/颜色：契约声明时才检查；
-   - 全局：字体/字号/配色不得超出契约集合（装饰与图表例外需显式标记）。
+   - 行距/颜色：契约声明且已归一化时才检查；未归一化的规则在 G1 已被用户确认或排除；
+   - 全局：字体/字号/配色不得超出契约集合。
+5. 豁免与防滥用：
+   - 豁免角色仅限契约枚举：footnote / page-number / chart-label / decoration；`sp:decoration` 不检查字体字号，但必须显式标记；
+   - 豁免元素占全部文本元素比例超过阈值（默认 15%）→ WARN 并要求用户复核，不能无声通过；
+   - 未打标签的文本没有豁免资格（UNVERIFIED 阻断）；
+   - 模板自身合法的小字号（如 9pt 页码）只对对应 role 生效，不能外溢成全局下限。
 5. 输出：
 ```json
 {"ok": false, "contractHash": "...", "items": [
@@ -350,11 +400,13 @@
   2. 下载产物手工修改后上传纠正版；
   3. 修正模板契约（仅当确实是契约解析错误，需用户确认并留事件）。
 - 交付 manifest 只接受「全门 PASS」的 revision。
+- 修复轮次按 Job 计 `cycle 1..3`：每次 G3 FAIL 触发一轮；契约/模板变更或用户显式「开始新一轮」时 cycle 重置/加一，均写事件。到 3 轮后不再自动派发，只保留人工纠正。
 
 ### 9.5 HTML 交付线的门
 
+- **本期范围**：HTML 只做结构/截图门，不做逐层级字体字号 conformance（PPTX 模板是本期主矛盾）；逐层级 HTML conformance 列为后续。
 - G2：单文件存在、可读、无外链 CSS/JS（Google Fonts 除外）、无 emoji 图标、16:9 舞台。
-- G3-html：静态检查（外链、内联完整性、viewport）+ `shot.js` 关键帧截图；截图失败阻断。
+- G3-html：静态检查（外链、内联完整性、viewport）+ `shot.js` 关键帧截图 + `tokens.css` 存在且被引用（有契约时）；截图失败阻断。
 - G4：用户看关键帧截图确认；G5：单文件 + 截图 + 交付说明齐全。
 
 ### 9.6 证据绑定与失效
@@ -382,6 +434,8 @@ v1 只有一个 Agent 会话；角色是工单上的逻辑标签 + 提示词边�
 `queued → running → done | failed | blocked`。
 
 - 宿主计算 ready：`dependsOn` 全部 done、同 Job 无 running（v1 串行）。
+- **注入通道已确认**：Client `ctx.sessions.using(id, {source:'dsh-super-ppts'}, ref => ref.binding.session.prompt([{type:'text',text}], 'queue'))`（Inspect Client Service `sessions`：`using` + `SessionBinding.session.prompt`；KToon 同款）。旧宿主无此能力时回退 `sendToChatV4`（fillDraft+submit）；两者都不可用 → 工单保持 queued，面板给「继续」CTA，不假装已派发。
+- 默认节奏（待用户确认后可改为全手动）：机器门自动跑；Agent 工单在 Job 为当前活跃且会话空闲时自动派发；用户门（G0/G1/G4/G5）与人工纠正必须用户点击。v1 同时只自动推进一个 Job，其余 Job 排队并显示「等待当前 Job」；用户可手动切换活跃 Job。
 - 派发 = 把工单正文（含交接摘要）投进 Job 会话；Agent 用 `ppts_task action=workorder` 认领/完成。
 - 完成必须带产物与自检摘要；宿主随后独立跑 QC，不采信 Agent 自检。
 - 失败保留工单与原因；可重派（attempt+1），或转人工。
@@ -412,6 +466,7 @@ v1 只有一个 Agent 会话；角色是工单上的逻辑标签 + 提示词边�
 ### 10.5 看门狗
 
 - 工单 running 超过 `stageTimeout`（默认 15 分钟）无事件 → 标 stalled，面板给「重派 / 终止 / 转人工」。
+- 自动派发失败（注入通道不可用/会话忙）→ 工单留在 queued，nextAction 显示「继续」，不重复消耗模型调用。
 - 会话丢失：Job 保留在磁盘，可从 brief/交接/工件恢复；重派生成自包含工单。
 - 状态永久 building 不再可能：completed 只能由 G5 批准产生。
 
@@ -444,6 +499,7 @@ v1 只有一个 Agent 会话；角色是工单上的逻辑标签 + 提示词边�
 - 失败行可跳转缩略图；顶部汇总「42 项通过 / 3 项失败 / 1 项未验证」；
 - 行动：按规范重生成、下载产物、上传纠正版、重新检测（严格模式下没有「接受偏差」）；
 - 上传纠正版：仅接受 .pptx/.html，大小上限，落新 revision，旧版 stale，重跑 G2/G3。
+- **标注辅助本期做最小版**（否则手工纠正版几乎必然全 UNVERIFIED，G3.5 走不通）：按占位符类型 + 字号最近层级生成候选标签，用户在面板逐条确认/改选后写入 shape 标签；确认动作写事件。不做自动批量接受、不做学习。
 
 ### 11.3 设置页
 
@@ -469,8 +525,9 @@ artifacts.uploadCorrected | artifacts.list
 delivery.accept
 ```
 
+- 人工纠正版走原始流上传：`POST /super-ppts/jobs/artifact-upload?jobId=&kind=pptx|html`，同 `/super-ppts/upload` 的 Origin 校验 + 大小上限 + 扩展名/魔数校验 + 落 job 目录新 revision；不接受 JSON base64（大文件）。
 - 所有路径参数解析后必须仍在 job 目录/模板目录内；拒绝 `..`、绝对路径外溢。
-- `gates.approve` 只接受用户会话（同现有 UI 会话凭证）；Agent 工具不暴露。
+- `gates.approve / gates.reject / delivery.accept` 需要 UI 会话令牌（页面启动时由宿主签发、只注入客户端，不暴露给工具面）；Agent 工具不暴露这些方法。审批事件记录 actor=ui。
 - 响应统一 `{ok, ...}` 与稳定错误码。
 
 ### 12.2 Agent 工具
@@ -481,11 +538,13 @@ delivery.accept
   - `action=done` 改为**仅提交交付申请**，宿主校验 G5 后才 completed；
   - 新增 `action=qc-report` 只读，便于 Agent 读取阻断原因（不能写入）。
 - 新增 `ppts_contract`：读取模板契约（只读）与层级映射，便于 Agent 在生成前拿到结构化规则。
+- 模式区分：Brief 的「任务 ID」以 `job-` 开头 → Job 流水线模式（workorder/gate/QC 语义）；以旧任务 id 形态（`k...`）开头 → 旧 tasks 模式，保持现有行为。宿主按前缀 + 查表双重判定，未知 id 报错。
 - `ppts_check/ppts_render` 保留，但面板门以宿主执行为准。
 
 ### 12.3 安全
 
 - 沿用现有 fenced API 的 loopback 403 规则；上传文件做扩展名/大小/zip 头校验；不执行 Agent 提供的脚本路径。
+- 用户门令牌只用于「防误触/防 Agent 自批」，不是多用户安全边界：本地单用户下 Agent 仍有 shell 权限，若绕过 API 直接改文件，事件流会留下 artifact/gate 变更痕迹，面板标注「非 UI 批准」。真正的强隔离不在本期范围。
 - 事件与报告写入走原子写；路径拼接前做 id 白名单校验（沿用 tasks.js 的 taskId 纪律）。
 
 ## 13. 失败语义
@@ -495,7 +554,10 @@ delivery.accept
 | 环境缺 python-pptx/soffice | G0 阻断，给出安装指引；不允许跳过视觉门交付 |
 | 模板契约 missing/ambiguous | G1 阻断，三选一（补规范/手填/自由设计） |
 | 结构/排版/一致性 FAIL | 自动修复工单，最多 3 轮；每轮留报告 |
-| 修复 3 轮仍 FAIL | Job blocked；进入人工纠正门 |
+| 修复 3 轮仍 FAIL | Job blocked；进入人工纠正门；不再自动重派 |
+| 用户「开始新一轮修复」 | cycle+1（新的 3 轮预算），记录事件；仍严格阻断 |
+| 契约/模板变更 | 现有 gate 证据失效；修复轮次 cycle 重置（新契约 = 新问题） |
+| 交付后又想改 | 已交付 Job 不可变；克隆为新 Job 重走全流程 |
 | 用户上传纠正版 | 新 revision；重跑全部门；旧版 stale |
 | 渲染链不可用 | G4 阻断；不接受「降级交付」 |
 | 会话/进程中断 | 工单 stalled；可重派；Job 从磁盘恢复 |
@@ -505,6 +567,7 @@ delivery.accept
 ## 14. 兼容与迁移
 
 - 现有 `tasks/*` 数据保留；新 Job 存储与旧任务分离，最近列表合并展示（旧任务标「旧版」）。
+- 为什么不直接扩 `tasks/*`：旧 schema 的 status 是 Agent 自述状态、没有工件 revision/gate/workorder 语义；硬扩会让旧任务/旧 smoke/旧面板同时背兼容分支。新 Job 从同一 store 根拆分，读取层做合并投影更可控。
 - `tasks.*` API 继续可用；新 UI 优先走 jobs.*。
 - 旧任务不自动迁移；用户点「升级」时复制 brief/outline/artifacts 到新 Job，重新走门。
 - DSH / QiLin 双通道：新 routes/tools 不依赖 QiLin 专有服务；UI 仅用现有 slots。
@@ -574,7 +637,7 @@ delivery.accept
 
 ## 19. 风险与待定
 
-- 层级标签可靠性：builder 必须打标；未打标阻断。人工纠正版可能没标签，需提供「按占位符/字号聚类辅助标注」的导入工具（后续）。
+- 层级标签可靠性：builder 必须打标；未打标阻断。人工纠正版走本期最小版标注辅助（占位符 + 字号候选 + 用户逐条确认），不做自动学习。
 - template_spec 解析准确率：用 G1 用户确认兜底；解析与 observed 冲突高亮。
 - Python 环境碎片化：G0 预检 + 固定候选链；必要时缓存 venv。
 - 单会话串行吞吐：v1 接受；后续按页并行再评估 B/子 Agent。
