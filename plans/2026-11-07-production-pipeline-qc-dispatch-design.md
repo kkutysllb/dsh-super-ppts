@@ -598,11 +598,13 @@ delivery.accept
 
 ## 16. 实施切片
 
-1. **契约与一致性门（最高优先）**
-   - `template_spec` 物化 + 契约存储/失效 + 设置页展示；
+1. **契约与一致性硬门（先做 legacy task 垂直切片，立即生效）**
+   - `template_spec` 物化 + 契约存储/失效；
    - 新 `check_template_conformance.py` + 单测（含本次复现用例）；
-   - `ppts_contract` 工具 + Brief/工单注入契约；
-   - 面板「模板规范」只读对照。
+   - `ppts_contract` 工具 + 模板条目返回契约摘要；
+   - `ppts_task done` 对模板任务跑结构/排版/一致性门，FAIL 拒绝完成并回 blockers；
+   - SKILL/系统通告改为「读契约 + 打层级标签 + 过门」；
+   - 完整面板（阶段轨/工单/纠正 UI）仍放在切片 4。
 2. **Job + 闸门 + 工单**
    - job store、事件流、gate 状态机、宿主 QC 引擎；
    - `jobs.* / gates.* / workorders.* / qc.run` 路由；
