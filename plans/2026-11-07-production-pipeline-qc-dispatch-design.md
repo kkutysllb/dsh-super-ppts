@@ -645,3 +645,29 @@ delivery.accept
 - 单会话串行吞吐：v1 接受；后续按页并行再评估 B/子 Agent。
 - 旧任务迁移：本期只读 + 手动升级，不做批量迁移。
 - 契约豁免：装饰/图表标签的豁免范围需要真实模板样本校准（后续用用户模板回归）。
+
+
+## 20. 实施状态（2026-11-07）
+
+已落地（Inline 实现）：
+
+- **Slice 1**：模板契约物化/归一化/缓存、`ppts_contract`、`check_template_conformance.py`、`ppts_task done` 硬门、SKILL/通告；
+- **Slice 2**：`src/jobs.ts`（6 阶段/6 闸门/工件 revision/工单队列/自动修复 3 轮）、`src/qc.ts`（共享机器门）、`src/job-qc.ts`（G2/G3 宿主执行）、jobs/workorders/gates/artifacts/qc/contracts 路由；
+- **Slice 3**：`ppts_job` 工单桥、客户端「流水线」tab（阶段轨/下一步/闸门/工单/产物/QC blockers/模板规范/纠正版上传）、工单自动派发（`sessions.binding.session.prompt`）、纠正版上传路由。
+
+提交：a5cacbd / 5afbc40 / 23141ad / 1d125c2 / 87c126e / b1ce1cc / cb6771f / d4d8bb9 / 4fbe2d1 / 8b5cfe3 / 97d8868。
+
+验证：
+
+- Node 单测 37/37（jobs、job-qc、job-routes、jobs-tool、contracts、contract-tool、tools-gate）；
+- Python 单测 7/7（28/20 与 12/18 均 FAIL、未打标签 UNVERIFIED、继承字号、字体别名）；
+- smoke 通过（host + client 全部检查项；运行时 dsh 不可用时按既有约定 SKIP）；
+- 真实 Job 集成：28/20 → G3 rejected + 修复工单；18/12 → G2/G3 passed、进入 G4；
+- 真实模板「公司分析模板」契约：title 18pt #8B0000 / body 12pt 1.5 #000000。
+
+仍待：
+
+- 装进运行中的宿主 profile 并重启，做一次真实浏览器验收（本会话未改用户 profile）；
+- Playwright 真 UI 验收替代目前的 stub React 渲染断言；
+- 指标面板（一次过门率/修复轮次/人工纠正率）；
+- 多 Job 并发（v1 单 Job 串行）与真实会话自动派发的幂等压测。
