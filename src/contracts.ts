@@ -14,7 +14,7 @@ import { existsSync, mkdirSync, readFileSync, renameSync, writeFileSync } from '
 import { join } from 'node:path'
 import { packageRoot } from './paths.js'
 import { STORE_ROOT, type TemplateRecord } from './templates.js'
-import { findPython, runPython } from './python.js'
+import { findPythonFor, runPython } from './python.js'
 
 export type ContractStatus = 'pending' | 'parsed' | 'missing' | 'ambiguous' | 'stale'
 
@@ -245,8 +245,8 @@ export function normalizeSpec(input: {
 }
 
 async function defaultRunSpec(file: string): Promise<TemplateSpec> {
-  const python = await findPython()
-  if (python === null) throw new Error('未找到可用的 Python 3（已尝试 python3 / python / py -3）')
+  const python = await findPythonFor(['pptx'])
+  if (python === null) throw new Error('未找到可导入 python-pptx 的 Python 3（已尝试 python3 / /usr/bin/python3 / python / py -3）')
   const result = await runPython(python, [TEMPLATE_SPEC_SCRIPT, file, '--json'], 120_000)
   if (!result.ok) throw new Error('template_spec 失败：' + (result.stderr || result.stdout).slice(0, 2000))
   try {

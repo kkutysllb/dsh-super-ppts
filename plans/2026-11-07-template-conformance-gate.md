@@ -8,6 +8,8 @@
 
 **Spec:** plans/2026-11-07-production-pipeline-qc-dispatch-design.md
 
+**Status:** Slice 1 已完成（2026-11-07）。实现与验收证据见文末。
+
 ## Global Constraints
 
 - 零 npm 依赖：host 只用 Node 内置模块；不新增 runtime 依赖。
@@ -464,3 +466,18 @@ Two routes:
 - **Subagent-driven**（每任务 fresh subagent + reviewer）— 更彻底，但 5 个任务都要读同一套契约/引脚，上下文成本高。
 
 推荐 Inline，完成 Task 5 后跑一次 fresh-context 全分支 review。
+
+
+## 实施状态（2026-11-07）
+
+Slice 1 已落地，提交：a5cacbd / 5afbc40 / 23141ad / 1d125c2 / 87c126e。
+
+已验证：
+
+- Python：tests/python/test_template_conformance.py 7/7 PASS（28/20 与 12/18 层级颠倒均 FAIL；未打标签 UNVERIFIED；继承字号 UNVERIFIED；字体别名 PASS）。
+- Node：tests/contracts.test.mjs、tests/contract-tool.test.mjs、tests/tools-gate.test.mjs 共 15/15 PASS。
+- 真实模板：`公司分析模板` 契约解析为 title 18pt #8B0000 / body 12pt 1.5 #000000，constraints 两条；observed 9–48pt。
+- 真实门集成：28/20 的 deck → `qc-blocked`，blockers 精确到 page/shape/role/expected/actual；18/12 的 deck → `completed`，报告落在 task 目录 qc/。
+- smoke：新增 3 条断言 PASS；唯一失败仍是既有环境问题（@deepseek-ai/cordis 路径不存在），与本次改动无关。
+
+下一步：Slice 2（Job 阶段轨 / 闸门 / 工单 / 自动修复）→ Slice 3（人工纠正上传 + 模板规范面板）→ Slice 4（派单 UI / 指标 / 全链路验收）。
