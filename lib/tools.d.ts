@@ -1,8 +1,9 @@
 import { packageRoot } from './paths.js';
 import { type PptsPrefs, type TemplateRecord } from './templates.js';
 import { type BuiltinTemplate } from './builtin-templates.js';
+import { type PythonCommand } from './python.js';
 import { type TemplateContract } from './contracts.js';
-import { type OutlinePage, type TaskHistoryInsights, type TaskStatus } from './tasks.js';
+import { type TaskRecord, type OutlinePage, type TaskHistoryInsights, type TaskStatus } from './tasks.js';
 export { packageRoot };
 export { findPython } from './python.js';
 export interface PptsCheckResult {
@@ -128,7 +129,42 @@ export interface PptsTaskResult {
     /** action=material：被更新的素材 id 与其新状态（回执，便于 Agent 核对）。 */
     materialId?: string;
     materialStatus?: 'ready' | 'error';
+    /** done 门失败时的稳定错误码。 */
+    code?: string;
+    /** done 门失败时的结构化阻断项（page/shape/role/check/expected/actual）。 */
+    blockers?: unknown[];
+    /** 本次门生成的报告路径。 */
+    reports?: string[];
 }
 /** 任务状态桥：Agent 上报阶段/大纲/产物/补充/失败，或读取当前确认状态。 */
 export declare function runTask(params: PptsTaskParams): PptsTaskResult;
+export interface TemplateGateDeps {
+    findTemplate?: (id: string) => TemplateRecord | null;
+    ensureContract?: (record: TemplateRecord) => Promise<TemplateContract>;
+    runCheck?: (python: PythonCommand, script: string, args: string[], timeoutMs: number) => Promise<{
+        ok: boolean;
+        stdout: string;
+        stderr: string;
+    }>;
+    /** 测试注入；缺省用 findPythonFor(['pptx']) 探测。 */
+    python?: PythonCommand;
+}
+export type TemplateGateResult = {
+    ok: true;
+    skipped: boolean;
+    reports: string[];
+} | {
+    ok: false;
+    code: 'contract-missing' | 'no-artifact' | 'invalid-artifact' | 'qc-error' | 'qc-blocked';
+    message: string;
+    blockers: unknown[];
+    reports: string[];
+};
+/**
+ * 对模板任务跑结构 → 排版 → 模板一致性三道机器门。
+ * 未使用用户模板 / builtin 模板 → skipped；其余状态一律显式失败，不静默放行。
+ */
+export declare function runTemplateGate(task: TaskRecord, deps?: TemplateGateDeps): Promise<TemplateGateResult>;
+/** action=done 的工具层入口：先过门，再 completed。 */
+export declare function runTaskDone(params: PptsTaskParams, deps?: TemplateGateDeps): Promise<PptsTaskResult>;
 export declare const pptsTaskTool: DshToolDefinition;

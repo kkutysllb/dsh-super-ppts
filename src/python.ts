@@ -21,6 +21,7 @@ export interface PythonRunResult {
 
 export const PYTHON_CANDIDATES: readonly PythonCommand[] = [
   { cmd: 'python3', args: [] },
+  { cmd: '/usr/bin/python3', args: [] },
   { cmd: 'python', args: [] },
   { cmd: 'py', args: ['-3'] },
 ]
@@ -39,6 +40,21 @@ export async function findPython(): Promise<PythonCommand | null> {
   for (const candidate of PYTHON_CANDIDATES) {
     const probe = await runOne(candidate.cmd, [...candidate.args, '--version'], 10_000)
     if (probe.ok && /python/i.test(probe.stdout + probe.stderr)) return candidate
+  }
+  return null
+}
+
+/**
+ * 找第一个「能 import 指定模块」的解释器（如质检脚本需要 pptx）。
+ * 与 findPython 分开：生成/渲染有自己的 venv 回落逻辑，质检门只认能跑脚本的解释器。
+ */
+export async function findPythonFor(modules: readonly string[]): Promise<PythonCommand | null> {
+  const probeCode = modules.map(module => 'import ' + module).join('; ')
+  for (const candidate of PYTHON_CANDIDATES) {
+    const version = await runOne(candidate.cmd, [...candidate.args, '--version'], 10_000)
+    if (!version.ok) continue
+    const probe = await runOne(candidate.cmd, [...candidate.args, '-c', probeCode], 20_000)
+    if (probe.ok) return candidate
   }
   return null
 }

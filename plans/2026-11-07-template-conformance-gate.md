@@ -27,7 +27,7 @@
 - 字体别名（雅黑 vs 微软雅黑）与中文色名（深红/黑色）：归一化失败要报错，不能误判 PASS。
 - 图表/装饰文本：sp:decoration 跳过；非 decoration 但字号不在 observed/declared 集合 → 不能 PASS。
 - 非模板任务与 builtin 模板：行为必须与现在一致（门跳过），不能误伤既有流程。
-- artifact 路径不在 task 目录内：门不得执行外部路径，必须拒绝。
+- artifact 路径不在任务工作区（workspace.path 非空时）或任务目录内：门不得执行外部路径，必须拒绝（invalid-artifact）；workspace.path 为空时只接受已存在 .pptx。
 
 ---
 
