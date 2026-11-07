@@ -1263,3 +1263,15 @@ export function apply(ctx: PptsClientContext): void {
     return () => { disposePanel(); disposeIcon() }
   })
 }
+
+
+/* ── 流水线（Job）视图（lib/client.js 手写实现；本节为同构参考）──
+ * SP_VIEW_JOBS = 'jobs'：顶部第三个 tab「流水线」。
+ * makeJobsView：jobs.list + templates.list，创建 Job（brief/format/templateId）。
+ * makeJobDetailView：阶段轨 SP_JOB_STAGES、六个闸门、qc.run、gates.approve/reject、
+ * workorders.claim/complete/fail、产物 revision 与 blockers 展示。
+ * 机器门由宿主跑脚本；用户门只经 UI 批准/驳回。
+ */
+export const SP_VIEW_JOBS = 'jobs'
+export function makeJobsView(t: unknown, options: Record<string, unknown>): unknown { return null }
+export function makeJobDetailView(t: unknown, options: Record<string, unknown>): unknown { return null }

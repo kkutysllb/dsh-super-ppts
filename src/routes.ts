@@ -20,11 +20,12 @@
  * 流式落盘、限额即断，失败不留半截文件（见 templates.writeUploadTemp）。
  */
 import type { IncomingMessage, ServerResponse } from 'node:http'
-import { existsSync, readFileSync } from 'node:fs'
-import { join } from 'node:path'
+import { existsSync, mkdirSync, readFileSync, renameSync } from 'node:fs'
+import { dirname, join } from 'node:path'
 import { packageRoot } from './paths.js'
 import { BUILTIN_TEMPLATES } from './builtin-templates.js'
-import { ensureContract } from './contracts.js'
+import { contractFile, ensureContract } from './contracts.js'
+import { findUserTemplate } from './tools.js'
 import { runJobQc } from './job-qc.js'
 import {
   JobStoreError,
@@ -36,6 +37,7 @@ import {
   createJob,
   createWorkOrder,
   failWorkOrder,
+  jobDir,
   listJobs,
   listWorkOrders,
   loadJob,
@@ -449,6 +451,13 @@ export function buildPptsApiHandlers(): Record<string, (payload: unknown) => unk
       producedBy: (optionalString(payload, 'producedBy') as never) ?? 'builder',
     }),
     'qc.run': (payload) => runJobQc(requireString(payload, 'jobId')),
+    'contracts.get': async (payload) => {
+      const key = requireString(payload, 'id')
+      const record = findUserTemplate(key)
+      if (record === null) throw new PptsRouteError('not-found', `模板不存在：${key}`, 404)
+      const contract = await ensureContract(record)
+      return { contract, contractPath: contractFile(record.id) }
+    },
   }
 }
 
@@ -533,6 +542,38 @@ export function registerPptsRoutes(ctx: PptsRoutesContext, options: PptsRoutesOp
       }
     },
   }), 'dsh-super-ppts: /super-ppts/upload route'))
+
+  // 人工纠正版上传：POST /super-ppts/jobs/artifact-upload?jobId=&kind=pptx|html
+  // 只收原始流 + Origin 围栏 + 大小上限；落 Job 目录新 revision，由 artifacts.add 同一语义登记。
+  disposers.push(ctx.effect(() => ctx.webServer.register({
+    kind: 'exact',
+    path: '/super-ppts/jobs/artifact-upload',
+    handler: async (req, res) => {
+      if (!fenceRequest(req, trustedHosts)) { writeForbidden(res); return }
+      if (req.method !== 'POST') {
+        writeJson(res, 405, { ok: false, error: { code: 'method-error', message: 'method not allowed' } })
+        return
+      }
+      if (!originAllowed(req, trustedHosts)) { writeForbidden(res); return }
+      try {
+        const url = new URL(req.url ?? '/', 'http://dsh.internal')
+        const jobId = url.searchParams.get('jobId') ?? ''
+        const kind = url.searchParams.get('kind') ?? ''
+        if (kind !== 'pptx' && kind !== 'html') throw new PptsRouteError('bad-request', 'kind 只支持 pptx / html')
+        const job = requireJob(jobId)
+        const ext = kind === 'pptx' ? 'pptx' : 'html'
+        const revision = job.artifacts.filter(item => item.kind === kind).length + 1
+        const dest = join(jobDir(job.id), 'artifacts', `${kind}-r${String(revision)}.${ext}`)
+        const tmp = await writeUploadTemp(req, options.uploadLimitBytes)
+        mkdirSync(dirname(dest), { recursive: true })
+        renameSync(tmp, dest)
+        const next = addJobArtifact(job.id, { kind, path: dest, producedBy: 'user' })
+        writeOk(res, next)
+      } catch (error) {
+        writeError(res, error)
+      }
+    },
+  }), 'dsh-super-ppts: /super-ppts/jobs/artifact-upload route'))
 
   // 模板缩略图：GET /super-ppts/templates/thumb/<id>（上传时生成的 <id>.thumb.*）。
   // 同款信任围栏；id 白名单（newTemplateId 形态 [a-z0-9]+）防路径穿越；

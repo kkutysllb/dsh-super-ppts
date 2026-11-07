@@ -1,6 +1,7 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { mkdtempSync, writeFileSync, rmSync } from 'node:fs'
+import { createHash } from 'node:crypto'
+import { mkdtempSync, mkdirSync, writeFileSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 
@@ -60,6 +61,32 @@ test('artifacts.add computes revision and gates.record validates checks', () => 
 
 test('unknown job is not found', () => {
   assert.throws(() => api['jobs.get']({ id: 'job-deadbeef' }), /不存在/)
+})
+
+test('contracts.get returns the cached template contract', async () => {
+  const store = join(HOME, '.dsh', 'super-ppts')
+  const templates = join(store, 'templates')
+  const contracts = join(store, 'template-contracts')
+  mkdirSync(templates, { recursive: true })
+  mkdirSync(contracts, { recursive: true })
+  const file = join(templates, 'tpltest.pptx')
+  writeFileSync(file, 'bytes')
+  const hash = 'sha256:' + createHash('sha256').update('bytes').digest('hex')
+  writeFileSync(join(store, 'registry.json'), JSON.stringify({
+    templates: [{ id: 'tpltest', name: 'T', description: '', file, size: 5, uploadedAt: 'x' }],
+    defaultTemplate: null,
+    prefs: { defaultFormat: 'ask', renderReview: 'deliverable-only', outputDir: '', styleNotes: '' },
+  }, null, 2))
+  writeFileSync(join(contracts, 'tpltest.json'), JSON.stringify({
+    schemaVersion: 1, templateId: 'tpltest', sourceHash: hash, parsedAt: 'x', status: 'parsed',
+    levels: [{ level: '顶部标题', role: 'title', font: '微软雅黑', sizePt: 18, enforced: true, source: 'file' }],
+    constraints: [], observed: { fonts: ['微软雅黑'], sizesPt: [18] },
+    tolerances: { sizePt: 0.5, colorDeltaE: 3, lineSpacing: 0.05 },
+    enforcement: { declared: 'strict', observed: 'advisory', exemptRatioWarn: 0.15 },
+  }, null, 2))
+  const value = await api['contracts.get']({ id: 'tpltest' })
+  assert.equal(value.contract.levels[0].role, 'title')
+  assert.equal(value.contract.status, 'parsed')
 })
 
 process.on('exit', () => rmSync(HOME, { recursive: true, force: true }))

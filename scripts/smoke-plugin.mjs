@@ -66,8 +66,9 @@ const ctx = {
 const disposeRoutes = registerPptsRoutes(ctx, { uploadLimitBytes: 10 * 1024 * 1024 })
 check('路由已注册（api + upload + tasks/upload + thumb + builtin-thumb）',
   routes.has('/super-ppts/api/*') && routes.has('/super-ppts/upload') && routes.has('/super-ppts/tasks/upload')
-    && routes.has('/super-ppts/templates/thumb/*') && routes.has('/super-ppts/templates/builtin-thumb/*'))
-check('effect 已登记', effects.length === 5)
+    && routes.has('/super-ppts/templates/thumb/*') && routes.has('/super-ppts/templates/builtin-thumb/*')
+    && routes.has('/super-ppts/jobs/artifact-upload'))
+check('effect 已登记', effects.length === 6)
 
 async function callApi(method, payload) {
   const handler = routes.get('/super-ppts/api/*')
@@ -1178,6 +1179,9 @@ const enDict = () => (dictCalls.find((d) => d.ns === 'superPpts') || {}).dicts?.
     ['SP_VIEW_TASK', 'SP_VIEW_TASK'],                                 // 任务详情视图(Plan 2b;打开任务的路由落点)
     ['isPollingStatus', 'isPollingStatus'],                           // 活跃态白名单(终态停止轮询)
     ['startTaskPolling', 'startTaskPolling'],                         // 轮询循环(可注入 schedule,3s 固定间隔)
+    ['SP_VIEW_JOBS', 'SP_VIEW_JOBS'],                                 // 流水线视图(Job 阶段轨/闸门/工单)
+    ['makeJobsView', 'makeJobsView'],                                 // 流水线列表 + 创建
+    ['makeJobDetailView', 'makeJobDetailView'],                       // 阶段轨/闸门/工单/质检
     ['buildContinuePrompt', 'buildContinuePrompt'],                   // 大纲确认后的继续生成指令(Task 2)
     ['buildOutlineRevisePrompt', 'buildOutlineRevisePrompt'],         // 自然语言修改大纲指令(Task 2)
     ['progressSteps', 'progressSteps'],                               // 六阶段时间线映射纯函数(Task 4)
@@ -1199,6 +1203,36 @@ const enDict = () => (dictCalls.find((d) => d.ns === 'superPpts') || {}).dicts?.
   }
   check('client 双源同构哨兵（src/client/index.ts ↔ lib/client.js）', missing.length === 0, missing.join('; ').slice(0, 200))
 }
+
+/* ── 流水线（Job）视图：stub React 渲染 + 结构断言 ── */
+{
+  const t = (key) => key
+  const hooks = loadedModule.__testHooks
+  const jobsView = hooks.makeJobsView(t, { onOpen: () => {}, onCreated: () => {} })
+  const jobsTree = renderTree(jobsView({}))
+  const exactCount = (tree, name) => collectElements(tree).filter(element => String(element?.props?.className ?? '').split(/\s+/).includes(name)).length
+  check('流水线列表渲染：表单 + 列表根', byClass(jobsTree, 'sp-view-jobs').length === 1 && exactCount(jobsTree, 'sp-job-form') === 1 && byClass(jobsTree, 'sp-job-list').length === 1, `form=${exactCount(jobsTree, 'sp-job-form')} list=${byClass(jobsTree, 'sp-job-list').length}`)
+
+  const gates = {}
+  for (const gateId of ['G0', 'G1', 'G2', 'G3', 'G4', 'G5']) {
+    gates[gateId] = {
+      id: gateId,
+      kind: gateId === 'G2' || gateId === 'G3' ? 'machine' : 'user',
+      stage: 'brief', status: gateId === 'G0' ? 'approved' : 'pending', checks: [], blockers: [],
+    }
+  }
+  const job = {
+    id: 'job-deadbeef', title: 'Demo', format: 'pptx', stage: 'build', status: 'active',
+    brief: { topic: 't', format: 'pptx' }, workspace: { id: '', name: '', path: '' },
+    gates, artifacts: [{ id: 'a1', kind: 'pptx', path: '/tmp/a.pptx', revision: 2, status: 'ready', producedBy: 'builder', createdAt: 'x' }],
+    workorders: [{ id: 'wo-1', jobId: 'job-deadbeef', role: 'builder', stage: 'build', title: '生成', prompt: 'p', acceptance: [], dependsOn: [], status: 'queued', attempt: 1, createdAt: 'x' }],
+    repairCycles: 0, nextAction: { kind: 'workorder', workOrderId: 'wo-1' }, createdAt: 'x', updatedAt: 'x',
+  }
+  const detail = hooks.makeJobDetailView(t, { job, api: () => Promise.resolve(job), sendToSession: null })
+  const detailTree = renderTree(detail({ job }))
+  check('Job 详情渲染：阶段轨 6 段 + 6 个闸门 + 工单行', exactCount(detailTree, 'sp-stage') === 6 && byClass(detailTree, 'sp-gate-row').length === 6 && byClass(detailTree, 'sp-wo-row').length === 1, `stage=${exactCount(detailTree, 'sp-stage')} gate=${byClass(detailTree, 'sp-gate-row').length} wo=${byClass(detailTree, 'sp-wo-row').length}`)
+}
+
 
 /* ═══ 契约层哨兵（DSH 0.1.7-rc.2 适配）：manifest 的三道不变量 ═══
    ① dsh/qilin 两通道 client.inject 不含已删包（@deepseek-ai/dsh-client-runtime
