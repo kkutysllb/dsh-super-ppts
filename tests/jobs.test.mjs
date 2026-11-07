@@ -99,6 +99,12 @@ test('workorders dedupe and serialize', () => {
   assert.equal(jobs.requireJob(job.id).workorders.find(item => item.id === b.id).status, 'running')
 })
 
+test('job model is persisted', () => {
+  const job = jobs.createJob({ title: 'M', brief: { topic: 't', format: 'pptx' }, workspace: { id: 'w', name: 'w', path: '/tmp' }, model: { provider: 'deepseek', model: 'deepseek-chat', label: 'DeepSeek · Chat' } })
+  assert.equal(job.model.provider, 'deepseek')
+  assert.equal(jobs.requireJob(job.id).model.model, 'deepseek-chat')
+})
+
 test('job materials are recorded on the job', () => {
   const job = newJob()
   const next = jobs.addJobMaterial(job.id, { name: '数据.xlsx', size: 123, path: '/tmp/x.xlsx', status: 'ready' })

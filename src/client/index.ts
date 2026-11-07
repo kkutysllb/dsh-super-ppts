@@ -1280,3 +1280,6 @@ export function makeJobDetailView(t: unknown, options: Record<string, unknown>):
  * 默认落 makeJobsView（Jobs + 历史任务），主按钮「新建制作」进 makeNewTaskView，
  * 创建走 startJob（jobs.create → 素材上传 → gates.approve G0）后直接进 Job 详情。
  * 旧 task 只在「历史任务」中只读打开，不再新建。 */
+
+/* 新建制作（2026-11-07）：主表单 + 右侧摘要卡两栏；模型选择读 ctx.modelDirectories catalog，
+ * 选中项随 jobs.create 落库，派出工单时 sendToChatV4 应用到承载会话。 */

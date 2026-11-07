@@ -27,6 +27,12 @@ export interface JobGate {
     approvedAt?: string;
     note?: string;
 }
+export interface JobModel {
+    provider: string;
+    model: string;
+    reasoningEffort?: string;
+    label?: string;
+}
 export interface JobMaterial {
     id: string;
     name: string;
@@ -82,6 +88,7 @@ export interface Job {
     status: JobStatus;
     brief: TaskBrief;
     workspace: TaskWorkspace;
+    model?: JobModel;
     sessionId?: string;
     gates: Record<GateId, JobGate>;
     artifacts: JobArtifact[];
@@ -105,6 +112,7 @@ export interface CreateJobInput {
     title: string;
     brief: TaskBrief;
     workspace?: Partial<TaskWorkspace>;
+    model?: JobModel;
     sessionId?: string;
 }
 export declare function createJob(input: CreateJobInput): Job;

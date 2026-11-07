@@ -684,3 +684,12 @@ delivery.accept
 - 旧 task 不再新建，只在「历史任务」里只读打开；ppts_task 仅服务历史任务，新任务统一 ppts_job。
 
 验证：Node 38/38、Python 7/7、smoke 通过。仍待：历史任务「一键升级为流水线」按钮、创建页内联模板契约预览、真实浏览器截图验收。
+
+
+## 22. 新建制作页改版 + 模型选择（2026-11-07）
+
+- 去掉与壳层重复的内页标题/导语，表单改为「左侧 Brief 主表单 + 右侧粘性摘要卡」两栏；
+- 主题、快速开始、形态卡、工作区/模板/模型、更多选项、素材归左栏；摘要与主按钮归右栏；
+- 新增模型选择：读取引擎 modelDirectories catalog（provider·model），选中项随 jobs.create 落库；派出工单时 sendToChatV4 将选择应用到承载工单的会话（失败只降级，不阻断派单）；
+- 旧宿主/DSH 无 modelDirectories 时选择器自动隐藏，不影响创建；
+- 验证：Node 39/39、Python 7/7、smoke 通过。

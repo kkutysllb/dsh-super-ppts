@@ -1979,6 +1979,7 @@ const enDict = () => (dictCalls.find((d) => d.ns === 'superPpts') || {}).dicts?.
   check('默认落在工作区任务列表（不再默认新建表单）', renderedByClass(tree, 'sp-view-jobs').length === 1)
   check('工作区创建走 Job + G0 立项（startJob 桥）', clientSource.includes('function startJob') && clientSource.includes('jobs.create') && clientSource.includes('gates.approve'))
   check('流水线素材上传路由已接线', clientSource.includes('/super-ppts/jobs/material-upload'))
+  check('新建制作模型选择已接线（modelCatalog + sp-model-select）', clientSource.includes('modelCatalog: modelCatalogList') && clientSource.includes('sp-model-select'))
   check('历史任务删除已接线（确认 + tasks.delete + 行内按钮）', clientSource.includes('sp-history-delete') && clientSource.includes('tasks.delete') && clientSource.includes('historyDeleteConfirm'))
   check('面板壳不存在嵌套自建侧边栏/全屏容器',
     renderedByClass(tree, 'sp-sidebar').length === 0 && renderedByClass(tree, 'sp-fullscreen').length === 0)
@@ -2058,6 +2059,21 @@ const enDict = () => (dictCalls.find((d) => d.ns === 'superPpts') || {}).dicts?.
       && byClass(rendered, 'sp-material-input')[0].props.type === 'file'
       && byClass(rendered, 'sp-material-input')[0].props.multiple === true)
   check('新建任务：模板入口已在场（Task 4 已接真实选择器，见后置断言块）', byClass(rendered, 'sp-tpl-open').length === 1)
+  // 模型选择器：catalog 注入后渲染 provider::model 选项（无服务时整块隐藏）
+  const modelForm = loadedModule.__testHooks.makeNewTaskView((key) => key, {
+    onCreated() {},
+    tasks: [],
+    modelCatalogData: { groups: [{ id: 'deepseek', name: 'DeepSeek', models: [{ id: 'deepseek-chat', name: 'DeepSeek Chat' }] }] },
+    modelChoice: { provider: 'deepseek', model: 'deepseek-chat', label: 'DeepSeek · DeepSeek Chat' },
+    bridges: { createTask: async () => ({ phase: 'waiting-launch', task: { id: 'task-smoke-1' } }) },
+  })({})
+  const modelRendered = renderTree(modelForm)
+  check('新建制作：模型选择器在场（catalog → select + 选项）',
+    byClass(modelRendered, 'sp-model-select').length === 1
+      && byClass(modelRendered, 'sp-model-select')[0].children.length >= 2)
+  check('新建制作：模型选择进入创建载荷（source anchor）',
+    clientSource.includes('model: modelChoice') && clientSource.includes('model: payload.model')
+  )
 
   // stub React 的 useState 值快照在渲染时就已固定（无 reconciler），因此「填主题再点开始」
   // 在同一次渲染里观察不到状态更新——改为断言守卫：主题为空时点主按钮**不发请求**。

@@ -407,10 +407,15 @@ export function buildPptsApiHandlers(): Record<string, (payload: unknown) => unk
       if (workspace !== undefined && (workspace === null || typeof workspace !== 'object')) {
         throw new PptsRouteError('bad-request', 'invalid "workspace"')
       }
+      const model = record?.model
+      if (model !== undefined && (model === null || typeof model !== 'object')) {
+        throw new PptsRouteError('bad-request', 'invalid "model"')
+      }
       return createJob({
         title: requireString(payload, 'title'),
         brief: brief as never,
         workspace: (workspace ?? {}) as never,
+        model: model as never,
         sessionId: optionalString(payload, 'sessionId'),
       })
     },
