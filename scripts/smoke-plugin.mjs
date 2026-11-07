@@ -1269,7 +1269,7 @@ const enDict = () => (dictCalls.find((d) => d.ns === 'superPpts') || {}).dicts?.
   const nonOptional = dshPeers.filter((k) => meta[k]?.optional !== true)
   check('契约层：dsh peer 全部 optional（防 pnpm 自动安装整棵引擎树）', dshPeers.length > 0 && nonOptional.length === 0,
     nonOptional.join(','))
-  check('契约层：版本号 1.5.1（dsh 0.2.1-alpha.2 适配 + 模板规范链路 + 面板限宽/控件归一 + 死代码清理）', manifest.version === '1.5.1', String(manifest.version))
+  check('契约层：版本号 2.0.0（流水线唯一制作模型 + 模板契约严格门 + 创建页/模型选择 + 驳回闭环）', manifest.version === '2.0.0', String(manifest.version))
 }
 
 // 工具 schema 合规：优先用运行时 dsh-tools 的真校验器（assertSupportedJsonSchema
