@@ -19,6 +19,9 @@
     "src/builtin-templates.ts",
     "src/tasks.ts",
     "src/python.ts",
-    "src/contracts.ts"
+    "src/contracts.ts",
+    "src/jobs.ts",
+    "src/qc.ts",
+    "src/job-qc.ts"
   ]
 }

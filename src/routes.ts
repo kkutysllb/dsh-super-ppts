@@ -25,6 +25,24 @@ import { join } from 'node:path'
 import { packageRoot } from './paths.js'
 import { BUILTIN_TEMPLATES } from './builtin-templates.js'
 import { ensureContract } from './contracts.js'
+import { runJobQc } from './job-qc.js'
+import {
+  JobStoreError,
+  addJobArtifact,
+  approveGate,
+  cancelWorkOrder,
+  claimWorkOrder,
+  completeWorkOrder,
+  createJob,
+  createWorkOrder,
+  failWorkOrder,
+  listJobs,
+  listWorkOrders,
+  loadJob,
+  recordGateChecks,
+  rejectGate,
+  requireJob,
+} from './jobs.js'
 import {
   TemplateStoreError,
   addTemplate,
@@ -222,6 +240,11 @@ function writeError(res: ServerResponse, error: unknown): void {
     writeJson(res, status, { ok: false, error: { code: error.code, message: error.message } })
     return
   }
+  if (error instanceof JobStoreError) {
+    const status = error.code === 'not-found' ? 404 : error.code === 'conflict' ? 409 : error.code === 'fs-error' ? 500 : 400
+    writeJson(res, status, { ok: false, error: { code: error.code, message: error.message } })
+    return
+  }
   // 未知异常不回传 message（可能含绝对路径等内部细节）：详情只进 host 日志
   console.error('[dsh-super-ppts] internal error:', error)
   writeJson(res, 500, { ok: false, error: { code: 'internal', message: 'internal error' } })
@@ -364,6 +387,68 @@ export function buildPptsApiHandlers(): Record<string, (payload: unknown) => unk
         optionalString(payload, 'error'),
       )
     },
+
+    /* ── Job 流水线：jobs / workorders / gates / artifacts ── */
+    'jobs.list': () => ({ jobs: listJobs() }),
+    'jobs.get': (payload) => {
+      const id = requireString(payload, 'id')
+      const job = loadJob(id)
+      if (job === null) throw new PptsRouteError('not-found', `Job 不存在：${id}`, 404)
+      return job
+    },
+    'jobs.create': (payload) => {
+      const record = payload as Record<string, unknown> | null
+      const brief = record?.brief
+      if (brief === null || typeof brief !== 'object') throw new PptsRouteError('bad-request', 'missing or invalid "brief"')
+      const workspace = record?.workspace
+      if (workspace !== undefined && (workspace === null || typeof workspace !== 'object')) {
+        throw new PptsRouteError('bad-request', 'invalid "workspace"')
+      }
+      return createJob({
+        title: requireString(payload, 'title'),
+        brief: brief as never,
+        workspace: (workspace ?? {}) as never,
+        sessionId: optionalString(payload, 'sessionId'),
+      })
+    },
+    'workorders.list': (payload) => ({ workorders: listWorkOrders(requireString(payload, 'jobId')) }),
+    'workorders.create': (payload) => {
+      const record = payload as Record<string, unknown> | null
+      return createWorkOrder(requireString(payload, 'jobId'), {
+        role: requireString(record, 'role') as never,
+        stage: requireString(record, 'stage') as never,
+        title: requireString(record, 'title'),
+        prompt: requireString(record, 'prompt'),
+        acceptance: Array.isArray(record?.acceptance) ? record.acceptance.map(String) : [],
+        dependsOn: Array.isArray(record?.dependsOn) ? record.dependsOn.map(String) : [],
+      })
+    },
+    'workorders.claim': (payload) => claimWorkOrder(requireString(payload, 'jobId'), requireString(payload, 'workOrderId'), optionalString(payload, 'sessionId')),
+    'workorders.complete': (payload) => {
+      const record = payload as Record<string, unknown> | null
+      return completeWorkOrder(requireString(payload, 'jobId'), requireString(payload, 'workOrderId'), record?.result as never)
+    },
+    'workorders.fail': (payload) => failWorkOrder(requireString(payload, 'jobId'), requireString(payload, 'workOrderId'), requireString(payload, 'reason')),
+    'workorders.cancel': (payload) => cancelWorkOrder(requireString(payload, 'jobId'), requireString(payload, 'workOrderId')),
+    'gates.record': (payload) => {
+      const record = payload as Record<string, unknown> | null
+      if (!Array.isArray(record?.checks)) throw new PptsRouteError('bad-request', 'missing "checks"')
+      return recordGateChecks(
+        requireString(payload, 'jobId'),
+        requireString(payload, 'gateId') as never,
+        record.checks as never,
+        Array.isArray(record?.blockers) ? record.blockers : [],
+      )
+    },
+    'gates.approve': (payload) => approveGate(requireString(payload, 'jobId'), requireString(payload, 'gateId') as never, optionalString(payload, 'actor') ?? 'user', optionalString(payload, 'note')),
+    'gates.reject': (payload) => rejectGate(requireString(payload, 'jobId'), requireString(payload, 'gateId') as never, optionalString(payload, 'note')),
+    'artifacts.list': (payload) => ({ artifacts: requireJob(requireString(payload, 'jobId')).artifacts }),
+    'artifacts.add': (payload) => addJobArtifact(requireString(payload, 'jobId'), {
+      kind: requireString(payload, 'kind') as never,
+      path: requireString(payload, 'path'),
+      producedBy: (optionalString(payload, 'producedBy') as never) ?? 'builder',
+    }),
+    'qc.run': (payload) => runJobQc(requireString(payload, 'jobId')),
   }
 }
 

@@ -1,7 +1,7 @@
 import { packageRoot } from './paths.js';
 import { type PptsPrefs, type TemplateRecord } from './templates.js';
 import { type BuiltinTemplate } from './builtin-templates.js';
-import { type PythonCommand } from './python.js';
+import { type QcRunDeps } from './qc.js';
 import { type TemplateContract } from './contracts.js';
 import { type TaskRecord, type OutlinePage, type TaskHistoryInsights, type TaskStatus } from './tasks.js';
 export { packageRoot };
@@ -138,16 +138,11 @@ export interface PptsTaskResult {
 }
 /** 任务状态桥：Agent 上报阶段/大纲/产物/补充/失败，或读取当前确认状态。 */
 export declare function runTask(params: PptsTaskParams): PptsTaskResult;
-export interface TemplateGateDeps {
+export interface TemplateGateDeps extends QcRunDeps {
     findTemplate?: (id: string) => TemplateRecord | null;
     ensureContract?: (record: TemplateRecord) => Promise<TemplateContract>;
-    runCheck?: (python: PythonCommand, script: string, args: string[], timeoutMs: number) => Promise<{
-        ok: boolean;
-        stdout: string;
-        stderr: string;
-    }>;
-    /** 测试注入；缺省用 findPythonFor(['pptx']) 探测。 */
-    python?: PythonCommand;
+    /** 证据目录；缺省 <taskDir>/qc。 */
+    qcDir?: string;
 }
 export type TemplateGateResult = {
     ok: true;

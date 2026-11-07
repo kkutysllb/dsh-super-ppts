@@ -15,8 +15,8 @@
  * 工程红线：所有外部进程一律 execFile 参数数组（禁 shell 字符串拼接）、带
  * timeout、固定 cwd 到插件包根。
  */
-import { existsSync, mkdirSync, statSync, writeFileSync } from 'node:fs'
-import { extname, join, resolve, sep } from 'node:path'
+import { existsSync, statSync } from 'node:fs'
+import { extname, resolve, sep } from 'node:path'
 import { packageRoot } from './paths.js'
 import {
   TemplateStoreError,
@@ -25,7 +25,8 @@ import {
   type TemplateRecord,
 } from './templates.js'
 import { BUILTIN_TEMPLATES, type BuiltinTemplate } from './builtin-templates.js'
-import { findPython, findPythonFor, runOne, runPython, type PythonCommand } from './python.js'
+import { findPython, runOne } from './python.js'
+import { runPptxQc, type QcRunDeps } from './qc.js'
 import { contractFile, ensureContract, readContract, type TemplateContract } from './contracts.js'
 import {
   TaskStoreError,
@@ -48,9 +49,6 @@ export { packageRoot }
 
 const COMPILER_SCRIPT = resolve(packageRoot, 'compiler', 'build_pptx.py')
 const RENDER_SCRIPT = resolve(packageRoot, 'skills', 'ppts-pptx', 'scripts', 'render_pptx.py')
-const VALIDATE_SCRIPT = resolve(packageRoot, 'skills', 'ppts-pptx', 'scripts', 'validate_pptx.py')
-const TYPOGRAPHY_SCRIPT = resolve(packageRoot, 'skills', 'ppts-pptx', 'scripts', 'check_typography.py')
-const CONFORMANCE_SCRIPT = resolve(packageRoot, 'skills', 'ppts-pptx', 'scripts', 'check_template_conformance.py')
 
 
 export { findPython } from './python.js'
@@ -681,31 +679,16 @@ export function runTask(params: PptsTaskParams): PptsTaskResult {
 
 /* ── 模板一致性硬门（ppts_task done 的前置） ── */
 
-export interface TemplateGateDeps {
+export interface TemplateGateDeps extends QcRunDeps {
   findTemplate?: (id: string) => TemplateRecord | null
   ensureContract?: (record: TemplateRecord) => Promise<TemplateContract>
-  runCheck?: (python: PythonCommand, script: string, args: string[], timeoutMs: number) => Promise<{ ok: boolean; stdout: string; stderr: string }>
-  /** 测试注入；缺省用 findPythonFor(['pptx']) 探测。 */
-  python?: PythonCommand
+  /** 证据目录；缺省 <taskDir>/qc。 */
+  qcDir?: string
 }
 
 export type TemplateGateResult =
   | { ok: true; skipped: boolean; reports: string[] }
   | { ok: false; code: 'contract-missing' | 'no-artifact' | 'invalid-artifact' | 'qc-error' | 'qc-blocked'; message: string; blockers: unknown[]; reports: string[] }
-
-function parseJsonReport(text: string): Record<string, unknown> | null {
-  try {
-    const parsed = JSON.parse(text)
-    return parsed !== null && typeof parsed === 'object' ? parsed as Record<string, unknown> : null
-  } catch {
-    return null
-  }
-}
-
-function failedItems(report: Record<string, unknown> | null, statuses: readonly string[]): unknown[] {
-  const items = report !== null && Array.isArray(report.items) ? report.items : []
-  return items.filter(item => item !== null && typeof item === 'object' && statuses.includes(String((item as { status?: unknown }).status)))
-}
 
 /**
  * 对模板任务跑结构 → 排版 → 模板一致性三道机器门。
@@ -746,55 +729,27 @@ export async function runTemplateGate(task: TaskRecord, deps: TemplateGateDeps =
     }
   }
 
-  const python = deps.python ?? await findPythonFor(['pptx'])
-  if (python === null) {
-    return { ok: false, code: 'qc-error', message: '未找到可导入 python-pptx 的 Python 3（已尝试 python3 / /usr/bin/python3 / python / py -3）；请先运行 build_pptx.py --ensure-deps 或安装 python-pptx', blockers: [], reports: [] }
+  const qc = await runPptxQc({
+    deckPath: artifactPath,
+    contract,
+    qcDir: deps.qcDir ?? resolve(taskDir(task.id), 'qc'),
+    deps: { python: deps.python, runCheck: deps.runCheck },
+  })
+  if (qc.error !== undefined) {
+    return { ok: false, code: 'qc-error', message: qc.error, blockers: [], reports: qc.reports }
   }
-
-  const qcDir = join(taskDir(task.id), 'qc')
-  mkdirSync(qcDir, { recursive: true })
-  const contractPath = join(qcDir, 'contract.json')
-  writeFileSync(contractPath, JSON.stringify(contract, null, 2) + '\n', 'utf8')
-  // check_typography 读 levelRules（template_spec 形态）；把契约 levels 投影成兼容 spec。
-  const typographySpecPath = join(qcDir, 'typography-spec.json')
-  writeFileSync(typographySpecPath, JSON.stringify({
-    levelRules: contract.levels.map(level => ({
-      level: level.level, font: level.font, sizePt: level.sizePt,
-      lineSpacing: level.lineSpacing, color: level.color,
-    })),
-  }, null, 2) + '\n', 'utf8')
-  const runCheck = deps.runCheck ?? ((cmd: PythonCommand, script: string, args: string[], timeoutMs: number) => runPython(cmd, [script, ...args], timeoutMs))
-  const checks: Array<{ name: string; script: string; args: string[]; failStatuses: readonly string[] }> = [
-    { name: 'structure', script: VALIDATE_SCRIPT, args: [artifactPath, '--json'], failStatuses: ['FAIL'] },
-    { name: 'typography', script: TYPOGRAPHY_SCRIPT, args: [artifactPath, '--spec', typographySpecPath, '--json'], failStatuses: ['FAIL'] },
-    { name: 'conformance', script: CONFORMANCE_SCRIPT, args: [artifactPath, '--contract', contractPath, '--json'], failStatuses: ['FAIL', 'UNVERIFIED'] },
-  ]
-  const reports: string[] = [contractPath, typographySpecPath]
-  const blockers: unknown[] = []
-  for (const item of checks) {
-    const result = await runCheck(python, item.script, item.args, 180_000)
-    const reportPath = join(qcDir, item.name + '.json')
-    writeFileSync(reportPath, result.stdout, 'utf8')
-    reports.push(reportPath)
-    const parsed = parseJsonReport(result.stdout)
-    if (!result.ok || parsed === null || parsed.ok === false) {
-      const items = failedItems(parsed, item.failStatuses)
-      if (items.length > 0) blockers.push(...items)
-      else blockers.push({ check: item.name, detail: (result.stderr || result.stdout || '检查失败').slice(0, 2000) })
-    }
-  }
-  const summary = blockers.length === 0 ? '模板一致性门通过' : `模板一致性门未通过：${blockers.length} 项`
+  const summary = qc.ok ? '模板一致性门通过' : `模板一致性门未通过：${qc.blockers.length} 项`
   appendEvent(task.id, 'qc', summary)
-  if (blockers.length > 0) {
+  if (!qc.ok) {
     return {
       ok: false,
       code: 'qc-blocked',
       message: summary + '。请按 blockers 修正生成脚本（或打 sp:<role> 标签）后重新登记产物并重试。',
-      blockers,
-      reports,
+      blockers: qc.blockers,
+      reports: qc.reports,
     }
   }
-  return { ok: true, skipped: false, reports }
+  return { ok: true, skipped: false, reports: qc.reports }
 }
 
 /** action=done 的工具层入口：先过门，再 completed。 */

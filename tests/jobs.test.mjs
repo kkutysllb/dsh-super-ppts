@@ -1,0 +1,110 @@
+import { test } from 'node:test'
+import assert from 'node:assert/strict'
+import { mkdtempSync, writeFileSync, rmSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
+
+const HOME = mkdtempSync(join(tmpdir(), 'ppts-jobs-'))
+process.env.HOME = HOME
+delete process.env.DSH_HOME
+delete process.env.QILIN_HOME
+
+const jobs = await import('../lib/jobs.js')
+
+function newJob() {
+  return jobs.createJob({
+    title: '季度复盘',
+    brief: { topic: 't', format: 'pptx' },
+    workspace: { id: 'w', name: 'w', path: HOME },
+  })
+}
+
+test('create job initializes six gates and next action G0', () => {
+  const job = newJob()
+  assert.equal(job.stage, 'brief')
+  assert.equal(job.status, 'active')
+  assert.deepEqual(Object.keys(job.gates), ['G0', 'G1', 'G2', 'G3', 'G4', 'G5'])
+  assert.equal(job.gates.G0.kind, 'user')
+  assert.equal(job.gates.G3.kind, 'machine')
+  assert.equal(job.nextAction.kind, 'gate')
+  assert.equal(job.nextAction.gateId, 'G0')
+})
+
+test('user gates advance stages; machine gates cannot be approved by user', () => {
+  const job = newJob()
+  jobs.approveGate(job.id, 'G0')
+  assert.equal(jobs.requireJob(job.id).stage, 'plan')
+  assert.equal(jobs.requireJob(job.id).nextAction.gateId, 'G1')
+  jobs.approveGate(job.id, 'G1')
+  assert.equal(jobs.requireJob(job.id).stage, 'build')
+  assert.throws(() => jobs.approveGate(job.id, 'G2'), /机器闸门/)
+})
+
+test('G2 pass advances to conformance; G3 failure creates a repair workorder', () => {
+  const job = newJob()
+  jobs.approveGate(job.id, 'G0'); jobs.approveGate(job.id, 'G1')
+  jobs.recordGateChecks(job.id, 'G2', [{ id: 'structure', status: 'PASS' }])
+  assert.equal(jobs.requireJob(job.id).stage, 'conformance')
+  const repaired = jobs.recordGateChecks(job.id, 'G3', [{ id: 'conformance', status: 'FAIL' }], [{ page: 1, shape: 'sp:title', expected: 18, actual: 28 }])
+  assert.equal(repaired.repairCycles, 1)
+  assert.equal(repaired.workorders.length, 1)
+  assert.equal(repaired.workorders[0].role, 'builder')
+  assert.equal(repaired.nextAction.kind, 'workorder')
+  assert.equal(jobs.requireJob(job.id).stage, 'build')
+})
+
+test('three repair cycles then blocked', () => {
+  const job = newJob()
+  jobs.approveGate(job.id, 'G0'); jobs.approveGate(job.id, 'G1')
+  jobs.recordGateChecks(job.id, 'G2', [{ id: 'structure', status: 'PASS' }])
+  for (let i = 1; i <= 3; i += 1) {
+    const repaired = jobs.recordGateChecks(job.id, 'G3', [{ id: 'conformance', status: 'FAIL' }], [{ page: 1 }])
+    assert.equal(repaired.repairCycles, i)
+    const wo = repaired.nextAction.workOrderId
+    jobs.claimWorkOrder(job.id, wo)
+    jobs.completeWorkOrder(job.id, wo, { summary: 'fixed' })
+  }
+  const blocked = jobs.recordGateChecks(job.id, 'G3', [{ id: 'conformance', status: 'FAIL' }], [{ page: 1 }])
+  assert.equal(blocked.status, 'blocked')
+  assert.equal(blocked.stage, 'blocked')
+  assert.equal(blocked.gates.G3.status, 'blocked')
+  assert.equal(blocked.nextAction.kind, 'blocked')
+})
+
+test('workorders dedupe and serialize', () => {
+  const job = newJob()
+  const a = jobs.createWorkOrder(job.id, { role: 'builder', stage: 'build', title: '生成', prompt: 'p' })
+  const again = jobs.createWorkOrder(job.id, { role: 'builder', stage: 'build', title: '生成', prompt: 'p' })
+  assert.equal(a.id, again.id)
+  const b = jobs.createWorkOrder(job.id, { role: 'builder', stage: 'build', title: '生成 2', prompt: 'p' })
+  jobs.claimWorkOrder(job.id, a.id)
+  assert.throws(() => jobs.claimWorkOrder(job.id, b.id), /串行/)
+  jobs.completeWorkOrder(job.id, a.id)
+  jobs.claimWorkOrder(job.id, b.id)
+  assert.equal(jobs.requireJob(job.id).workorders.find(item => item.id === b.id).status, 'running')
+})
+
+test('artifacts bump revision, stale old ones, invalidate later gates', () => {
+  const job = newJob()
+  const deck = join(HOME, 'deck.pptx'); writeFileSync(deck, 'deck')
+  jobs.addJobArtifact(job.id, { kind: 'pptx', path: deck, producedBy: 'builder' })
+  const second = jobs.addJobArtifact(job.id, { kind: 'pptx', path: deck, producedBy: 'builder' })
+  assert.equal(second.artifacts.length, 2)
+  assert.equal(second.artifacts[1].revision, 2)
+  assert.equal(second.artifacts[0].status, 'stale')
+  assert.equal(second.artifacts[1].sha256.startsWith('sha256:'), true)
+  assert.equal(second.gates.G3.status, 'pending')
+})
+
+test('G5 approval delivers the job', () => {
+  const job = newJob()
+  for (const gate of ['G0', 'G1']) jobs.approveGate(job.id, gate)
+  jobs.recordGateChecks(job.id, 'G2', [{ id: 'structure', status: 'PASS' }])
+  jobs.recordGateChecks(job.id, 'G3', [{ id: 'conformance', status: 'PASS' }])
+  jobs.approveGate(job.id, 'G4')
+  const delivered = jobs.approveGate(job.id, 'G5')
+  assert.equal(delivered.status, 'delivered')
+  assert.equal(delivered.nextAction.kind, 'none')
+})
+
+process.on('exit', () => rmSync(HOME, { recursive: true, force: true }))
