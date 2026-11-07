@@ -755,13 +755,21 @@ export async function runTemplateGate(task: TaskRecord, deps: TemplateGateDeps =
   mkdirSync(qcDir, { recursive: true })
   const contractPath = join(qcDir, 'contract.json')
   writeFileSync(contractPath, JSON.stringify(contract, null, 2) + '\n', 'utf8')
+  // check_typography 读 levelRules（template_spec 形态）；把契约 levels 投影成兼容 spec。
+  const typographySpecPath = join(qcDir, 'typography-spec.json')
+  writeFileSync(typographySpecPath, JSON.stringify({
+    levelRules: contract.levels.map(level => ({
+      level: level.level, font: level.font, sizePt: level.sizePt,
+      lineSpacing: level.lineSpacing, color: level.color,
+    })),
+  }, null, 2) + '\n', 'utf8')
   const runCheck = deps.runCheck ?? ((cmd: PythonCommand, script: string, args: string[], timeoutMs: number) => runPython(cmd, [script, ...args], timeoutMs))
   const checks: Array<{ name: string; script: string; args: string[]; failStatuses: readonly string[] }> = [
     { name: 'structure', script: VALIDATE_SCRIPT, args: [artifactPath, '--json'], failStatuses: ['FAIL'] },
-    { name: 'typography', script: TYPOGRAPHY_SCRIPT, args: [artifactPath, '--spec', contractPath, '--json'], failStatuses: ['FAIL'] },
+    { name: 'typography', script: TYPOGRAPHY_SCRIPT, args: [artifactPath, '--spec', typographySpecPath, '--json'], failStatuses: ['FAIL'] },
     { name: 'conformance', script: CONFORMANCE_SCRIPT, args: [artifactPath, '--contract', contractPath, '--json'], failStatuses: ['FAIL', 'UNVERIFIED'] },
   ]
-  const reports: string[] = [contractPath]
+  const reports: string[] = [contractPath, typographySpecPath]
   const blockers: unknown[] = []
   for (const item of checks) {
     const result = await runCheck(python, item.script, item.args, 180_000)
