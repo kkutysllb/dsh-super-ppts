@@ -88,6 +88,40 @@ function clickButton(key) {
   }, key)
 }
 
+test('browser: DSH 0.3 module meta exposes CSS and host-managed style is reused', { skip: playwright === null ? 'Playwright Node module not installed' : false }, async () => {
+  await openHarness()
+  const result = await page.evaluate(() => {
+    const registration = window.__clientRegistration
+    const meta = typeof registration.meta === 'function' ? registration.meta() : null
+    const css = meta && meta.stylesheets && meta.stylesheets['src/client/client.css']
+      ? meta.stylesheets['src/client/client.css'].text({ asset: (ref) => ref })
+      : ''
+    const hostStyle = document.createElement('style')
+    hostStyle.setAttribute('data-plugin', 'dsh-super-ppts')
+    hostStyle.setAttribute('data-path', 'src/client/client.css')
+    hostStyle.textContent = '.sp-panels{display:none}'
+    document.head.appendChild(hostStyle)
+    const H = window.__clientExports.__testHooks
+    const cleanup = H.ensureStyles()
+    return {
+      hasMeta: !!meta,
+      cssLength: css.length,
+      hasPanelsRule: css.includes('.sp-panels{'),
+      cleanupIsNull: cleanup === null,
+      legacyStyleInjected: document.getElementById('dsh-super-ppts-styles') !== null,
+      hostStyleCount: document.querySelectorAll('style[data-plugin="dsh-super-ppts"][data-path]').length,
+      blocked: H.stylesBlocked(),
+    }
+  })
+  assert.equal(result.hasMeta, true)
+  assert.ok(result.cssLength > 1000)
+  assert.equal(result.hasPanelsRule, true)
+  assert.equal(result.cleanupIsNull, true)
+  assert.equal(result.legacyStyleInjected, false)
+  assert.equal(result.hostStyleCount, 1)
+  assert.equal(result.blocked, false)
+})
+
 const skip = playwright === null ? 'Playwright Node module not installed' : false
 
 test('browser: G1 approval is disabled without a plan and shows the hint', { skip }, async () => {

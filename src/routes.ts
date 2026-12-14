@@ -88,7 +88,9 @@ export interface PptsWebServerFace {
   register(route: {
     kind: 'exact' | 'prefix'
     path: string
-    handler: (req: IncomingMessage, res: ServerResponse) => void | Promise<void>
+    /** DSH >= 0.2.2-rc.2: omitted means 'required'; the plugin states its policy explicitly. */
+    auth?: 'required' | 'anonymous' | 'deny'
+    handler: (req: IncomingMessage, res: ServerResponse, peer?: unknown) => void | Promise<void>
   }): () => void
 }
 
@@ -516,6 +518,7 @@ export function registerPptsRoutes(ctx: PptsRoutesContext, options: PptsRoutesOp
 
   disposers.push(ctx.effect(() => ctx.webServer.register({
     kind: 'prefix',
+    auth: 'required',
     path: '/super-ppts/api',
     handler: async (req, res) => {
       if (!fenceRequest(req, trustedHosts)) {
@@ -556,6 +559,7 @@ export function registerPptsRoutes(ctx: PptsRoutesContext, options: PptsRoutesOp
 
   disposers.push(ctx.effect(() => ctx.webServer.register({
     kind: 'exact',
+    auth: 'required',
     path: '/super-ppts/upload',
     handler: async (req, res) => {
       if (!fenceRequest(req, trustedHosts)) {
@@ -592,6 +596,7 @@ export function registerPptsRoutes(ctx: PptsRoutesContext, options: PptsRoutesOp
   // 只收原始流 + Origin 围栏 + 大小上限；落 Job 目录新 revision，由 artifacts.add 同一语义登记。
   disposers.push(ctx.effect(() => ctx.webServer.register({
     kind: 'exact',
+    auth: 'required',
     path: '/super-ppts/jobs/artifact-upload',
     handler: async (req, res) => {
       if (!fenceRequest(req, trustedHosts)) { writeForbidden(res); return }
@@ -623,6 +628,7 @@ export function registerPptsRoutes(ctx: PptsRoutesContext, options: PptsRoutesOp
   // 流水线素材上传：POST /super-ppts/jobs/material-upload?jobId=&name=
   disposers.push(ctx.effect(() => ctx.webServer.register({
     kind: 'exact',
+    auth: 'required',
     path: '/super-ppts/jobs/material-upload',
     handler: async (req, res) => {
       if (!fenceRequest(req, trustedHosts)) { writeForbidden(res); return }
@@ -652,6 +658,7 @@ export function registerPptsRoutes(ctx: PptsRoutesContext, options: PptsRoutesOp
   // 图片不可变（id 不复用）→ 私有长缓存。
   disposers.push(ctx.effect(() => ctx.webServer.register({
     kind: 'prefix',
+    auth: 'required',
     path: '/super-ppts/templates/thumb',
     handler: (req, res) => {
       if (!fenceRequest(req, trustedHosts)) {
@@ -689,6 +696,7 @@ export function registerPptsRoutes(ctx: PptsRoutesContext, options: PptsRoutesOp
   // 缺失时返回 404，client onError 回落 thumbSvg data URI（设计示意）。
   disposers.push(ctx.effect(() => ctx.webServer.register({
     kind: 'prefix',
+    auth: 'required',
     path: '/super-ppts/templates/builtin-thumb',
     handler: (req, res) => {
       if (!fenceRequest(req, trustedHosts)) {
@@ -733,6 +741,7 @@ export function registerPptsRoutes(ctx: PptsRoutesContext, options: PptsRoutesOp
   // 同源校验与限额）。
   disposers.push(ctx.effect(() => ctx.webServer.register({
     kind: 'exact',
+    auth: 'required',
     path: '/super-ppts/tasks/upload',
     handler: async (req, res) => {
       if (!fenceRequest(req, trustedHosts)) {

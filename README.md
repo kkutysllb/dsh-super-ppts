@@ -83,21 +83,34 @@ qilin plugin --profile qilin add github:kkutysllb/dsh-super-ppts
   插件运行期导入由 profile 安装图经进程内 generation 解析；引擎包按
   框架契约声明于 peerDependencies（`peerDependenciesMeta.optional`，
   由宿主安装副本统一解析、包管理器不自动拉取）。
+- **v2.2.0 兼容目标**：仅承诺 DSH 0.3.0-rc.2+ 的 0.3 线；QiLin 通道与 manifest 仍保留，
+  但 `engines.dsh` 收紧后旧 QiLin 引擎可能拒绝加载，本轮未做 QiLin 回归验证。
 
-## 宿主兼容与契约声明（v1.4.3 起）
+## 宿主兼容与契约声明（v2.2.0 起）
 
-- **目标宿主**：DSH / KCoder **0.1.7-rc.2**（0.1.7 系列契约层）；
-  旧宿主 0.1.5–0.1.6 走双世代软降级路径。
-- **契约层**：会话投递走 0.1.7 契约的会话桥 v4（当前会话按
-  `retainedBy.mainView` 判定、`uiWorkspace.openSession` 选中、
-  `sessions.using` 持引用递送、`conversation.input.for(actx)` 壳解析）；
-  manifest 的 `peerDependencies` 声明 `@deepseek-ai/dsh*` 五条
-  （`>=0.1.0-rc.5 <1.0.0`，含 prerelease 比较器），0.1.7 的插件版本
-  兼容门按它强校验——上界自 v1.4.6 起为 `<1.0.0`，覆盖 0.1.x 与 0.2.x 全系
-  （原 `<0.2.0` 对 `0.2.1-alpha.1` 求值为 false，会让兼容门静默禁用整个插件）。
-- **slot 面**：`settings.section` / `sidebar.panellist` / `main` 三注册
-  与 0.1.7 槽位契约兼容（详见
-  [`plans/2026-09-25-dsh-0.1.7-rc.2-upgrade.md`](plans/2026-09-25-dsh-0.1.7-rc.2-upgrade.md)）。
+- **目标宿主**：**DSH 0.3.0-rc.2 及以上 0.3 线**（`0.3.x`）。`package.json` 显式声明
+  `engines.dsh = "^0.3.0-rc.2"`（DSH 0.2.1-alpha.3+ 的兼容门以 `engines.dsh` 为唯一判定），
+  `peerDependencies` 中五条 DSH 包范围同步收紧为 `>=0.3.0-rc.2 <0.4.0`。
+  0.1.x / 0.2.x 不再在本插件的兼容承诺内；`qilin` 通道保留但本轮未在 QiLin 引擎上验证。
+- **WebServer 认证准入**：自 DSH 0.2.2-rc.2 起 `webServer.register` 的 `auth` 默认 `required`。
+  插件 7 条 `/super-ppts/*` 路由（api / upload / jobs upload / tasks upload / thumb / builtin-thumb）
+  全部显式声明 `auth: 'required'`，依赖 DSH 登录态的 Peer；插件原有 Host/Origin 信任围栏与
+  每进程 UI token 作为纵深防御继续保留。没有匿名 HTTP 入口。
+- **Client bundle 模块元信息（0.2.2-rc.2+）**：`lib/client.js` 仍由
+  `src/client/client.js` 逐字生成，但注册改为 `window.__ModuleLoader__.load({ id, factory, meta })`：
+  `meta()` 延迟返回 `stylesheets['src/client/client.css']` 的文本描述器，由 DSH 0.3 的
+  `ui-renderer` 安装为 `<style data-plugin="dsh-super-ppts" data-path="src/client/client.css">`
+  并随模块回收。`ensureStyles()` 检测到宿主托管样式时不再重复注入；无渲染器环境
+  （smoke / 独立浏览器 harness）保留旧三通道 fallback。
+- **slot / 服务面**：`settings.section` / `sidebar.panellist` / `main` 三注册与
+  `sessions` / `uiConversation` / `uiWorkspace` / `workspaces` / `layout` / `locale`
+  服务在 DSH 0.3.0-rc.2 源码中仍存在；`webStartup.trustedHosts` 与可选的
+  `modelDirectories` 仍可用。会话投递仍走 0.1.7 契约的会话桥 v4
+  （`retainedBy.mainView` / `uiWorkspace.openSession` / `sessions.using` / `conversation.input`）。
+- **测试**：`tests/dsh03-compat.test.mjs` 断言 manifest 与路由 auth；`tests/dsh03-auth-integration.test.mjs`
+  在装有 DSH 0.3 Desktop 的机器上经 Electron runtime 加载真实 `@deepseek-ai/dsh-host-webserver`，
+  验证 7 条路由在无 Peer 时都被真实准入判为 `deny 503`（无桌面运行时自动 skip）；
+  `tests/client-browser.test.mjs` 在真实 Chrome+React 中验证 meta 样式文本与宿主样式复用。
 - **PPTX 编译链的 python 依赖**（pptx-designer）由 `--ensure-deps`
   现场安装（pip --user，PEP 668 时落 venv），与插件包的 profile
   安装图无关。

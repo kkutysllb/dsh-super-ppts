@@ -27,7 +27,9 @@ export interface PptsWebServerFace {
     register(route: {
         kind: 'exact' | 'prefix';
         path: string;
-        handler: (req: IncomingMessage, res: ServerResponse) => void | Promise<void>;
+        /** DSH >= 0.2.2-rc.2: omitted means 'required'; the plugin states its policy explicitly. */
+        auth?: 'required' | 'anonymous' | 'deny';
+        handler: (req: IncomingMessage, res: ServerResponse, peer?: unknown) => void | Promise<void>;
     }): () => void;
 }
 /** 路由注册收到的 ctx 面（effect 为 cordis ctx 自带，返回 disposer；get 为软探测读）。 */

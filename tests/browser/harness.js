@@ -4,6 +4,7 @@
   var loaded = null;
   window.__ModuleLoader__ = {
     load: function (mod) {
+      window.__clientRegistration = mod;
       loaded = mod.factory(function (name) {
         if (name === 'react') return React;
         throw new Error('unexpected require: ' + name);

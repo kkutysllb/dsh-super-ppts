@@ -51,12 +51,15 @@ const { addTemplate, loadRegistry, REGISTRY_FILE } = await import('../lib/templa
 
 // mock ctx：收集注册的路由；effect 记录 disposer
 const routes = new Map()
+const routeSpecs = new Map()
 const effects = []
 const ctx = {
   webServer: {
     register(route) {
-      routes.set(route.kind === 'exact' ? route.path : route.path + '/*', route.handler)
-      return () => routes.delete(route.kind === 'exact' ? route.path : route.path + '/*')
+      const key = route.kind === 'exact' ? route.path : route.path + '/*'
+      routeSpecs.set(key, route)
+      routes.set(key, route.handler)
+      return () => { routes.delete(key); routeSpecs.delete(key) }
     },
   },
   effect(fn, name) { effects.push(name); const d = fn(); return d },
@@ -69,6 +72,9 @@ check('路由已注册（api + upload + tasks/upload + thumb + builtin-thumb）'
     && routes.has('/super-ppts/templates/thumb/*') && routes.has('/super-ppts/templates/builtin-thumb/*')
     && routes.has('/super-ppts/jobs/artifact-upload'))
 check('effect 已登记', effects.length === 7)
+check('DSH 0.3 路由认证：7 条插件路由全部显式 auth=required',
+  routeSpecs.size === 7 && [...routeSpecs.values()].every((route) => route.auth === 'required'),
+  [...routeSpecs.entries()].filter(([, route]) => route.auth !== 'required').map(([key]) => key).join(', '))
 
 async function callApi(method, payload) {
   const handler = routes.get('/super-ppts/api/*')
@@ -1040,6 +1046,7 @@ const stubReact = {
 }
 
 let loadedModule = null
+let loadedRegistration = null
 const sandboxWindow = {
   __ModuleLoader__: {
     load(spec) {
@@ -1048,6 +1055,7 @@ const sandboxWindow = {
         if (name === 'react') return stubReact
         throw new Error('unexpected require: ' + name)
       }
+      loadedRegistration = spec
       loadedModule = spec.factory(fakeRequire)
       loadedModule.__id = spec.id
     },
@@ -1079,7 +1087,12 @@ vm.runInNewContext(clientSource, sandboxGlobal)
 {
   check('client 自注册（__ModuleLoader__.load）', loadedModule !== null && loadedModule.__id === 'dsh-super-ppts')
   check('client 声明 inject 服务', Array.isArray(loadedModule.inject) && loadedModule.inject.includes('slots') && loadedModule.inject.includes('locale'))
-
+  const metaFactory = loadedRegistration && loadedRegistration.meta
+  const stylesheets = typeof metaFactory === 'function' ? (metaFactory().stylesheets || {}) : {}
+  const cssDescriptor = stylesheets['src/client/client.css']
+  const metaCss = cssDescriptor && typeof cssDescriptor.text === 'function' ? cssDescriptor.text({ asset: (ref) => ref }) : ''
+  check('DSH 0.3 client meta：meta() 延迟产出 stylesheets[src/client/client.css]',
+    typeof metaFactory === 'function' && typeof metaCss === 'string' && metaCss.length > 1000 && metaCss.includes('.sp-panels{'), metaCss.length + ' chars')
 }
 
 // locale.register 收集（外层作用域）：除存在性外把字典本体也留存，
@@ -1211,7 +1224,8 @@ const enDict = () => (dictCalls.find((d) => d.ns === 'superPpts') || {}).dicts?.
   const nonOptional = dshPeers.filter((k) => meta[k]?.optional !== true)
   check('契约层：dsh peer 全部 optional（防 pnpm 自动安装整棵引擎树）', dshPeers.length > 0 && nonOptional.length === 0,
     nonOptional.join(','))
-  check('契约层：版本号 2.1.0（闸门顺序/交付 manifest/分格式 QC/契约裁决/面板闭环/单一真源）', manifest.version === '2.1.0', String(manifest.version))
+  check('契约层：版本号 2.2.0（DSH 0.3.0-rc.2+ 兼容：engines.dsh/路由 auth/client meta）', manifest.version === '2.2.0', String(manifest.version))
+  check('契约层：engines.dsh 锁定 DSH 0.3 线（^0.3.0-rc.2）', manifest.engines && manifest.engines.dsh === '^0.3.0-rc.2', JSON.stringify(manifest.engines))
 }
 
 // 工具 schema 合规：优先用运行时 dsh-tools 的真校验器（assertSupportedJsonSchema
@@ -3670,6 +3684,21 @@ function BlobContent(name, size) { this.name = name; this.size = size }
     delete sandboxGlobal.CSSStyleSheet
   }
 
+  // —— DSH 0.3 宿主 renderer 已按 meta 安装 <style data-plugin data-path>：不再重复注入 ——
+  const hostTags = []
+  const hostDoc = {
+    getElementById: () => null,
+    createElement: () => ({ attrs: {}, textContent: '' }),
+    head: { appendChild: (el) => { hostTags.push(el) } },
+    querySelector: (sel) => (String(sel).includes('style[data-plugin="dsh-super-ppts"][data-path]') ? { id: 'host-managed-style' } : null),
+    adoptedStyleSheets: [],
+    styleSheets: [],
+  }
+  sandboxGlobal.document = hostDoc
+  try {
+    const cleanup = H.ensureStyles()
+    check('DSH 0.3 宿主托管样式存在时 ensureStyles 不重复注入', cleanup === null && hostTags.length === 0 && hostDoc.adoptedStyleSheets.length === 0 && H.stylesBlocked() === false)
+  } finally { sandboxGlobal.document = prevDoc }
 }
 
 /* ═══ 清理与结论 ═══ */
