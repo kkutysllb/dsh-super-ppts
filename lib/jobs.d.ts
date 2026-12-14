@@ -15,7 +15,14 @@ export interface JobGateCheck {
     status: CheckStatus;
     reportPath?: string;
     detail?: string;
+    /** 证据绑定的产物 revision/sha 与模板契约内容指纹（过期即不可用于批准）。 */
+    revision?: number;
+    sha256?: string;
+    contractHash?: string;
+    /** 宿主生成的视觉证据（渲染 PDF/PNG 路径、HTML 截图路径等）。 */
+    evidence?: Record<string, unknown>;
 }
+export type GateActionRequired = 'contract' | 'environment';
 export interface JobGate {
     id: GateId;
     kind: GateKind;
@@ -26,6 +33,63 @@ export interface JobGate {
     approvedBy?: string;
     approvedAt?: string;
     note?: string;
+    /** 需要用户/环境介入、自动修复无法解决的阻断原因。 */
+    actionRequired?: GateActionRequired;
+}
+export interface PlanPage {
+    id?: string;
+    title: string;
+    purpose?: string;
+    bullets: string[];
+    pageType?: string;
+}
+export interface JobPlan {
+    outline: PlanPage[];
+    visualDirection?: string;
+    summary?: string;
+    submittedAt: string;
+}
+export interface DeliveryManifest {
+    schemaVersion: 1;
+    jobId: string;
+    title: string;
+    format: JobFormat;
+    deliveredAt: string;
+    artifacts: Array<{
+        kind: ArtifactKind;
+        revision: number;
+        path: string;
+        sha256: string;
+        size: number;
+    }>;
+    derived: Array<{
+        kind: string;
+        path: string;
+        sha256: string;
+        size: number;
+    }>;
+    gates: Record<GateId, {
+        status: GateStatus;
+        approvedBy?: string;
+        approvedAt?: string;
+        checks: JobGateCheck[];
+    }>;
+    plan?: {
+        pages: number;
+        visualDirection?: string;
+    } | null;
+    contract?: {
+        templateId: string;
+        mode?: string;
+        status?: string;
+        sourceHash?: string;
+        contractHash?: string;
+    } | null;
+}
+export interface JobDelivery {
+    manifestPath: string;
+    manifestHash: string;
+    deliveredAt: string;
 }
 export interface JobModel {
     provider: string;
@@ -94,6 +158,8 @@ export interface Job {
     artifacts: JobArtifact[];
     materials: JobMaterial[];
     workorders: WorkOrder[];
+    plan?: JobPlan;
+    delivery?: JobDelivery;
     repairCycles: number;
     nextAction: NextAction;
     createdAt: string;
@@ -105,6 +171,8 @@ export declare class JobStoreError extends Error {
 }
 export declare function jobDir(id: string): string;
 export declare function jobFile(id: string): string;
+/** 某闸门之前尚未通过/批准的闸门（用于顺序守卫与 UI 禁用提示）。 */
+export declare function gatePrerequisites(job: Job, gateId: GateId): GateId[];
 export declare function loadJob(id: string): Job | null;
 export declare function saveJob(job: Job): Job;
 export declare function listJobs(): Job[];
@@ -125,14 +193,29 @@ export declare function addJobMaterial(jobId: string, input: {
     path?: string;
     status?: JobMaterial['status'];
 }): Job;
+export declare function setJobPlan(jobId: string, input: {
+    pages?: unknown;
+    outline?: unknown;
+    visualDirection?: unknown;
+    summary?: unknown;
+}): Job;
 export declare function addJobArtifact(jobId: string, input: {
     kind: ArtifactKind;
     path: string;
     producedBy?: JobArtifact['producedBy'];
 }): Job;
 export declare function listJobArtifacts(jobId: string): JobArtifact[];
-/** 记录机器门检查结果（G2/G3）；全通过 → passed，任一失败 → rejected。 */
-export declare function recordGateChecks(jobId: string, gateId: GateId, checks: JobGateCheck[], blockers?: unknown[]): Job;
+export interface RecordGateOptions {
+    /** G3 失败时是否自动派修复工单（默认 true）；契约/环境类阻断应传 false。 */
+    repair?: boolean;
+    /** 需要用户/环境介入的阻断原因（不派自动修复）。 */
+    actionRequired?: GateActionRequired;
+}
+/** 记录机器门检查结果（G2/G3）；全通过 → passed，任一失败 → rejected。仅供宿主 QC/内部调用。 */
+export declare function recordGateChecks(jobId: string, gateId: GateId, checks: JobGateCheck[], blockers?: unknown[], options?: RecordGateOptions): Job;
+/** 记录宿主生成的视觉证据（G4）。G4 仍是用户闸门：这里只更新 checks/blockers，不批准。 */
+export declare function recordVisualEvidence(jobId: string, checks: JobGateCheck[], blockers?: unknown[]): Job;
+/** 重置修复轮次；若因 3 轮耗尽 blocked，则解除 blocked 并回到待质检状态。 */
 export declare function resetRepairCycles(jobId: string): Job;
 export declare function approveGate(jobId: string, gateId: GateId, actor?: string, note?: string): Job;
 export declare function rejectGate(jobId: string, gateId: GateId, note?: string): Job;
@@ -153,6 +236,10 @@ export declare function readyWorkOrders(job: Job): WorkOrder[];
 export declare function claimWorkOrder(jobId: string, workOrderId: string, sessionId?: string): Job;
 export declare function completeWorkOrder(jobId: string, workOrderId: string, result?: WorkOrder['result']): Job;
 export declare function failWorkOrder(jobId: string, workOrderId: string, reason: string): Job;
+/** 失败工单重试：failed → queued，attempt+1，清空上次执行痕迹（会话由派单方重新投递）。 */
+export declare function retryWorkOrder(jobId: string, workOrderId: string): Job;
 export declare function cancelWorkOrder(jobId: string, workOrderId: string): Job;
 export declare function computeNextAction(job: Job): NextAction;
 export declare function getNextAction(jobId: string): NextAction;
+/** 模板契约/模式发生变化后，让同模板尚未交付的 Job 的 G3–G5 证据失效并重置修复轮次。 */
+export declare function invalidateJobsForTemplate(templateId: string, reason: string): number;

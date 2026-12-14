@@ -163,13 +163,18 @@ export declare function runTemplateGate(task: TaskRecord, deps?: TemplateGateDep
 /** action=done 的工具层入口：先过门，再 completed。 */
 export declare function runTaskDone(params: PptsTaskParams, deps?: TemplateGateDeps): Promise<PptsTaskResult>;
 export interface PptsJobParams {
-    action: 'get' | 'claim' | 'complete' | 'fail' | 'artifact';
+    action: 'get' | 'claim' | 'complete' | 'fail' | 'artifact' | 'plan';
     jobId: string;
     workOrderId?: string;
+    /** plan：规划摘要；complete：交付摘要。 */
     summary?: string;
     reason?: string;
     kind?: 'pptx' | 'pdf' | 'html' | 'png' | 'report' | 'script';
     path?: string;
+    /** plan：逐页规划 {title,purpose?,bullets[],pageType?}[]。 */
+    pages?: Record<string, unknown>[];
+    /** plan：视觉方向。 */
+    visualDirection?: string;
 }
 export declare const pptsJobTool: DshToolDefinition;
 export declare const pptsTaskTool: DshToolDefinition;

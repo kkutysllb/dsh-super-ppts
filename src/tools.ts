@@ -27,7 +27,7 @@ import {
 import { BUILTIN_TEMPLATES, type BuiltinTemplate } from './builtin-templates.js'
 import { findPython, runOne } from './python.js'
 import { runPptxQc, type QcRunDeps } from './qc.js'
-import { addJobArtifact, claimWorkOrder, completeWorkOrder, failWorkOrder, requireJob } from './jobs.js'
+import { addJobArtifact, claimWorkOrder, completeWorkOrder, failWorkOrder, requireJob, setJobPlan } from './jobs.js'
 import { contractFile, ensureContract, readContract, type TemplateContract } from './contracts.js'
 import {
   TaskStoreError,
@@ -460,12 +460,14 @@ export const pptsContractTool: DshToolDefinition = {
     if (action === 'ensure' || contract === null) {
       contract = await ensureContract(record)
     }
-    const ok = contract.status === 'parsed'
+    const ok = contract.status === 'parsed' || contract.status === 'free'
     return {
       ok,
       message: ok
-        ? `模板契约已就绪（${contract.levels.length} 个层级，hash ${contract.sourceHash.slice(0, 19)}…）`
-        : `模板契约不可用（${contract.status}）：${contract.error ?? '请让用户补充模板规范'}`,
+        ? (contract.status === 'free'
+          ? '模板已选择自由设计（不套用模板层级规则，仅通用结构/排版门）'
+          : `模板契约已就绪（${contract.levels.length} 个层级，hash ${contract.sourceHash.slice(0, 19)}…）`)
+        : `模板契约不可用（${contract.status}）：${contract.error ?? '请让用户补充模板规范或选择自由设计'}`,
       contract,
       contractPath: contractFile(record.id),
       contractStatus: contract.status,
@@ -784,32 +786,40 @@ export async function runTaskDone(params: PptsTaskParams, deps: TemplateGateDeps
 /* ── ppts_job：Job 流水线工单桥（Agent 侧） ── */
 
 export interface PptsJobParams {
-  action: 'get' | 'claim' | 'complete' | 'fail' | 'artifact'
+  action: 'get' | 'claim' | 'complete' | 'fail' | 'artifact' | 'plan'
   jobId: string
   workOrderId?: string
+  /** plan：规划摘要；complete：交付摘要。 */
   summary?: string
   reason?: string
   kind?: 'pptx' | 'pdf' | 'html' | 'png' | 'report' | 'script'
   path?: string
+  /** plan：逐页规划 {title,purpose?,bullets[],pageType?}[]。 */
+  pages?: Record<string, unknown>[]
+  /** plan：视觉方向。 */
+  visualDirection?: string
 }
 
 export const pptsJobTool: DshToolDefinition = {
   name: 'ppts_job',
   description:
-    'Job 流水线工单桥（侧边栏「流水线」创建的任务）。收到以「【流水线工单】」开头的消息时使用：' +
+    'Job 流水线工单桥（侧边栏「演示文稿」的 Job 流水线）。收到以「【流水线工单】」开头的消息时使用：' +
+    'action=plan 提交逐页规划（pages=[{title,purpose,bullets,pageType}] + visualDirection），G1 批准前必须已提交；' +
     'action=claim 认领工单，action=complete 完成后回执（summary），action=fail 记录失败，' +
     'action=artifact 登记产物（kind/path），action=get 读取 Job 状态与 nextAction。' +
-    '机器闸门由宿主脚本判定；不要自行宣称已通过。',
+    '机器闸门由宿主脚本判定；不要自行宣称已通过。用户闸门不能由本工具操作。',
   parameters: {
     type: 'object',
     properties: {
-      action: { type: 'string', enum: ['get', 'claim', 'complete', 'fail', 'artifact'], description: '操作' },
+      action: { type: 'string', enum: ['get', 'claim', 'complete', 'fail', 'artifact', 'plan'], description: 'get=读取；claim=认领工单；complete=完成回执；fail=记录失败；artifact=登记产物；plan=提交逐页规划与视觉方向' },
       jobId: { type: 'string', description: 'Job id（工单消息内）' },
       workOrderId: { type: 'string', description: '工单 id（claim/complete/fail 必填）' },
-      summary: { type: 'string', description: 'complete：交付摘要' },
+      summary: { type: 'string', description: 'plan：规划摘要；complete：交付摘要' },
       reason: { type: 'string', description: 'fail：失败原因' },
       kind: { type: 'string', enum: ['pptx', 'pdf', 'html', 'png', 'report', 'script'], description: 'artifact：工件类型' },
       path: { type: 'string', description: 'artifact：绝对路径' },
+      pages: { type: 'array', items: { type: 'object' }, description: 'plan：逐页规划 [{title,purpose,bullets,pageType}]' },
+      visualDirection: { type: 'string', description: 'plan：视觉方向' },
     },
     required: ['action', 'jobId'],
     additionalProperties: false,
@@ -832,6 +842,10 @@ export const pptsJobTool: DshToolDefinition = {
     if (jobId === '') return { ok: false, message: '缺少 jobId' }
     try {
       if (args.action === 'get') return { ok: true, message: 'Job 状态已读取', job: requireJob(jobId) }
+      if (args.action === 'plan') {
+        const job = setJobPlan(jobId, { pages: args.pages, visualDirection: args.visualDirection, summary: args.summary })
+        return { ok: true, message: '页面规划已提交（' + (job.plan?.outline.length ?? 0) + ' 页）；等待用户批准 G1', job }
+      }
       const workOrderId = String(args.workOrderId ?? '').trim()
       if (args.action === 'artifact') {
         const kind = args.kind

@@ -20,11 +20,12 @@
  * 流式落盘、限额即断，失败不留半截文件（见 templates.writeUploadTemp）。
  */
 import type { IncomingMessage, ServerResponse } from 'node:http'
+import { createHash, randomBytes, timingSafeEqual } from 'node:crypto'
 import { existsSync, mkdirSync, readFileSync, renameSync, statSync } from 'node:fs'
 import { basename, dirname, join } from 'node:path'
 import { packageRoot } from './paths.js'
 import { BUILTIN_TEMPLATES } from './builtin-templates.js'
-import { contractFile, ensureContract } from './contracts.js'
+import { contractFile, ensureContract, writeUserContract } from './contracts.js'
 import { findUserTemplate } from './tools.js'
 import { runJobQc } from './job-qc.js'
 import {
@@ -42,9 +43,11 @@ import {
   listJobs,
   listWorkOrders,
   loadJob,
-  recordGateChecks,
+  invalidateJobsForTemplate,
   rejectGate,
   requireJob,
+  resetRepairCycles,
+  retryWorkOrder,
 } from './jobs.js'
 import {
   TemplateStoreError,
@@ -109,6 +112,23 @@ export class PptsRouteError extends Error {
 
 /** JSON 请求体上限（本 API 只承载小消息；模板字节走 /upload 原始通道）。 */
 const MAX_BODY_BYTES = 1 << 20
+
+/** 需要每进程 UI token 的“用户拍板”方法（防止 Agent/其他本地进程随手调 API 自批）。 */
+export const UI_PROTECTED_METHODS = new Set([
+  'gates.approve',
+  'gates.reject',
+  'contracts.set',
+  'repairs.reset',
+])
+
+/** 常量时间比较 UI token（双方先 SHA-256 定长，避免长度侧信道）。 */
+export function isUiTokenValid(provided: unknown, expected: string): boolean {
+  const candidate = Array.isArray(provided) ? provided[0] : provided
+  if (typeof candidate !== 'string' || candidate === '' || expected === '') return false
+  const left = createHash('sha256').update(candidate).digest()
+  const right = createHash('sha256').update(expected).digest()
+  return timingSafeEqual(left, right)
+}
 
 function isLoopbackHostname(hostname: string): boolean {
   if (hostname === 'localhost' || hostname === '[::1]') return true
@@ -271,9 +291,12 @@ function optionalString(payload: unknown, key: string): string | undefined {
   return value
 }
 
-/** JSON 操作面：method → handler（templates.* / prefs.* / tasks.*）。 */
-export function buildPptsApiHandlers(): Record<string, (payload: unknown) => unknown> {
+/** JSON 操作面：method → handler（templates.* / prefs.* / tasks.* / jobs.*）。 */
+export function buildPptsApiHandlers(options: { uiToken?: string } = {}): Record<string, (payload: unknown) => unknown> {
+  const uiToken = options.uiToken ?? ''
   return {
+    /** 页面启动时领取本进程 UI token；仅在 JSON + 信任围栏通道内可用。 */
+    'ui.session': () => ({ token: uiToken }),
     // templates.list 附带内置模板元数据：用户模板字段口径不变（向后兼容），
     // builtinTemplates 为新增字段，面板据此分组展示两类来源。
     'templates.list': () => ({ ...loadRegistry(), builtinTemplates: BUILTIN_TEMPLATES }),
@@ -438,24 +461,12 @@ export function buildPptsApiHandlers(): Record<string, (payload: unknown) => unk
     },
     'workorders.fail': (payload) => failWorkOrder(requireString(payload, 'jobId'), requireString(payload, 'workOrderId'), requireString(payload, 'reason')),
     'workorders.cancel': (payload) => cancelWorkOrder(requireString(payload, 'jobId'), requireString(payload, 'workOrderId')),
-    'gates.record': (payload) => {
-      const record = payload as Record<string, unknown> | null
-      if (!Array.isArray(record?.checks)) throw new PptsRouteError('bad-request', 'missing "checks"')
-      return recordGateChecks(
-        requireString(payload, 'jobId'),
-        requireString(payload, 'gateId') as never,
-        record.checks as never,
-        Array.isArray(record?.blockers) ? record.blockers : [],
-      )
-    },
-    'gates.approve': (payload) => approveGate(requireString(payload, 'jobId'), requireString(payload, 'gateId') as never, optionalString(payload, 'actor') ?? 'user', optionalString(payload, 'note')),
+    // 机器门（G2/G3）只由宿主 QC 引擎写入；不再暴露 gates.record。
+    'gates.approve': (payload) => approveGate(requireString(payload, 'jobId'), requireString(payload, 'gateId') as never, 'user', optionalString(payload, 'note')),
     'gates.reject': (payload) => rejectGate(requireString(payload, 'jobId'), requireString(payload, 'gateId') as never, optionalString(payload, 'note')),
     'artifacts.list': (payload) => ({ artifacts: requireJob(requireString(payload, 'jobId')).artifacts }),
-    'artifacts.add': (payload) => addJobArtifact(requireString(payload, 'jobId'), {
-      kind: requireString(payload, 'kind') as never,
-      path: requireString(payload, 'path'),
-      producedBy: (optionalString(payload, 'producedBy') as never) ?? 'builder',
-    }),
+    'workorders.retry': (payload) => retryWorkOrder(requireString(payload, 'jobId'), requireString(payload, 'workOrderId')),
+    'repairs.reset': (payload) => resetRepairCycles(requireString(payload, 'jobId')),
     'qc.run': (payload) => runJobQc(requireString(payload, 'jobId')),
     'contracts.get': async (payload) => {
       const key = requireString(payload, 'id')
@@ -463,6 +474,29 @@ export function buildPptsApiHandlers(): Record<string, (payload: unknown) => unk
       if (record === null) throw new PptsRouteError('not-found', `模板不存在：${key}`, 404)
       const contract = await ensureContract(record)
       return { contract, contractPath: contractFile(record.id) }
+    },
+    'contracts.set': async (payload) => {
+      const record = findUserTemplate(requireString(payload, 'id'))
+      if (record === null) throw new PptsRouteError('not-found', '模板不存在', 404)
+      const data = payload as Record<string, unknown> | null
+      const modeRaw = data?.mode
+      if (modeRaw !== undefined && modeRaw !== 'free' && modeRaw !== 'enforce') {
+        throw new PptsRouteError('bad-request', 'mode 只支持 free / enforce')
+      }
+      if (data?.levels !== undefined && !Array.isArray(data.levels)) {
+        throw new PptsRouteError('bad-request', 'levels 必须是数组')
+      }
+      let contract
+      try {
+        contract = writeUserContract(record, {
+          mode: modeRaw as 'free' | 'enforce' | undefined,
+          levels: Array.isArray(data?.levels) ? data.levels : undefined,
+        })
+      } catch (error) {
+        throw new PptsRouteError('bad-request', error instanceof Error ? error.message : String(error))
+      }
+      const invalidated = invalidateJobsForTemplate(record.id, 'contracts.set')
+      return { contract, contractPath: contractFile(record.id), invalidated }
     },
   }
 }
@@ -475,7 +509,8 @@ export interface PptsRoutesOptions {
 /** 注册 /super-ppts 路由（api + upload）；返回组合 disposer 由 effect 回收。 */
 export function registerPptsRoutes(ctx: PptsRoutesContext, options: PptsRoutesOptions): () => void {
   const trustedHosts = resolveTrustedHosts(ctx)
-  const handlers = buildPptsApiHandlers()
+  const uiToken = randomBytes(24).toString('hex')
+  const handlers = buildPptsApiHandlers({ uiToken })
 
   const disposers: Array<() => void> = []
 
@@ -503,6 +538,10 @@ export function registerPptsRoutes(ctx: PptsRoutesContext, options: PptsRoutesOp
       const method = pathname.startsWith('/super-ppts/api/') ? pathname.slice('/super-ppts/api/'.length) : undefined
       if (method === undefined || method.includes('/')) {
         writeError(res, new PptsRouteError('not-found', 'unknown api method', 404))
+        return
+      }
+      if (UI_PROTECTED_METHODS.has(method) && !isUiTokenValid(req.headers['x-super-ppts-ui-token'], uiToken)) {
+        writeJson(res, 403, { ok: false, error: { code: 'forbidden', message: 'ui token required' } })
         return
       }
       try {

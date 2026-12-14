@@ -1,5 +1,5 @@
 import { type TemplateRecord } from './templates.js';
-export type ContractStatus = 'pending' | 'parsed' | 'missing' | 'ambiguous' | 'stale';
+export type ContractStatus = 'pending' | 'parsed' | 'missing' | 'ambiguous' | 'stale' | 'free';
 export interface ContractLevel {
     level: string;
     role: string;
@@ -21,6 +21,8 @@ export interface TemplateContract {
     sourceHash: string;
     parsedAt: string;
     status: ContractStatus;
+    /** enforce=按规则严格校验；free=用户显式选择自由设计（只跑通用结构/排版门）。 */
+    mode?: 'enforce' | 'free';
     levels: ContractLevel[];
     constraints: ContractConstraint[];
     observed: {
@@ -62,6 +64,8 @@ export interface EnsureContractDeps {
 export declare function normalizeFont(value: string | undefined): string | undefined;
 export declare function normalizeColor(value: string | undefined): string | undefined;
 export declare function contractFile(templateId: string): string;
+/** 契约内容指纹（不含 parsedAt）：模板规则/模式变化时用于让旧门证据失效。 */
+export declare function contractContentHash(contract: TemplateContract): string;
 export declare function readContract(templateId: string): TemplateContract | null;
 export declare function normalizeSpec(input: {
     templateId: string;
@@ -71,3 +75,9 @@ export declare function normalizeSpec(input: {
     styleNotes?: string;
 }): TemplateContract;
 export declare function ensureContract(record: TemplateRecord, deps?: EnsureContractDeps): Promise<TemplateContract>;
+export interface UserContractInput {
+    mode?: 'enforce' | 'free';
+    levels?: unknown[];
+}
+/** 写入用户裁决后的契约（source=user 或 status=free）。写前校验模板文件存在。 */
+export declare function writeUserContract(record: TemplateRecord, input: UserContractInput): TemplateContract;

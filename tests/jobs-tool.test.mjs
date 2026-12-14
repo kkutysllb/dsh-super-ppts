@@ -46,4 +46,17 @@ test('ppts_job unknown job is ok:false', async () => {
   assert.match(result.message, /不存在/)
 })
 
+test('ppts_job action=plan submits validator-backed job.plan and unlocks G1', async () => {
+  const job = jobs.createJob({ title: 'T', brief: { topic: 't', format: 'pptx' }, workspace: { id: 'w', name: 'w', path: HOME } })
+  jobs.approveGate(job.id, 'G0')
+  const submitted = await pptsJobTool.execute({
+    action: 'plan', jobId: job.id, visualDirection: '冷静编辑风',
+    pages: [{ title: '封面', purpose: '定调', bullets: ['一句话'] }, { title: '结论', pageType: 'kpi' }],
+  })
+  assert.equal(submitted.ok, true)
+  assert.equal(submitted.job.plan.outline.length, 2)
+  assert.equal(submitted.job.plan.visualDirection, '冷静编辑风')
+  assert.equal(jobs.approveGate(job.id, 'G1').gates.G1.status, 'approved')
+})
+
 process.on('exit', () => rmSync(HOME, { recursive: true, force: true }))

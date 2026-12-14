@@ -718,3 +718,17 @@ delivery.accept
 - 修正：详情页区分 builtin 与用户模板，builtin 显示模板名 + 「内置模板」+「内置视觉风格；无用户 .pptx 契约，不走模板一致性门」；用户模板契约失败显示「契约不可用/未解析」；只有真的没选模板才显示空态。
 - 同时修正工单 prompt：内置模板不再要求 ppts_contract，用户模板仍要求读契约并打 sp:<role> 标签。
 - 验证：Node 41/41、Python 7/7、smoke 通过。
+
+## 26. v2.1.0 加固实施状态（2026-12-14）
+
+针对 v2.0.0 实现与本文设计的落差，v2.1.0 已落地以下加固（详见 `release/v2.1.0.md`）：
+
+- **闸门顺序/交付完整性（§6.4/§9.4/§12）**：`jobs.ts` 强制 G0→G5 顺序；G1 必须有 `job.plan`（`ppts_job action=plan`）且用户模板契约 parsed/free；G4 必须有宿主视觉证据（PPTX 渲染 PDF+逐页 PNG 数量=页数 / HTML 截图）；G5 校验主产物 sha256 与证据新鲜度并写 `delivery/manifest.json`；已交付 Job 不可修改。
+- **分格式 QC（§9.5）**：PPTX 的 builtin/无模板/自由设计也跑结构 + 通用排版门（最小字号 8pt）；用户模板严格模式再加 conformance。HTML 做文件/文档结构/单文件自包含静态门（Google Fonts 例外）+ 截图证据。QC 报告按 `r<rev>-<sha12>-<contractHash|generic>` 分目录，GateCheck 带 revision/sha256/contractHash。
+- **模板契约生命周期（§7.4）**：新增 `contracts.set`（手填层级规则 source=user / mode=free 自由设计）；missing/ambiguous 转为 G3 `actionRequired=contract`（不再派 builder 修复）；契约变更失效同模板未交付 Job 的 G3–G5 并重置修复轮次；G4/G5 批准校验契约内容指纹与模板文件 hash。
+- **用户门/机器门隔离（§12.2/§12.3）**：移除公开 `gates.record`/`artifacts.add`；机器门仅宿主 QC 写入；`gates.approve/reject`、`contracts.set`、`repairs.reset` 需要每进程 UI token（`ui.session` 领取；设计已声明这不是多用户安全边界）。
+- **面板闭环（§11.1/§10.4）**：Job 详情每 3 秒轮询（active/waiting-user）；展示逐页规划/视觉方向、契约状态与规则编辑/自由设计入口、交付 manifest 路径；失败工单可重试；blocked 可“开始新一轮修复”；Job 闸门按钮按前置条件禁用并提示。
+- **工单恢复与规划交接（§10.2/§10.4）**：`ppts_job action=plan`；`workorders.retry`；`repairs.reset`（blocked→可重新 QC）；失败工单不再阻塞同名修订工单。
+- **仍属后续（未在本期完成）**：实时事件推送（当前为 3 秒轮询替代）；工单 watchdog/stalled 超时；多 Job 全局调度队列；Playwright 对真实 DSH Web GUI 的端到端验收（本期用独立 harness + 真实 React 18/Chrome 验证 Job 详情交互）；HTML 逐层级模板一致性（仍只做静态门+截图）。
+
+验证：`npm run build`；`npm run test:unit` 73/73（含 7 个 Playwright 浏览器用例）；`node scripts/smoke-plugin.mjs` 396 PASS / 0 FAIL / 4 SKIP；`/usr/bin/python3 tests/python/test_template_conformance.py` 7/7；`check_typography.py --selftest` PASS。

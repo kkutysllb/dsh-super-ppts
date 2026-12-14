@@ -111,9 +111,10 @@ def check(
         derived = _rules_from_spec(spec)
         allowed_fonts |= derived["fonts"]
         expected_sizes |= derived["sizes"]
-        if min_size_pt is None and derived["sizes"]:
-            # 规范里最小的那一级即下限（模板作者写「正文 16px」时，正文就是最小字号）
-            min_size_pt = min(derived["sizes"])
+        # 不从 levelRules 推导全局最小字号：模板声明 title 18pt / body 12pt 时，
+        # 合法的脚注/图表标签可能更小（9–10.5pt）。按 role 的严格字号由
+        # check_template_conformance.py 逐层校验；全局下限只在显式传
+        # --min-size-pt（如内置/无模板的通用门）时生效。
 
     if not sizes:
         report.add("WARN", "字号可读性", "未在幻灯片里读到任何 sz 属性（可能全走版式继承）")
@@ -200,7 +201,7 @@ def selftest() -> int:
 def main() -> None:
     parser = argparse.ArgumentParser(description="PPTX 排版合规机检（最小字号/字体白名单/配色数）")
     parser.add_argument("pptx", nargs="?", help="待检查的 PPTX 路径")
-    parser.add_argument("--min-size-pt", type=float, default=None, help="允许的最小字号（pt）")
+    parser.add_argument("--min-size-pt", type=float, default=None, help="允许的最小字号（pt）；显式传入才启用，不从 levelRules 自动推导")
     parser.add_argument("--font", action="append", default=None, help="字体白名单（可重复）")
     parser.add_argument("--max-colors", type=int, default=None, help="允许的最大配色数")
     parser.add_argument("--spec", default=None, help="template_spec.py 产出的 JSON（取其 levelRules）")

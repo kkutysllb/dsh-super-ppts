@@ -16,7 +16,7 @@ import { packageRoot } from './paths.js'
 import { STORE_ROOT, type TemplateRecord } from './templates.js'
 import { findPythonFor, runPython } from './python.js'
 
-export type ContractStatus = 'pending' | 'parsed' | 'missing' | 'ambiguous' | 'stale'
+export type ContractStatus = 'pending' | 'parsed' | 'missing' | 'ambiguous' | 'stale' | 'free'
 
 export interface ContractLevel {
   level: string
@@ -41,6 +41,8 @@ export interface TemplateContract {
   sourceHash: string
   parsedAt: string
   status: ContractStatus
+  /** enforce=按规则严格校验；free=用户显式选择自由设计（只跑通用结构/排版门）。 */
+  mode?: 'enforce' | 'free'
   levels: ContractLevel[]
   constraints: ContractConstraint[]
   observed: { fonts: string[]; sizesPt: number[] }
@@ -151,6 +153,32 @@ export function contractFile(templateId: string): string {
   return join(CONTRACTS_DIR, id + '.json')
 }
 
+/** 契约内容指纹（不含 parsedAt）：模板规则/模式变化时用于让旧门证据失效。 */
+export function contractContentHash(contract: TemplateContract): string {
+  const basis = {
+    schemaVersion: contract.schemaVersion,
+    templateId: contract.templateId,
+    sourceHash: contract.sourceHash,
+    status: contract.status,
+    mode: contract.mode ?? 'enforce',
+    levels: contract.levels.map(level => ({
+      level: level.level,
+      role: level.role,
+      font: level.font ?? null,
+      sizePt: level.sizePt ?? null,
+      lineSpacing: level.lineSpacing ?? null,
+      color: level.color ?? null,
+      bold: level.bold ?? null,
+      enforced: level.enforced,
+      source: level.source,
+    })),
+    constraints: contract.constraints.map(item => ({ text: item.text, source: item.source })),
+    tolerances: contract.tolerances,
+    enforcement: contract.enforcement,
+  }
+  return 'sha256:' + createHash('sha256').update(JSON.stringify(basis)).digest('hex')
+}
+
 export function readContract(templateId: string): TemplateContract | null {
   let file: string
   try {
@@ -193,6 +221,7 @@ export function normalizeSpec(input: {
     sourceHash: input.sourceHash,
     parsedAt: new Date().toISOString(),
     status: 'parsed',
+    mode: 'enforce',
     levels: [],
     constraints: constraintsFrom(input.description, input.styleNotes),
     observed: {
@@ -277,7 +306,7 @@ export async function ensureContract(record: TemplateRecord, deps: EnsureContrac
 
   const sourceHash = sourceHashOf(record.file)
   const cached = readContract(record.id)
-  if (cached !== null && cached.status === 'parsed' && cached.sourceHash === sourceHash) return cached
+  if (cached !== null && (cached.status === 'parsed' || cached.status === 'free') && cached.sourceHash === sourceHash) return cached
 
   let spec: TemplateSpec
   try {
@@ -306,6 +335,68 @@ export async function ensureContract(record: TemplateRecord, deps: EnsureContrac
     spec,
     description: record.description,
   })
+  writeContract(contract)
+  return contract
+}
+
+/* ── 用户裁决：手填层级规则 / 显式自由设计 ── */
+
+export interface UserContractInput {
+  mode?: 'enforce' | 'free'
+  levels?: unknown[]
+}
+
+function normalizeUserLevel(raw: unknown, index: number): ContractLevel {
+  if (raw === null || typeof raw !== 'object') throw new Error('levels[' + index + '] 必须是对象')
+  const item = raw as Record<string, unknown>
+  const levelName = typeof item.level === 'string' && item.level.trim() !== '' ? item.level.trim().slice(0, 80) : '层级 ' + (index + 1)
+  const roleText = typeof item.role === 'string' ? item.role.trim() : ''
+  const role = roleText !== '' && /^[a-z0-9][a-z0-9:_-]*$/i.test(roleText) ? roleText : roleFor(levelName, index)
+  const font = normalizeFont(typeof item.font === 'string' ? item.font : undefined)
+  const sizeRaw = item.sizePt
+  const sizePt = typeof sizeRaw === 'number' && Number.isFinite(sizeRaw) && sizeRaw > 0 && sizeRaw <= 400 ? sizeRaw : undefined
+  if (sizeRaw !== undefined && sizeRaw !== null && sizePt === undefined) throw new Error('levels[' + index + '].sizePt 必须是 0–400 的数字')
+  const spacingRaw = item.lineSpacing
+  const lineSpacing = typeof spacingRaw === 'number' && Number.isFinite(spacingRaw) && spacingRaw > 0 && spacingRaw <= 10 ? spacingRaw : undefined
+  if (spacingRaw !== undefined && spacingRaw !== null && lineSpacing === undefined) throw new Error('levels[' + index + '].lineSpacing 必须是 0–10 的数字')
+  const colorRaw = typeof item.color === 'string' ? item.color : undefined
+  const color = normalizeColor(colorRaw)
+  if (colorRaw !== undefined && colorRaw.trim() !== '' && color === undefined) throw new Error('levels[' + index + '].color 无法归一化：' + colorRaw)
+  if (font === undefined && sizePt === undefined && lineSpacing === undefined && color === undefined) {
+    throw new Error('levels[' + index + '] 至少要给出 font / sizePt / lineSpacing / color 之一')
+  }
+  return { level: levelName, role, font, sizePt, lineSpacing, color, enforced: true, source: 'user' }
+}
+
+/** 写入用户裁决后的契约（source=user 或 status=free）。写前校验模板文件存在。 */
+export function writeUserContract(record: TemplateRecord, input: UserContractInput): TemplateContract {
+  if (!existsSync(record.file)) throw new Error('模板文件不存在：' + record.file)
+  const sourceHash = sourceHashOf(record.file)
+  const existing = readContract(record.id)
+  const base: TemplateContract = {
+    schemaVersion: 1,
+    templateId: record.id,
+    sourceHash,
+    parsedAt: new Date().toISOString(),
+    status: 'parsed',
+    mode: 'enforce',
+    levels: existing?.levels ?? [],
+    constraints: existing?.constraints ?? constraintsFrom(record.description),
+    observed: existing?.observed ?? { fonts: [], sizesPt: [] },
+    tolerances: existing?.tolerances ?? { sizePt: 0.5, colorDeltaE: 3, lineSpacing: 0.05 },
+    enforcement: existing?.enforcement ?? { declared: 'strict', observed: 'advisory', exemptRatioWarn: 0.15 },
+  }
+  if (input.mode === 'free') {
+    const contract: TemplateContract = { ...base, status: 'free', mode: 'free', levels: [], error: undefined }
+    writeContract(contract)
+    return contract
+  }
+  if (!Array.isArray(input.levels) || input.levels.length === 0) {
+    throw new Error('levels 必须是非空的层级规则数组（或 mode=free 选择自由设计）')
+  }
+  if (input.levels.length > 60) throw new Error('levels 最多 60 条')
+  const levels = input.levels.map((raw, index) => normalizeUserLevel(raw, index))
+  const contract: TemplateContract = { ...base, status: 'parsed', mode: 'enforce', levels, error: undefined }
   writeContract(contract)
   return contract
 }

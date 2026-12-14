@@ -22,6 +22,8 @@
     "src/contracts.ts",
     "src/jobs.ts",
     "src/qc.ts",
-    "src/job-qc.ts"
+    "src/job-qc.ts",
+    "src/html-qc.ts",
+    "src/render.ts"
   ]
 }

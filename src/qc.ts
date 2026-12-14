@@ -29,7 +29,12 @@ export interface QcResult {
   blockers: unknown[]
   reports: string[]
   error?: string
+  /** 结构报告解析出的幻灯片页数（供 G4 PNG 数量核对）。 */
+  slideCount?: number
 }
+
+/** 内置模板/无模板的通用排版门：只卡明显不可读的极小字号，不做字体白名单。 */
+export const GENERIC_MIN_SIZE_PT = 8
 
 export interface QcRunDeps {
   python?: PythonCommand
@@ -56,9 +61,11 @@ function failedItems(report: Record<string, unknown> | null, statuses: readonly 
  */
 export async function runPptxQc(input: {
   deckPath: string
-  contract: TemplateContract
+  /** 用户模板契约；builtin/无模板/自由设计传 null → 只跑结构 + 通用排版门。 */
+  contract?: TemplateContract | null
   qcDir: string
   deps?: QcRunDeps
+  genericMinSizePt?: number
 }): Promise<QcResult> {
   const deps = input.deps ?? {}
   const python = deps.python ?? await findPythonFor(['pptx'])
@@ -66,31 +73,56 @@ export async function runPptxQc(input: {
     return { ok: false, checks: [], blockers: [], reports: [], error: '未找到可导入 python-pptx 的 Python 3（已尝试 python3 / /usr/bin/python3 / python / py -3）' }
   }
   mkdirSync(input.qcDir, { recursive: true })
-  const contractPath = join(input.qcDir, 'contract.json')
-  writeFileSync(contractPath, JSON.stringify(input.contract, null, 2) + '\n', 'utf8')
-  const typographySpecPath = join(input.qcDir, 'typography-spec.json')
-  writeFileSync(typographySpecPath, JSON.stringify({
-    levelRules: input.contract.levels.map(level => ({
-      level: level.level, font: level.font, sizePt: level.sizePt,
-      lineSpacing: level.lineSpacing, color: level.color,
-    })),
-  }, null, 2) + '\n', 'utf8')
+  const contract = input.contract ?? null
+  const reports: string[] = []
+  let contractPath = ''
+  let typographySpecPath = ''
+  if (contract !== null) {
+    contractPath = join(input.qcDir, 'contract.json')
+    writeFileSync(contractPath, JSON.stringify(contract, null, 2) + '\n', 'utf8')
+    reports.push(contractPath)
+    typographySpecPath = join(input.qcDir, 'typography-spec.json')
+    writeFileSync(typographySpecPath, JSON.stringify({
+      levelRules: contract.levels.map(level => ({
+        level: level.level, font: level.font, sizePt: level.sizePt,
+        lineSpacing: level.lineSpacing, color: level.color,
+      })),
+    }, null, 2) + '\n', 'utf8')
+    reports.push(typographySpecPath)
+  }
 
   const runCheck = deps.runCheck ?? ((cmd: PythonCommand, script: string, args: string[], timeoutMs: number) => runPython(cmd, [script, ...args], timeoutMs))
   const specs: Array<{ id: string; script: string; args: string[]; failStatuses: readonly string[] }> = [
     { id: 'structure', script: VALIDATE_SCRIPT, args: [input.deckPath, '--json'], failStatuses: ['FAIL'] },
-    { id: 'typography', script: TYPOGRAPHY_SCRIPT, args: [input.deckPath, '--spec', typographySpecPath, '--json'], failStatuses: ['FAIL'] },
-    { id: 'conformance', script: CONFORMANCE_SCRIPT, args: [input.deckPath, '--contract', contractPath, '--json'], failStatuses: ['FAIL', 'UNVERIFIED'] },
+    {
+      id: 'typography', script: TYPOGRAPHY_SCRIPT,
+      args: contract !== null
+        ? [input.deckPath, '--spec', typographySpecPath, '--json']
+        : [input.deckPath, '--min-size-pt', String(input.genericMinSizePt ?? GENERIC_MIN_SIZE_PT), '--json'],
+      failStatuses: ['FAIL'],
+    },
   ]
-  const reports: string[] = [contractPath, typographySpecPath]
+  if (contract !== null) {
+    specs.push({ id: 'conformance', script: CONFORMANCE_SCRIPT, args: [input.deckPath, '--contract', contractPath, '--json'], failStatuses: ['FAIL', 'UNVERIFIED'] })
+  }
   const checks: QcCheck[] = []
   const blockers: unknown[] = []
+  let slideCount: number | undefined
   for (const spec of specs) {
     const result = await runCheck(python, spec.script, spec.args, 180_000)
     const reportPath = join(input.qcDir, spec.id + '.json')
     writeFileSync(reportPath, result.stdout, 'utf8')
     reports.push(reportPath)
     const parsed = parseJsonReport(result.stdout)
+    if (spec.id === 'structure' && parsed !== null && slideCount === undefined) {
+      const items = Array.isArray(parsed.items) ? parsed.items : []
+      for (const item of items) {
+        const record = item !== null && typeof item === 'object' ? item as { check?: unknown; detail?: unknown } : {}
+        const text = String(record.check ?? '') + ' ' + String(record.detail ?? '')
+        const match = /幻灯片部件\s*(\d+)\s*页/.exec(text)
+        if (match) { slideCount = Number(match[1]); break }
+      }
+    }
     if (!result.ok || parsed === null || parsed.ok === false) {
       const items = failedItems(parsed, spec.failStatuses)
       if (items.length > 0) blockers.push(...items)
@@ -100,5 +132,5 @@ export async function runPptxQc(input: {
       checks.push({ id: spec.id, status: 'PASS', reportPath })
     }
   }
-  return { ok: blockers.length === 0, checks, blockers, reports }
+  return { ok: blockers.length === 0, checks, blockers, reports, ...(slideCount !== undefined ? { slideCount } : {}) }
 }

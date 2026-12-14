@@ -40,23 +40,37 @@ test('workorders create/list/claim/complete through routes', () => {
   assert.equal(api['workorders.list']({ jobId: job.id }).workorders[0].status, 'done')
 })
 
-test('gates.record G3 failure returns job with repair workorder', () => {
+test('gates.record and artifacts.add are no longer exposed; machine evidence is host-only', async () => {
+  assert.equal(api['gates.record'], undefined)
+  assert.equal(api['artifacts.add'], undefined)
+  const jobs = await import('../lib/jobs.js')
   const job = createJob()
   api['gates.approve']({ jobId: job.id, gateId: 'G0' })
+  jobs.setJobPlan(job.id, { pages: [{ title: '封面' }], visualDirection: '克制' })
   api['gates.approve']({ jobId: job.id, gateId: 'G1' })
-  api['gates.record']({ jobId: job.id, gateId: 'G2', checks: [{ id: 'structure', status: 'PASS' }] })
-  const repaired = api['gates.record']({ jobId: job.id, gateId: 'G3', checks: [{ id: 'conformance', status: 'FAIL' }], blockers: [{ page: 1 }] })
+  jobs.recordGateChecks(job.id, 'G2', [{ id: 'structure', status: 'PASS' }])
+  const repaired = jobs.recordGateChecks(job.id, 'G3', [{ id: 'conformance', status: 'FAIL' }], [{ page: 1 }])
   assert.equal(repaired.repairCycles, 1)
   assert.equal(repaired.nextAction.kind, 'workorder')
+  const deck = join(HOME, 'deck.pptx'); writeFileSync(deck, 'x')
+  jobs.addJobArtifact(job.id, { kind: 'pptx', path: deck })
+  const artifacts = jobs.requireJob(job.id).artifacts
+  assert.equal(artifacts[0].revision, 1)
+  assert.ok(artifacts[0].sha256)
 })
 
-test('artifacts.add computes revision and gates.record validates checks', () => {
+test('workorders.retry and repairs.reset routes are wired', async () => {
   const job = createJob()
-  const deck = join(HOME, 'deck.pptx'); writeFileSync(deck, 'x')
-  api['artifacts.add']({ jobId: job.id, kind: 'pptx', path: deck })
-  const artifacts = api['artifacts.list']({ jobId: job.id }).artifacts
-  assert.equal(artifacts[0].revision, 1)
-  assert.throws(() => api['gates.record']({ jobId: job.id, gateId: 'G2' }), /checks/)
+  const wo = api['workorders.create']({ jobId: job.id, role: 'builder', stage: 'build', title: '生成', prompt: 'p' })
+  api['workorders.claim']({ jobId: job.id, workOrderId: wo.id })
+  api['workorders.fail']({ jobId: job.id, workOrderId: wo.id, reason: 'x' })
+  const retried = api['workorders.retry']({ jobId: job.id, workOrderId: wo.id })
+  assert.equal(retried.workorders.find(item => item.id === wo.id).status, 'queued')
+  assert.equal(retried.workorders.find(item => item.id === wo.id).attempt, 2)
+  api['workorders.claim']({ jobId: job.id, workOrderId: wo.id })
+  api['workorders.fail']({ jobId: job.id, workOrderId: wo.id, reason: 'x' })
+  const reset = api['repairs.reset']({ jobId: job.id })
+  assert.equal(reset.repairCycles, 0)
 })
 
 test('unknown job is not found', () => {

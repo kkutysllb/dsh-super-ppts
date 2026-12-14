@@ -42,6 +42,10 @@ export declare class PptsRouteError extends Error {
     readonly status: number;
     constructor(code: 'bad-request' | 'not-found' | 'forbidden' | 'method-error' | 'too-large' | 'conflict' | 'internal', message: string, status?: number);
 }
+/** 需要每进程 UI token 的“用户拍板”方法（防止 Agent/其他本地进程随手调 API 自批）。 */
+export declare const UI_PROTECTED_METHODS: Set<string>;
+/** 常量时间比较 UI token（双方先 SHA-256 定长，避免长度侧信道）。 */
+export declare function isUiTokenValid(provided: unknown, expected: string): boolean;
 /** 信任围栏：Host header loopback / trustedHosts 精确匹配才放行。 */
 export declare function fenceRequest(req: IncomingMessage, trustedHosts: readonly string[]): boolean;
 /**
@@ -59,8 +63,10 @@ export declare function fenceRequest(req: IncomingMessage, trustedHosts: readonl
  * 绑定地址必为具体本机地址，不会因此把围栏放宽到全网段。
  */
 export declare function resolveTrustedHosts(ctx: PptsRoutesContext): readonly string[];
-/** JSON 操作面：method → handler（templates.* / prefs.* / tasks.*）。 */
-export declare function buildPptsApiHandlers(): Record<string, (payload: unknown) => unknown>;
+/** JSON 操作面：method → handler（templates.* / prefs.* / tasks.* / jobs.*）。 */
+export declare function buildPptsApiHandlers(options?: {
+    uiToken?: string;
+}): Record<string, (payload: unknown) => unknown>;
 export interface PptsRoutesOptions {
     /** 上传体积上限（字节；来自插件 Config.uploadLimitMb）。 */
     uploadLimitBytes: number;

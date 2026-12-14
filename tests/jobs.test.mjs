@@ -19,6 +19,21 @@ function newJob() {
   })
 }
 
+function submitPlan(jobId) {
+  jobs.approveGate(jobId, 'G0')
+  return jobs.setJobPlan(jobId, { pages: [{ title: '封面' }, { title: '结论' }], visualDirection: '克制编辑风' })
+}
+
+function addVisualPass(jobId) {
+  const job = jobs.requireJob(jobId)
+  const pdfPath = join(HOME, 'companion.pdf'); const pngPath = join(HOME, 'page-1.png')
+  writeFileSync(pdfPath, 'pdf'); writeFileSync(pngPath, 'png')
+  return jobs.recordVisualEvidence(jobId, [{
+    id: 'render', status: 'PASS', revision: 1, sha256: job.artifacts.at(-1).sha256,
+    evidence: { pdfPath, pngPaths: [pngPath], pages: 1 },
+  }], [])
+}
+
 test('create job initializes six gates and next action G0', () => {
   const job = newJob()
   assert.equal(job.stage, 'brief')
@@ -35,6 +50,7 @@ test('user gates advance stages; machine gates cannot be approved by user', () =
   jobs.approveGate(job.id, 'G0')
   assert.equal(jobs.requireJob(job.id).stage, 'plan')
   assert.equal(jobs.requireJob(job.id).nextAction.kind, 'workorder')
+  jobs.setJobPlan(job.id, { pages: [{ title: '封面' }], visualDirection: '克制编辑风' })
   jobs.approveGate(job.id, 'G1')
   assert.equal(jobs.requireJob(job.id).stage, 'build')
   assert.equal(jobs.requireJob(job.id).nextAction.kind, 'workorder')
@@ -43,7 +59,7 @@ test('user gates advance stages; machine gates cannot be approved by user', () =
 
 test('G2 pass advances to conformance; G3 failure creates a repair workorder', () => {
   const job = newJob()
-  jobs.approveGate(job.id, 'G0'); jobs.approveGate(job.id, 'G1')
+  submitPlan(job.id); jobs.approveGate(job.id, 'G1')
   jobs.recordGateChecks(job.id, 'G2', [{ id: 'structure', status: 'PASS' }])
   assert.equal(jobs.requireJob(job.id).stage, 'conformance')
   const repaired = jobs.recordGateChecks(job.id, 'G3', [{ id: 'conformance', status: 'FAIL' }], [{ page: 1, shape: 'sp:title', expected: 18, actual: 28 }])
@@ -57,7 +73,7 @@ test('G2 pass advances to conformance; G3 failure creates a repair workorder', (
 
 test('three repair cycles then blocked', () => {
   const job = newJob()
-  jobs.approveGate(job.id, 'G0'); jobs.approveGate(job.id, 'G1')
+  submitPlan(job.id); jobs.approveGate(job.id, 'G1')
   jobs.recordGateChecks(job.id, 'G2', [{ id: 'structure', status: 'PASS' }])
   for (let i = 1; i <= 3; i += 1) {
     const repaired = jobs.recordGateChecks(job.id, 'G3', [{ id: 'conformance', status: 'FAIL' }], [{ page: 1 }])
@@ -75,7 +91,7 @@ test('three repair cycles then blocked', () => {
 
 test('G3 pass closes stale repair workorders and advances to G4', () => {
   const job = newJob()
-  jobs.approveGate(job.id, 'G0'); jobs.approveGate(job.id, 'G1')
+  submitPlan(job.id); jobs.approveGate(job.id, 'G1')
   jobs.recordGateChecks(job.id, 'G2', [{ id: 'structure', status: 'PASS' }])
   const repaired = jobs.recordGateChecks(job.id, 'G3', [{ id: 'conformance', status: 'FAIL' }], [{ page: 1 }])
   const woId = repaired.workorders.find((item) => item.title.startsWith('修复')).id
@@ -109,6 +125,7 @@ test('builtin template prompts skip ppts_contract', () => {
   const planWo = plan.workorders.find((item) => item.role === 'planner')
   assert.ok(planWo.prompt.includes('内置模板'))
   assert.ok(!planWo.prompt.includes('先调用 ppts_contract'))
+  jobs.setJobPlan(job.id, { pages: [{ title: '封面' }], visualDirection: '克制编辑风' })
   const build = jobs.approveGate(job.id, 'G1')
   const buildWo = build.workorders.find((item) => item.role === 'builder')
   assert.ok(buildWo.prompt.includes('内置模板'))
@@ -117,7 +134,7 @@ test('builtin template prompts skip ppts_contract', () => {
 
 test('user rejection creates a revision work order and returns to build', () => {
   const job = newJob()
-  jobs.approveGate(job.id, 'G0'); jobs.approveGate(job.id, 'G1')
+  submitPlan(job.id); jobs.approveGate(job.id, 'G1')
   jobs.recordGateChecks(job.id, 'G2', [{ id: 'structure', status: 'PASS' }])
   jobs.recordGateChecks(job.id, 'G3', [{ id: 'conformance', status: 'PASS' }])
   const rejected = jobs.rejectGate(job.id, 'G4', '第 3 页图表与结论不一致；标题字号统一 18pt')
@@ -157,15 +174,19 @@ test('artifacts bump revision, stale old ones, invalidate later gates', () => {
   assert.equal(second.gates.G3.status, 'pending')
 })
 
-test('G5 approval delivers the job', () => {
+test('G5 approval delivers the job only with fresh visual evidence and writes a manifest', () => {
   const job = newJob()
-  for (const gate of ['G0', 'G1']) jobs.approveGate(job.id, gate)
-  jobs.recordGateChecks(job.id, 'G2', [{ id: 'structure', status: 'PASS' }])
+  submitPlan(job.id); jobs.approveGate(job.id, 'G1')
+  const deck = join(HOME, 'final.pptx'); writeFileSync(deck, 'PK-final-deck')
+  jobs.addJobArtifact(job.id, { kind: 'pptx', path: deck })
+  jobs.recordGateChecks(job.id, 'G2', [{ id: 'artifact', status: 'PASS' }])
   jobs.recordGateChecks(job.id, 'G3', [{ id: 'conformance', status: 'PASS' }])
+  addVisualPass(job.id)
   jobs.approveGate(job.id, 'G4')
   const delivered = jobs.approveGate(job.id, 'G5')
   assert.equal(delivered.status, 'delivered')
   assert.equal(delivered.nextAction.kind, 'none')
+  assert.ok(delivered.delivery && delivered.delivery.manifestPath.endsWith('manifest.json'))
 })
 
 process.on('exit', () => rmSync(HOME, { recursive: true, force: true }))

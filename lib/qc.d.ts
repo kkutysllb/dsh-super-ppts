@@ -16,7 +16,11 @@ export interface QcResult {
     blockers: unknown[];
     reports: string[];
     error?: string;
+    /** 结构报告解析出的幻灯片页数（供 G4 PNG 数量核对）。 */
+    slideCount?: number;
 }
+/** 内置模板/无模板的通用排版门：只卡明显不可读的极小字号，不做字体白名单。 */
+export declare const GENERIC_MIN_SIZE_PT = 8;
 export interface QcRunDeps {
     python?: PythonCommand;
     runCheck?: (python: PythonCommand, script: string, args: string[], timeoutMs: number) => Promise<{
@@ -31,7 +35,9 @@ export interface QcRunDeps {
  */
 export declare function runPptxQc(input: {
     deckPath: string;
-    contract: TemplateContract;
+    /** 用户模板契约；builtin/无模板/自由设计传 null → 只跑结构 + 通用排版门。 */
+    contract?: TemplateContract | null;
     qcDir: string;
     deps?: QcRunDeps;
+    genericMinSizePt?: number;
 }): Promise<QcResult>;

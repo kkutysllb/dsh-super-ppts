@@ -1079,6 +1079,7 @@ vm.runInNewContext(clientSource, sandboxGlobal)
 {
   check('client 自注册（__ModuleLoader__.load）', loadedModule !== null && loadedModule.__id === 'dsh-super-ppts')
   check('client 声明 inject 服务', Array.isArray(loadedModule.inject) && loadedModule.inject.includes('slots') && loadedModule.inject.includes('locale'))
+
 }
 
 // locale.register 收集（外层作用域）：除存在性外把字典本体也留存，
@@ -1136,72 +1137,13 @@ const enDict = () => (dictCalls.find((d) => d.ns === 'superPpts') || {}).dicts?.
   check('slots.inject 抛错时 apply 不抛（console 诊断降级）', !threw2)
 }
 
-// client 双源同构哨兵：src/client/index.ts（类型参考）与 lib/client.js（手写产物）
-// 靠人工保持同构（BUILD NOTE 约定）——校验承载性不变量两侧同时在场，漂移即 FAIL。
+// client 单一真源哨兵：lib/client.js 必须逐字节等于 src/client/client.js（build-client 产物）
 {
-  const ts = readFileSync(join(packageRoot, 'src', 'client', 'index.ts'), 'utf8')
-  const js = clientSource
-  const pairs = [
-    ["['slots', 'locale', 'sessions', 'uiConversation', 'uiWorkspace', 'workspaces', 'layout']", '["slots", "locale", "sessions", "uiConversation", "uiWorkspace", "workspaces", "layout"]'],   // cordis inject 声明
-    ['super-ppts', 'super-ppts'],                     // settings.section id
-    ['superPpts', 'superPpts'],                       // locale 命名空间
-    ['settings.section', 'settings.section'],         // slot 类型
-    ['order: 20', 'order: 20'],                       // 导航排序
-    ['data-dsh-super-ppts-settings-nav', 'data-dsh-super-ppts-settings-nav'], // 导航图标标记
-    ['sessions.create', 'sessions.create'],                           // 会话桥(无会话先建真会话)
-    ['sidebar.panellist', 'sidebar.panellist'],                       // 左侧栏图标行
-    ["key: 'super-ppts-panel'", '"super-ppts-panel"'],                // main keyed 主面板(同 id)
-    ['conversation.input', 'conversation.input'],                     // 0.1.16 草稿桥(会话输入注册面)
-    ['setDraft', 'setDraft'],                                         // 输入框程序化写入
-    ['uiWorkspace', 'uiWorkspace'],                                   // 工作区导航服务
-    ['openWorkspace', 'openWorkspace'],                               // 跨工作区落点
-    ['useWorkspaces', 'useWorkspaces'],                               // 工作台工作区行(全局标准 hook)
-    ['makePanelsView', 'makePanelsView'],                             // 任务面板壳(视图状态机,main keyed)
-    ['SP_VIEW_NEW', 'SP_VIEW_NEW'],                                   // 视图常量(默认落点=新建任务)
-    ['viewForStatus', 'viewForStatus'],                               // 任务状态 → 恢复落点视图
-    ['statusGroupOf', 'statusGroupOf'],                               // 任务状态 → 分组(最近任务)
-    ['makeNewTaskView', 'makeNewTaskView'],                           // 新建任务视图(Task 3;视图根自持类名)
-    ['makeRecentView', 'makeRecentView'],                             // 最近任务视图(Task 7;状态分组,待处理优先)
-    ['makeTemplatePicker', 'makeTemplatePicker'],                     // 模板选择器(Task 4;内置+用户分组,来源文本可辨)
-    ['buildBriefFrom', 'buildBriefFrom'],                             // brief 组装(templateId 三态保真)
-    ['createTask', 'createTask'],                                     // 任务落盘桥(Task 6 起为 createTaskAndStart 第 1 步)
-    ['uploadMaterial', 'uploadMaterial'],                             // 素材上传(Task 5;原始流式 POST)
-    ['/super-ppts/tasks/upload', '/super-ppts/tasks/upload'],         // 任务素材路由(与 host routes.ts 同路径)
-    ['sendToChatV4', 'sendToChatV4'],                                 // 会话桥 v4(0.1.7 契约对齐;模块级,sendToChatV4(ctx,text,ws))
-    ['retainedBy', 'retainedBy'],                                     // 0.1.7 选择态口径:byId[id].retainedBy 持有者计数
-    ['mainView', 'mainView'],                                         // 当前会话=retain(source:'mainView') 持有者(ui-open-in-app 同口径)
-    ['openSession', 'openSession'],                                   // 0.1.7 选中面(uiWorkspace.openSession;旧面 sessions.open 兜底)
-    ['sessions.using', 'sessions.using'],                             // 0.1.7 递送持引用(回调结算期持有,scope 借代的前提)
-    ['createTaskAndStart', 'createTaskAndStart'],                     // 任务启动编排(Task 6;落盘→上传→提交→状态推进)
-    ['buildTaskPrompt', 'buildTaskPrompt'],                           // 投递给 Agent 的 Brief 组装(内嵌任务 ID)
-    ['tasks.create', 'tasks.create'],                                 // 先落盘再启动(顺序不可颠倒)
-    ['submit', 'submit'],                                             // v3 关键一步:自动提交(用户无需回车)
-    ['SP_VIEW_TASK', 'SP_VIEW_TASK'],                                 // 任务详情视图(Plan 2b;打开任务的路由落点)
-    ['isPollingStatus', 'isPollingStatus'],                           // 活跃态白名单(终态停止轮询)
-    ['startTaskPolling', 'startTaskPolling'],                         // 轮询循环(可注入 schedule,3s 固定间隔)
-    ['SP_VIEW_JOBS', 'SP_VIEW_JOBS'],                                 // 流水线视图(Job 阶段轨/闸门/工单)
-    ['makeJobsView', 'makeJobsView'],                                 // 流水线列表 + 创建
-    ['makeJobDetailView', 'makeJobDetailView'],                       // 阶段轨/闸门/工单/质检
-    ['buildContinuePrompt', 'buildContinuePrompt'],                   // 大纲确认后的继续生成指令(Task 2)
-    ['buildOutlineRevisePrompt', 'buildOutlineRevisePrompt'],         // 自然语言修改大纲指令(Task 2)
-    ['progressSteps', 'progressSteps'],                               // 六阶段时间线映射纯函数(Task 4)
-    ['lastEventOfKind', 'lastEventOfKind'],                           // 最近指定 kind 事件(失败原因/needs-input 问题,Task 4)
-    ['copyText', 'copyText'],                                         // 剪贴板复制原语(不可用静默降级,Task 5)
-    ['routeSubView', 'routeSubView'],                                 // 详情路由判定(壳层分发与冒烟共用,Task 6)
-    ['openTaskRecord', 'openTaskRecord'],                             // 打开任务:tasks.get 完整记录,绝不抛(Task 6)
-    ['makeOutlineReviewView', 'makeOutlineReviewView'],               // 大纲确认视图(Plan 2b Task 3;确认门+未保存态)
-    ['makeProgressView', 'makeProgressView'],                         // 生成进度视图(Plan 2b Task 4;六阶段时间线+恢复变体)
-    ['makeResultView', 'makeResultView'],                             // 结果视图(Plan 2b Task 5;产物引用+继续修改)
-    ['sendToSession', 'sendToSession'],                               // 壳层→视图的会话消息桥(Plan 2b Task 6;apply 绑 ctx)
-    ['/super-ppts/templates/thumb', '/super-ppts/templates/thumb'],   // 模板缩略图路由(上传时生成,选择器用户卡消费)
-    ['ensureDetailView', 'ensureDetailView'],                         // 详情视图组件类型缓存(实现后审查修正;防轮询 remount;props 优先 opts 兜底)
-  ]
-  const missing = []
-  for (const [tsKey, jsKey] of pairs) {
-    if (!ts.includes(tsKey)) missing.push(`src 缺 ${tsKey}`)
-    if (!js.includes(jsKey)) missing.push(`lib 缺 ${jsKey}`)
-  }
-  check('client 双源同构哨兵（src/client/index.ts ↔ lib/client.js）', missing.length === 0, missing.join('; ').slice(0, 200))
+  const source = readFileSync(join(packageRoot, 'src', 'client', 'client.js'), 'utf8')
+  check('client 单一真源（src/client/client.js === lib/client.js）', source === clientSource, source === clientSource ? '' : '运行 npm run build:client 重新生成')
+  const anchors = ['makeJobsView', 'makeJobDetailView', 'jobCanApprove', 'jobGateHintKey', 'shouldPollJob', 'gates.approve', 'contracts.set', 'workorders.retry', 'repairs.reset']
+  const missing = anchors.filter(key => !clientSource.includes(key))
+  check('client 流水线加固接线锚点', missing.length === 0, missing.join('; '))
 }
 
 /* ── 流水线（Job）视图：stub React 渲染 + 结构断言 ── */
@@ -1269,7 +1211,7 @@ const enDict = () => (dictCalls.find((d) => d.ns === 'superPpts') || {}).dicts?.
   const nonOptional = dshPeers.filter((k) => meta[k]?.optional !== true)
   check('契约层：dsh peer 全部 optional（防 pnpm 自动安装整棵引擎树）', dshPeers.length > 0 && nonOptional.length === 0,
     nonOptional.join(','))
-  check('契约层：版本号 2.0.0（流水线唯一制作模型 + 模板契约严格门 + 创建页/模型选择 + 驳回闭环）', manifest.version === '2.0.0', String(manifest.version))
+  check('契约层：版本号 2.1.0（闸门顺序/交付 manifest/分格式 QC/契约裁决/面板闭环/单一真源）', manifest.version === '2.1.0', String(manifest.version))
 }
 
 // 工具 schema 合规：优先用运行时 dsh-tools 的真校验器（assertSupportedJsonSchema
@@ -1785,11 +1727,12 @@ const enDict = () => (dictCalls.find((d) => d.ns === 'superPpts') || {}).dicts?.
         bad.code === 1 && bad.out.includes('最小字号') && bad.out.includes('字体白名单') && bad.out.includes('配色数'),
         bad.out.slice(-300))
 
-      // --spec 驱动：下限由 levelRules 推导（规范最小 12pt），bad.pptx 的 8pt 必挂
+      // --spec 驱动：不再把声明最小字号当全局下限（按 role 的字号交给 check_template_conformance）；
+      // 字体白名单仍由 typography 门卡住，因此 bad.pptx 仍 FAIL（仅字体，不再出现最小字号 FAIL）。
       writeFileSync(join(dir, 'spec.json'), specRun.out)
       const specDriven = run(typoScript, [join(dir, 'bad.pptx'), '--spec', join(dir, 'spec.json')])
-      check('check_typography：--spec 驱动（下限由模板规范推导）',
-        specDriven.code === 1 && specDriven.out.includes('最小字号'), specDriven.out.slice(-220))
+      check('check_typography：--spec 不再推导全局最小字号（字体白名单仍 FAIL）',
+        specDriven.code === 1 && !specDriven.out.includes('最小字号') && specDriven.out.includes('字体白名单'), specDriven.out.slice(-220))
     } catch (error) {
       check('5c 模板规范/排版机检块', false, String(error.message || error).slice(0, 220))
     } finally {
@@ -3726,6 +3669,7 @@ function BlobContent(name, size) { this.name = name; this.size = size }
     delete sandboxGlobal.document
     delete sandboxGlobal.CSSStyleSheet
   }
+
 }
 
 /* ═══ 清理与结论 ═══ */
