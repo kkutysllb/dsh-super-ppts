@@ -11,6 +11,7 @@
    找不到浏览器时设环境变量 BROWSER_PATH 指定 chrome/edge 可执行文件。 */
 import fs from 'node:fs';
 import path from 'node:path';
+import os from 'node:os';
 import { execSync } from 'node:child_process';
 
 const[, ,file,targetMs,out,fx,fy,sc]=process.argv;
@@ -67,9 +68,11 @@ src=src.replace('startReal=realPerf()','startReal=realPerf()-'+target);
 src=src.replace('return started?(realPerf()-startReal):0','return started?'+target+':0');
 const tmp=path.join(dir,'_shot_tmp_'+Date.now()+'.html');
 fs.writeFileSync(tmp,src.replace('</body>',inject+'</body>'));
-
+/* 独立 profile：共享用户默认 Chrome profile 时，被另一实例（用户开着的浏览器 / 并行 headless）占用
+   即 ProcessSingleton 中止（exit 21、不产文件）；每次一个临时 profile，用完即删 */
+const profile=fs.mkdtempSync(path.join(os.tmpdir(),'sp-shot-profile-'));
 try{
   const budget=20000; /* 网络字体按真实耗时吞噬虚拟预算，留足余量等字体+泵帧走完 CSS 过渡 */
-  execSync('"'+browser+'" --headless --disable-gpu --hide-scrollbars --screenshot="'+path.resolve(out)+'" --window-size=1920,1080 --virtual-time-budget='+budget+' "file:///'+tmp.replace(/\\/g,'/')+'"',{stdio:'pipe',timeout:120000});
+  execSync('"'+browser+'" --headless --disable-gpu --user-data-dir="'+profile+'" --no-first-run --hide-scrollbars --screenshot="'+path.resolve(out)+'" --window-size=1920,1080 --virtual-time-budget='+budget+' "file:///'+tmp.replace(/\\/g,'/')+'"',{stdio:'pipe',timeout:120000});
   console.log('saved: '+out+(camCss?' (相机锁定 '+camCss.match(/translate\([^)]+\) scale\([^)]+\)/)[0]+')':' (时间轴快进 '+target+'ms)'));
-}finally{try{fs.unlinkSync(tmp)}catch(e){}}
+}finally{try{fs.unlinkSync(tmp)}catch(e){}try{fs.rmSync(profile,{recursive:true,force:true})}catch(e){}}

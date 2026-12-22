@@ -3,7 +3,8 @@
  * 只调用固定脚本/固定参数数组，不拼 shell；全部失败显式返回 error，不静默放行。
  */
 import { execFile } from 'node:child_process'
-import { existsSync, mkdirSync, readdirSync, statSync } from 'node:fs'
+import { existsSync, mkdirSync, mkdtempSync, readdirSync, rmSync, statSync } from 'node:fs'
+import { tmpdir } from 'node:os'
 import { basename, dirname, extname, join, resolve } from 'node:path'
 import { pathToFileURL } from 'node:url'
 import { packageRoot } from './paths.js'
@@ -54,20 +55,27 @@ export async function screenshotHtml(input: { htmlPath: string; outPath: string 
     attempts.push({ cmd: command, args: ['screenshot', '--wait-for-timeout', '800', '--viewport-size', '1280,720', url, input.outPath] })
   }
   const chrome = '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome'
-  if (existsSync(chrome)) {
-    attempts.push({ cmd: chrome, args: ['--headless=new', '--disable-gpu', '--hide-scrollbars', '--window-size=1280,720', '--screenshot=' + input.outPath, url] })
+  // headless Chrome 用独立临时 profile：共享用户默认 profile 时，被另一 Chrome 实例占用
+  // 即 ProcessSingleton 中止（exit 21、不产文件），G4 截图证据会无端失败。
+  const chromeProfile = existsSync(chrome) ? mkdtempSync(join(tmpdir(), 'sp-render-profile-')) : null
+  if (chromeProfile) {
+    attempts.push({ cmd: chrome, args: ['--headless=new', '--disable-gpu', '--user-data-dir=' + chromeProfile, '--no-first-run', '--hide-scrollbars', '--window-size=1280,720', '--screenshot=' + input.outPath, url] })
   }
   const errors: string[] = []
-  for (const attempt of attempts) {
-    try {
-      const result = await run(attempt.cmd, attempt.args, 60_000)
-      if (result.ok && existsSync(input.outPath) && statSync(input.outPath).size > 0) {
-        return { ok: true, screenshotPath: input.outPath }
+  try {
+    for (const attempt of attempts) {
+      try {
+        const result = await run(attempt.cmd, attempt.args, 60_000)
+        if (result.ok && existsSync(input.outPath) && statSync(input.outPath).size > 0) {
+          return { ok: true, screenshotPath: input.outPath }
+        }
+        errors.push(attempt.cmd + ': ' + (result.stderr || result.stdout || 'no screenshot').trim().split('\n').slice(0, 2).join(' ').slice(0, 300))
+      } catch (error) {
+        errors.push(attempt.cmd + ': ' + String((error as Error)?.message ?? error).slice(0, 200))
       }
-      errors.push(attempt.cmd + ': ' + (result.stderr || result.stdout || 'no screenshot').trim().split('\n').slice(0, 2).join(' ').slice(0, 300))
-    } catch (error) {
-      errors.push(attempt.cmd + ': ' + String((error as Error)?.message ?? error).slice(0, 200))
     }
+    return { ok: false, error: 'HTML 截图失败（需要 Playwright CLI 或 Chrome headless）：' + errors.slice(0, 4).join(' | ') }
+  } finally {
+    if (chromeProfile) rmSync(chromeProfile, { recursive: true, force: true })
   }
-  return { ok: false, error: 'HTML 截图失败（需要 Playwright CLI 或 Chrome headless）：' + errors.slice(0, 4).join(' | ') }
 }

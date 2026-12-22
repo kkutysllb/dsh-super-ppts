@@ -1224,7 +1224,7 @@ const enDict = () => (dictCalls.find((d) => d.ns === 'superPpts') || {}).dicts?.
   const nonOptional = dshPeers.filter((k) => meta[k]?.optional !== true)
   check('契约层：dsh peer 全部 optional（防 pnpm 自动安装整棵引擎树）', dshPeers.length > 0 && nonOptional.length === 0,
     nonOptional.join(','))
-  check('契约层：版本号 2.2.0（DSH 0.3.0-rc.2+ 兼容：engines.dsh/路由 auth/client meta）', manifest.version === '2.2.0', String(manifest.version))
+  check('契约层：版本号 2.2.1（DSH 0.3.0-rc.2+ 兼容：engines.dsh/路由 auth/client meta）', manifest.version === '2.2.1', String(manifest.version))
   check('契约层：engines.dsh 锁定 DSH 0.3 线（^0.3.0-rc.2）', manifest.engines && manifest.engines.dsh === '^0.3.0-rc.2', JSON.stringify(manifest.engines))
 }
 
@@ -1796,11 +1796,14 @@ const enDict = () => (dictCalls.find((d) => d.ns === 'superPpts') || {}).dicts?.
     try {
       execFileSync('node', [exportScript, page, '--pdf', pdfOut, '--png', pngOut], { encoding: 'utf8', timeout: 120000 })
     } catch (error) {
-      exportErr = String(error.stderr || error.message || error)
+      // 失败详情带退出码 + stderr 尾部：Chrome headless 的真实原因（如 ProcessSingleton
+      // profile 占用）在 stderr 末尾，只截头部 200 字会被冗长的命令行淹没（实机教训）。
+      const tail = String(error.stderr || '').trim().split('\n').slice(-3).join(' ').replace(/\s+/g, ' ')
+      exportErr = `exit=${error.status ?? error.signal ?? '?'} ${tail || String(error.message || error).slice(-300)}`
     }
     const exported = exportErr === '' && existsSync(pdfOut) && existsSync(pngOut)
       && statSync(pdfOut).size > 500 && statSync(pngOut).size > 2000
-    check('export_html：PDF + PNG 双产物落盘', exported, exportErr.slice(0, 200))
+    check('export_html：PDF + PNG 双产物落盘', exported, exportErr.slice(0, 400))
     if (exported) {
       // Chrome 把 @page 的 px 按 0.75 换算成 pt（1920x1080px → 1440x810pt），按 16:9 比例断言
       const pdfText = readFileSync(pdfOut).toString('latin1')

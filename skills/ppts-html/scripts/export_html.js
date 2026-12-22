@@ -13,6 +13,7 @@
    找不到浏览器时设环境变量 BROWSER_PATH 指定 chrome/edge 可执行文件。 */
 import fs from 'node:fs';
 import path from 'node:path';
+import os from 'node:os';
 import { execFileSync } from 'node:child_process';
 
 const [, , file] = process.argv;
@@ -52,6 +53,16 @@ if (!browser) { console.error('✗ 未找到 Chrome/Edge，请设置环境变量
 
 const src = fs.readFileSync(srcPath, 'utf8');
 const tmpFiles = [];
+/* headless Chrome 必须用独立 profile：共享用户默认 profile 时，只要另一个 Chrome 实例占着它
+   （用户正开着的浏览器 / 原地升级后仍在跑的旧实例 / 并行跑的另一个 headless），新进程就会在
+   ProcessSingleton 处直接中止（exit 21，"Aborting now to avoid profile corruption"），不产出任何文件。
+   每次启动一个临时 profile，用完即删；--no-first-run 避开全新 profile 的首启流程。 */
+const profileDirs = [];
+function freshProfile() {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'sp-export-profile-'));
+  profileDirs.push(dir);
+  return dir;
+}
 function tmpCopy(injectHead) {
   const tmp = path.join(path.dirname(srcPath), '_export_tmp_' + Date.now() + Math.random().toString(36).slice(2, 6) + '.html');
   const injected = injectHead
@@ -61,7 +72,10 @@ function tmpCopy(injectHead) {
   tmpFiles.push(tmp);
   return 'file:///' + tmp.replace(/\\/g, '/');
 }
-function cleanup() { for (const t of tmpFiles) { try { fs.unlinkSync(t); } catch (e) { } } }
+function cleanup() {
+  for (const t of tmpFiles) { try { fs.unlinkSync(t); } catch (e) { } }
+  for (const d of profileDirs) { try { fs.rmSync(d, { recursive: true, force: true }); } catch (e) { } }
+}
 
 try {
   if (pdfOut) {
@@ -69,6 +83,7 @@ try {
     const pageCss = `<style>@page{size:${width}px ${height}px;margin:0}html,body{margin:0;padding:0}</style>`;
     execFileSync(browser, [
       '--headless', '--disable-gpu', '--no-pdf-header-footer',
+      '--user-data-dir=' + freshProfile(), '--no-first-run',
       '--virtual-time-budget=' + budget,
       '--print-to-pdf=' + path.resolve(pdfOut),
       tmpCopy(pageCss),
@@ -79,6 +94,7 @@ try {
   if (pngOut) {
     execFileSync(browser, [
       '--headless', '--disable-gpu', '--hide-scrollbars',
+      '--user-data-dir=' + freshProfile(), '--no-first-run',
       '--virtual-time-budget=' + budget,
       '--screenshot=' + path.resolve(pngOut),
       '--window-size=' + width + ',' + height,
