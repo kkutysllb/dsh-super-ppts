@@ -1,0 +1,19 @@
+{
+  "schema": "ppts-layout/1.0",
+  "id": "compare-2",
+  "family": "compare",
+  "variant_id": "compare-2",
+  "title": "双栏对比",
+  "goals": ["compare", "versus", "options", "before", "after", "tradeoff", "对比", "方案", "前后", "优劣", "选择"],
+  "density": "high",
+  "header": true,
+  "slots": {
+    "left": {"type": "object", "desc": "左栏", "fields": {"heading": {"type": "string", "max_chars": 12}, "points": {"type": "array", "min": 2, "max": 4, "item": {"type": "string", "max_chars": 22}}}},
+    "right": {"type": "object", "desc": "右栏", "fields": {"heading": {"type": "string", "max_chars": 12}, "points": {"type": "array", "min": 2, "max": 4, "item": {"type": "string", "max_chars": 22}}}}
+  },
+  "atoms": [
+    {"id": "left", "macro": "panel_list", "bind": "slots.left", "box": [0.8, 2.3, 5.72, 4.4]},
+    {"id": "right", "macro": "panel_list", "bind": "slots.right", "box": [6.81, 2.3, 5.72, 4.4], "panel_style": "panel.outlined"}
+  ],
+  "fixed_base": "chrome"
+}

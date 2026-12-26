@@ -29,6 +29,9 @@ import sys
 MIN_PYTHON = (3, 10)
 PACKAGE = "pptx-designer"
 IMPORT_NAME = "pptx_designer"
+# 模板 2.0（VI Build 子系统：design_context / VITemplateAdapter / StructuralQA）所需最低引擎版本；
+# 与 skills/ppts-pptx/ppts_vi/engine.py 的 MIN_ENGINE_VERSION 保持一致
+MIN_ENGINE = "1.0.0b11"
 
 def _harness_home():
     """宿主家目录：QILIN_HOME → DSH_HOME → ~/.dsh（与插件运行时的
@@ -101,13 +104,42 @@ def module_version(import_name: str) -> str | None:
         return "installed"
 
 
+def _engine_key(text: str) -> tuple[int, int, int, int, int]:
+    """'1.0.0b11' → (1, 0, 0, 1, 11)；a/b/rc 低于正式版；解析失败按最旧处理。"""
+    import re
+
+    m = re.match(r"\s*v?(\d+)\.(\d+)\.(\d+)(?:(a|b|rc)(\d+))?", text or "")
+    if not m:
+        return (0, 0, 0, 0, 0)
+    stage = {"a": 0, "b": 1, "rc": 2}.get(m.group(4) or "", 3)
+    return (int(m.group(1)), int(m.group(2)), int(m.group(3)), stage, int(m.group(5) or 0))
+
+
+def engine_version_ok(version: str | None) -> bool:
+    return version is not None and _engine_key(version) >= _engine_key(MIN_ENGINE)
+
+
+def _engine_hint(python: str) -> str:
+    return f'{python} -m pip install -U "{PACKAGE}>={MIN_ENGINE}"'
+
+
 def check_package() -> str:
     version = module_version(IMPORT_NAME)
     if version is not None:
-        return f"OK   {PACKAGE} {version}（当前解释器）"
+        if engine_version_ok(version):
+            return f"OK   {PACKAGE} {version}（当前解释器；模板 2.0 最低 {MIN_ENGINE}）"
+        return (
+            f"MISS {PACKAGE} {version} 低于最低版本 {MIN_ENGINE}（内置模板 2.0 的 VI Build 子系统所需）。"
+            f"升级：{_engine_hint(sys.executable)}，或运行本脚本 --ensure-deps"
+        )
     venv_version = venv_module_version()
     if venv_version is not None:
-        return f"OK   {PACKAGE} {venv_version}（venv: {VENV_DIR}）"
+        if engine_version_ok(venv_version):
+            return f"OK   {PACKAGE} {venv_version}（venv: {VENV_DIR}；模板 2.0 最低 {MIN_ENGINE}）"
+        return (
+            f"MISS {PACKAGE} {venv_version}（venv）低于最低版本 {MIN_ENGINE}。"
+            f"升级：{_engine_hint(venv_python())}，或运行本脚本 --ensure-deps"
+        )
     return f"MISS {PACKAGE} 未安装（运行本脚本 --ensure-deps 自动安装，或手动：{sys.executable} -m pip install --user {PACKAGE}）"
 
 
@@ -168,10 +200,10 @@ def venv_python_version() -> str | None:
 
 
 def resolve_python() -> str:
-    """选可用的生成解释器：当前解释器优先，其次专属 venv；都没有则 fail 并给指引。"""
-    if module_version(IMPORT_NAME) is not None:
+    """选可用的生成解释器（引擎版本须达标）：当前解释器优先，其次专属 venv；都没有则 fail 并给指引。"""
+    if engine_version_ok(module_version(IMPORT_NAME)):
         return sys.executable
-    if venv_module_version() is not None:
+    if engine_version_ok(venv_module_version()):
         return venv_python()
     fail(
         f"{PACKAGE} 不可用（当前解释器与专属 venv 均未安装）。先执行：\n"
@@ -227,6 +259,27 @@ def _browser_hint_line() -> str:
     return "WARN 未发现浏览器（python3 -m playwright install chromium，或安装系统 Chrome/Edge）"
 
 
+PLAYWRIGHT_MODULE = "playwright"
+
+
+def venv_has_module(name: str) -> bool:
+    """专属 venv 内是否可 import 指定模块（子进程探测；venv 未建返回 False）。"""
+    python = venv_python()
+    if not os.path.isfile(python):
+        return False
+    try:
+        result = subprocess.run(  # noqa: S603 - 参数数组，无 shell
+            [python, "-c", f"import importlib.util, sys; sys.exit(0 if importlib.util.find_spec({name!r}) else 1)"],
+            capture_output=True,
+            text=True,
+            timeout=30,
+            check=False,
+        )
+    except (OSError, subprocess.TimeoutExpired):
+        return False
+    return result.returncode == 0
+
+
 def check_media_chain() -> list[str]:
     """混合交付 Phase 1（动画嵌入）可选链。全部 WARN 语义——不阻断纯 PPTX
     生成与渲染验收，只影响 skills/ppts-pptx/scripts/html_capture.py 的可用性。"""
@@ -234,10 +287,15 @@ def check_media_chain() -> list[str]:
     ffmpeg = shutil.which("ffmpeg")
     lines.append(f"OK   ffmpeg: {ffmpeg}" if ffmpeg
                  else "WARN ffmpeg 未找到（动画 GIF 合成不可用；mac: brew install ffmpeg）")
-    if importlib.util.find_spec("playwright") is not None:
+    if importlib.util.find_spec(PLAYWRIGHT_MODULE) is not None:
         lines.append("OK   playwright: 可导入（当前解释器）")
+    elif venv_has_module(PLAYWRIGHT_MODULE):
+        lines.append(f"OK   playwright: 可导入（venv: {VENV_DIR}；HTML 快照请用 {venv_python()}）")
     else:
-        lines.append("WARN playwright 未安装（HTML 快照/帧捕获不可用；python3 -m pip install --user playwright）")
+        lines.append(
+            "WARN playwright 未安装（HTML 快照/帧捕获不可用；运行本脚本 --ensure-deps 自动装入专属 venv，"
+            "或手动：python3 -m pip install --user playwright）"
+        )
     lines.append(_browser_hint_line())
     return lines
 
@@ -272,9 +330,72 @@ def _install_into_venv() -> None:
     )
 
 
+def ensure_playwright() -> None:
+    """可选媒体链：playwright 装入当前解释器（--user）或专属 venv。失败只 WARN，不阻断 PPTX。"""
+    if importlib.util.find_spec(PLAYWRIGHT_MODULE) is not None:
+        print(f"[super-ppts] {PLAYWRIGHT_MODULE} 已安装（当前解释器），跳过")
+        return
+    if venv_has_module(PLAYWRIGHT_MODULE):
+        print(f"[super-ppts] {PLAYWRIGHT_MODULE} 已安装（venv: {VENV_DIR}），跳过")
+        return
+    python = venv_python()
+    if not os.path.isfile(python):
+        print(f"[super-ppts] 正在安装 {PLAYWRIGHT_MODULE}（pip --user，用于 HTML 快照/帧捕获）…")
+        result = subprocess.run(  # noqa: S603 - 参数数组，无 shell
+            [sys.executable, "-m", "pip", "install", "--user", PLAYWRIGHT_MODULE],
+            capture_output=True, text=True, check=False,
+        )
+        if result.returncode == 0 and importlib.util.find_spec(PLAYWRIGHT_MODULE) is not None:
+            print(f"[super-ppts] {PLAYWRIGHT_MODULE} 安装成功（--user）")
+            return
+        if _is_externally_managed(result.stderr):
+            print("[super-ppts] 当前解释器受 PEP 668 管理（拒绝 pip --user），降级到专属 venv")
+        elif result.stderr:
+            print(result.stderr[-600:])
+        import venv as venv_module
+
+        print(f"[super-ppts] 创建专属 venv：{VENV_DIR}")
+        venv_module.create(VENV_DIR, with_pip=True)
+        python = venv_python()
+    print(f"[super-ppts] 正在安装 {PLAYWRIGHT_MODULE}（venv: {VENV_DIR}）…")
+    result = subprocess.run(  # noqa: S603
+        [python, "-m", "pip", "install", PLAYWRIGHT_MODULE],
+        capture_output=True, text=True, check=False,
+    )
+    if result.returncode == 0 and venv_has_module(PLAYWRIGHT_MODULE):
+        print(f"[super-ppts] {PLAYWRIGHT_MODULE} 安装成功（venv: {VENV_DIR}）")
+    else:
+        tail = (result.stderr or result.stdout or "").strip()[-600:]
+        print(f"[super-ppts] WARN {PLAYWRIGHT_MODULE} 安装失败（不阻断纯 PPTX；可手动：{python} -m pip install {PLAYWRIGHT_MODULE}）：{tail}")
+
+
 def ensure_deps() -> None:
-    if module_version(IMPORT_NAME) is not None or venv_module_version() is not None:
-        print(f"[super-ppts] {PACKAGE} 已安装，跳过")
+    _ensure_engine()
+    ensure_playwright()
+
+
+def _ensure_engine() -> None:
+    current, venv_version = module_version(IMPORT_NAME), venv_module_version()
+    if engine_version_ok(current) or engine_version_ok(venv_version):
+        print(f"[super-ppts] {PACKAGE} 已安装且版本达标（最低 {MIN_ENGINE}），跳过")
+        return
+    if current is not None and not engine_version_ok(current):
+        # 已装但过旧：在当前解释器原地升级（PEP 668 拒绝时同样降级到 venv）
+        print(f"[super-ppts] {PACKAGE} {current} 低于最低版本 {MIN_ENGINE}，正在升级（pip --user -U）…")
+        result = subprocess.run(  # noqa: S603 - 参数数组，无 shell
+            [sys.executable, "-m", "pip", "install", "--user", "-U", f"{PACKAGE}>={MIN_ENGINE}"],
+            capture_output=True, text=True, check=False,
+        )
+        if result.returncode == 0 and engine_version_ok(module_version(IMPORT_NAME)):
+            print(f"[super-ppts] {PACKAGE} 升级成功（--user）")
+            return
+        if _is_externally_managed(result.stderr):
+            print("[super-ppts] 当前解释器受 PEP 668 管理（拒绝 pip --user），降级到专属 venv")
+        _install_into_venv()
+        return
+    if venv_version is not None:
+        print(f"[super-ppts] venv 内 {PACKAGE} {venv_version} 低于最低版本 {MIN_ENGINE}，正在升级…")
+        _install_into_venv()
         return
     print(f"[super-ppts] 正在安装 {PACKAGE}（pip --user）…")
     result = subprocess.run(  # noqa: S603 - 参数数组，无 shell
@@ -349,7 +470,7 @@ def print_check_report() -> bool:
 def main() -> None:
     parser = argparse.ArgumentParser(description="dsh-super-ppts PPTX 编译桥")
     parser.add_argument("--check", action="store_true", help="环境自检报告")
-    parser.add_argument("--ensure-deps", action="store_true", help="安装缺失的 pptx-designer")
+    parser.add_argument("--ensure-deps", action="store_true", help="安装缺失的 pptx-designer 与可选的 playwright（HTML 快照）")
     parser.add_argument("--run", metavar="SCRIPT", help="运行 Build Mode 生成脚本")
     parser.add_argument("--expect", metavar="GLOB", help="配合 --run：生成后校验产物 glob")
     parser.add_argument("--quick", action="store_true", help="FreeStyle 快路径生成")

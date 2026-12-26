@@ -1,0 +1,57 @@
+{
+  "pack": "builtin-teaching-vivid",
+  "ok": true,
+  "gates": {
+    "coverage": {
+      "ok": true,
+      "inherited": "base pack"
+    },
+    "contrast": {
+      "ok": true,
+      "ratios": {
+        "ink/bg": 10.2,
+        "muted/bg": 6.218,
+        "on_primary/accent": 7.01,
+        "accent-text/surface": 4.586,
+        "success/bg": 5.935,
+        "warning/bg": 5.334,
+        "danger/bg": 6.241
+      },
+      "min": 4.5
+    },
+    "theme": {
+      "ok": true,
+      "slots": 12,
+      "ea_font": true
+    },
+    "ids": {
+      "ok": true,
+      "missing_slots": [],
+      "missing_chrome": [],
+      "index_drift": []
+    },
+    "ceiling": {
+      "ok": true,
+      "skipped": "variant 复用基包版式几何"
+    },
+    "floor": {
+      "ok": true,
+      "skipped": "variant 复用基包版式几何"
+    },
+    "framework": {
+      "ok": true,
+      "status": "PASS",
+      "issues": []
+    },
+    "leak": {
+      "ok": true,
+      "leaked": []
+    },
+    "ok": true
+  },
+  "failures": [],
+  "thumbs": {
+    "ok": true,
+    "count": 1
+  }
+}

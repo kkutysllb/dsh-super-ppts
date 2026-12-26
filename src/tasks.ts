@@ -114,8 +114,13 @@ export interface TaskBrief {
   /** null = 明确不使用模板；undefined/缺省 = 跟随设置页默认模板。 */
   templateId?: string | null
   templateName?: string
-  templateSource?: 'builtin' | 'user'
+  templateSource?: 'builtin' | 'user' | 'custom'
   templateFingerprint?: string
+  /**
+   * 快速模式（面板开关稍后接入）：G3 通过后宿主自动批准 G4/G5（视觉证据
+   * 照常由宿主渲染生成），一路到 delivered；仅对内置模板包 Job 生效。
+   */
+  fastMode?: boolean
   style?: string
   styleNotes?: string
   outputDir?: string

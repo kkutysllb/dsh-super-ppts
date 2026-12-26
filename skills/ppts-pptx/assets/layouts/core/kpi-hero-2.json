@@ -1,0 +1,22 @@
+{
+  "schema": "ppts-layout/1.0",
+  "id": "kpi-hero-2",
+  "family": "metrics",
+  "variant_id": "kpi-hero-2",
+  "title": "主指标 + 两枚副指标",
+  "goals": ["metrics", "kpi", "results", "headline", "指标", "关键数字", "结果"],
+  "density": "low",
+  "header": true,
+  "slots": {
+    "hero": {"type": "object", "desc": "主指标", "fields": {"number": {"type": "string", "max_chars": 9}, "label": {"type": "string", "max_chars": 12}}},
+    "items": {"type": "array", "min": 2, "max": 2, "desc": "副指标",
+      "item": {"number": {"type": "string", "max_chars": 9}, "label": {"type": "string", "max_chars": 12}, "trend": {"type": "string", "max_chars": 8, "optional": true}, "trend_up": {"type": "boolean", "optional": true}}}
+  },
+  "atoms": [
+    {"id": "hero.panel", "kind": "shape", "style_ref": "panel.accent", "box": [0.8, 2.3, 5.1, 4.3]},
+    {"id": "hero.number", "kind": "text", "bind": "slots.hero.number", "style_ref": "display", "box": [1.2, 3.0, 4.3, 1.3], "style": {"color": "on_primary"}},
+    {"id": "hero.label", "kind": "text", "bind": "slots.hero.label", "style_ref": "subtitle", "box": [1.2, 4.4, 4.3, 0.6], "style": {"color": "on_primary"}},
+    {"id": "items", "macro": "kpi_card", "bind": "slots.items", "grid": {"box": [6.2, 2.3, 6.33, 4.3], "cols": 1, "gap": 0.3}}
+  ],
+  "fixed_base": "chrome"
+}

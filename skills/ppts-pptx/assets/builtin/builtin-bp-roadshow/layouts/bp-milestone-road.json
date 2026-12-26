@@ -1,0 +1,108 @@
+{
+  "schema": "ppts-layout/1.0",
+  "id": "bp-milestone-road",
+  "family": "timeline",
+  "variant_id": "bp-milestone-road",
+  "title": "里程碑时间线 + 融资资金用途",
+  "goals": [
+    "milestone",
+    "roadmap",
+    "funding",
+    "history",
+    "里程碑",
+    "规划",
+    "融资",
+    "历程"
+  ],
+  "density": "medium",
+  "header": true,
+  "slots": {
+    "milestones": {
+      "type": "array",
+      "min": 4,
+      "max": 5,
+      "desc": "里程碑节点",
+      "item": {
+        "date": {
+          "type": "string",
+          "max_chars": 10
+        },
+        "label": {
+          "type": "string",
+          "max_chars": 12
+        },
+        "body": {
+          "type": "string",
+          "max_chars": 18
+        }
+      }
+    },
+    "use_of_funds": {
+      "type": "object",
+      "desc": "融资资金用途",
+      "fields": {
+        "heading": {
+          "type": "string",
+          "max_chars": 10
+        },
+        "points": {
+          "type": "array",
+          "min": 2,
+          "max": 3,
+          "item": {
+            "type": "string",
+            "max_chars": 20
+          }
+        }
+      }
+    }
+  },
+  "atoms": [
+    {
+      "id": "milestones",
+      "macro": "timeline_item",
+      "bind": "slots.milestones",
+      "line_y": 3.3,
+      "grid": {
+        "box": [
+          0.8,
+          2.3,
+          11.73,
+          2.2
+        ],
+        "cols": "auto",
+        "max_cols": 5,
+        "gap": 0.2
+      }
+    },
+    {
+      "id": "funds.heading",
+      "kind": "text",
+      "bind": "slots.use_of_funds.heading",
+      "style_ref": "card.heading",
+      "box": [
+        0.8,
+        4.75,
+        6.0,
+        0.42
+      ]
+    },
+    {
+      "id": "funds.points",
+      "macro": "bullet",
+      "bind": "slots.use_of_funds.points",
+      "grid": {
+        "box": [
+          0.8,
+          5.25,
+          11.73,
+          1.5
+        ],
+        "cols": 3,
+        "gap": 0.3,
+        "max_row": 0.6
+      }
+    }
+  ],
+  "fixed_base": "chrome"
+}

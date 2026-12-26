@@ -1,0 +1,798 @@
+{
+  "schema_version": "1.0",
+  "source": {
+    "kind": "template",
+    "warnings": [],
+    "template_path": "skills/ppts-pptx/assets/builtin/builtin-engineering-tech/base.pptx",
+    "template_fingerprint": "ef6ba5121af08418d7866c2c40f167ebbb87b3fe00f6ac7da59e1f0dd44b77c3",
+    "extractor_version": "ppts_vi/1.0",
+    "reviewed": true
+  },
+  "colors": {
+    "primary": "#22D3EE",
+    "on-primary": "#06121E",
+    "secondary": "#22D3EE",
+    "accent-text": "#67E8F9"
+  },
+  "semantic_roles": {
+    "background": "#0B1220",
+    "surface": "#131C2E",
+    "ink": "#FFFFFF",
+    "muted": "#9DB0CC",
+    "border": "#22314D",
+    "accent": "#22D3EE",
+    "data-series-1": "#22D3EE",
+    "accent-text": "#67E8F9",
+    "data-series-2": "#67E8F9",
+    "data-series-3": "#34D399",
+    "data-series-4": "#9DB0CC",
+    "data-series-5": "#FFFFFF",
+    "data-series-6": "#FBBF24",
+    "success": "#34D399",
+    "warning": "#FBBF24",
+    "danger": "#FB7185"
+  },
+  "typography": {
+    "heading": "PingFang SC",
+    "body": "PingFang SC",
+    "cjk_fallback": "PingFang SC"
+  },
+  "decoration": {
+    "top_bar": true,
+    "top_bar_height": 0.08,
+    "cover_ghost": true,
+    "card_radius": false,
+    "panel_fill": "surface",
+    "card_outline": true
+  },
+  "layout_variant": {
+    "name": "engineering-report",
+    "safe_area": {
+      "left": 0.7,
+      "top": 0.45,
+      "width": 11.93,
+      "height": 6.55
+    },
+    "content_top": 2.2,
+    "header": {
+      "atoms": [
+        {
+          "id": "kicker",
+          "kind": "text",
+          "bind": "slots.kicker",
+          "style_ref": "kicker",
+          "box": [
+            0.8,
+            0.55,
+            11.7,
+            0.4
+          ],
+          "optional": true
+        },
+        {
+          "id": "title",
+          "kind": "text",
+          "bind": "slots.title",
+          "style_ref": "title",
+          "box": [
+            0.8,
+            0.95,
+            11.7,
+            0.85
+          ]
+        },
+        {
+          "id": "title.rule",
+          "kind": "rect",
+          "style_ref": "rule.accent",
+          "box": [
+            0.8,
+            1.84,
+            0.6,
+            0.05
+          ]
+        }
+      ],
+      "slots": {
+        "kicker": {
+          "type": "string",
+          "max_chars": 30,
+          "optional": true,
+          "desc": "页眉小标签（项目 · 周次）"
+        },
+        "title": {
+          "type": "string",
+          "max_chars": 28,
+          "desc": "结论式标题（一句话说清本页主张）"
+        }
+      }
+    }
+  },
+  "dark_mode": true,
+  "assets": {
+    "logo": {},
+    "references": [],
+    "image_grammar": {
+      "required": false,
+      "subjects": [],
+      "treatment": {},
+      "crop": {},
+      "min_area_ratio": null,
+      "safe_zones": [],
+      "reuse_policy": "allow"
+    }
+  },
+  "components": {},
+  "atom_styles": {
+    "kicker": {
+      "font_size": 12,
+      "bold": true,
+      "color": "muted",
+      "align": "left",
+      "font_name": "PingFang SC"
+    },
+    "title": {
+      "font_size": 28,
+      "bold": true,
+      "color": "text_dark",
+      "align": "left",
+      "font_name": "PingFang SC"
+    },
+    "title.center": {
+      "font_size": 28,
+      "bold": true,
+      "color": "text_dark",
+      "align": "center",
+      "font_name": "PingFang SC"
+    },
+    "subtitle": {
+      "font_size": 18,
+      "bold": false,
+      "color": "text_muted",
+      "align": "left",
+      "font_name": "PingFang SC"
+    },
+    "subtitle.center": {
+      "font_size": 18,
+      "bold": false,
+      "color": "text_muted",
+      "align": "center",
+      "font_name": "PingFang SC"
+    },
+    "body": {
+      "font_size": 14,
+      "bold": false,
+      "color": "text_body",
+      "align": "left",
+      "font_name": "PingFang SC"
+    },
+    "caption": {
+      "font_size": 12,
+      "bold": false,
+      "color": "text_muted",
+      "align": "left",
+      "font_name": "PingFang SC"
+    },
+    "caption.center": {
+      "font_size": 12,
+      "bold": false,
+      "color": "text_muted",
+      "align": "center",
+      "font_name": "PingFang SC"
+    },
+    "display": {
+      "font_size": 40,
+      "bold": true,
+      "color": "text_dark",
+      "align": "left",
+      "font_name": "PingFang SC"
+    },
+    "display.center": {
+      "font_size": 40,
+      "bold": true,
+      "color": "text_dark",
+      "align": "center",
+      "font_name": "PingFang SC"
+    },
+    "statement": {
+      "font_size": 40,
+      "bold": true,
+      "color": "text_dark",
+      "align": "left",
+      "font_name": "PingFang SC"
+    },
+    "statement.center": {
+      "font_size": 40,
+      "bold": true,
+      "color": "text_dark",
+      "align": "center",
+      "font_name": "PingFang SC"
+    },
+    "panel.card": {
+      "kind": "shape",
+      "shape_type": "RECTANGLE",
+      "fill": "surface",
+      "line": "border"
+    },
+    "panel.flat": {
+      "kind": "rect",
+      "fill": "surface"
+    },
+    "panel.accent": {
+      "kind": "shape",
+      "shape_type": "RECTANGLE",
+      "fill": "accent"
+    },
+    "panel.bg": {
+      "kind": "rect",
+      "fill": "background"
+    },
+    "panel.outlined": {
+      "kind": "shape",
+      "shape_type": "RECTANGLE",
+      "fill": "background",
+      "line": "accent"
+    },
+    "rule.accent": {
+      "kind": "rect",
+      "fill": "accent"
+    },
+    "rule.line": {
+      "kind": "rect",
+      "fill": "border"
+    },
+    "rule.muted": {
+      "kind": "rect",
+      "fill": "muted"
+    },
+    "kpi.number": {
+      "font_size": 30,
+      "bold": true,
+      "color": "accent-text",
+      "align": "left",
+      "font_name": "PingFang SC"
+    },
+    "kpi.number.ink": {
+      "font_size": 30,
+      "bold": true,
+      "color": "text_dark",
+      "align": "left",
+      "font_name": "PingFang SC"
+    },
+    "kpi.label": {
+      "font_size": 12,
+      "bold": false,
+      "color": "text_muted",
+      "align": "left",
+      "font_name": "PingFang SC"
+    },
+    "kpi.trend": {
+      "font_size": 11,
+      "bold": true,
+      "color": "success",
+      "align": "left",
+      "font_name": "PingFang SC"
+    },
+    "kpi.trend.down": {
+      "font_size": 11,
+      "bold": true,
+      "color": "destructive",
+      "align": "left",
+      "font_name": "PingFang SC"
+    },
+    "card.heading": {
+      "font_size": 16,
+      "bold": true,
+      "color": "text_dark",
+      "align": "left",
+      "font_name": "PingFang SC"
+    },
+    "card.heading.accent": {
+      "font_size": 16,
+      "bold": true,
+      "color": "accent-text",
+      "align": "left",
+      "font_name": "PingFang SC"
+    },
+    "card.body": {
+      "font_size": 14,
+      "bold": false,
+      "color": "text_body",
+      "align": "left",
+      "font_name": "PingFang SC"
+    },
+    "card.caption": {
+      "font_size": 12,
+      "bold": false,
+      "color": "text_muted",
+      "align": "left",
+      "font_name": "PingFang SC"
+    },
+    "bullet.marker": {
+      "kind": "shape",
+      "shape_type": "OVAL",
+      "fill": "accent"
+    },
+    "bullet.text": {
+      "font_size": 14,
+      "bold": false,
+      "color": "text_body",
+      "align": "left",
+      "font_name": "PingFang SC"
+    },
+    "bullet.heading": {
+      "font_size": 16,
+      "bold": true,
+      "color": "text_dark",
+      "align": "left",
+      "font_name": "PingFang SC"
+    },
+    "step.badge": {
+      "kind": "shape",
+      "shape_type": "OVAL",
+      "fill": "accent"
+    },
+    "step.badge.ink": {
+      "kind": "shape",
+      "shape_type": "OVAL",
+      "fill": "text_dark"
+    },
+    "step.number": {
+      "font_size": 12,
+      "bold": true,
+      "color": "on_primary",
+      "align": "center",
+      "font_name": "PingFang SC"
+    },
+    "step.number.ink": {
+      "font_size": 12,
+      "bold": true,
+      "color": "background",
+      "align": "center",
+      "font_name": "PingFang SC"
+    },
+    "step.title": {
+      "font_size": 16,
+      "bold": true,
+      "color": "text_dark",
+      "align": "left",
+      "font_name": "PingFang SC"
+    },
+    "step.body": {
+      "font_size": 12,
+      "bold": false,
+      "color": "text_muted",
+      "align": "left",
+      "font_name": "PingFang SC"
+    },
+    "flow.arrow": {
+      "kind": "shape",
+      "shape_type": "RIGHT_ARROW",
+      "fill": "accent"
+    },
+    "flow.chevron": {
+      "kind": "shape",
+      "shape_type": "CHEVRON",
+      "fill": "accent"
+    },
+    "timeline.dot": {
+      "kind": "shape",
+      "shape_type": "OVAL",
+      "fill": "accent"
+    },
+    "timeline.dot.outline": {
+      "kind": "shape",
+      "shape_type": "OVAL",
+      "fill": "background",
+      "line": "accent"
+    },
+    "timeline.date": {
+      "font_size": 12,
+      "bold": true,
+      "color": "accent-text",
+      "align": "center",
+      "font_name": "PingFang SC"
+    },
+    "timeline.label": {
+      "font_size": 12,
+      "bold": true,
+      "color": "text_dark",
+      "align": "center",
+      "font_name": "PingFang SC"
+    },
+    "timeline.body": {
+      "font_size": 11,
+      "bold": false,
+      "color": "text_muted",
+      "align": "center",
+      "font_name": "PingFang SC"
+    },
+    "quote.mark": {
+      "font_size": 48,
+      "bold": true,
+      "color": "accent",
+      "align": "left",
+      "font_name": "PingFang SC"
+    },
+    "quote.text": {
+      "font_size": 18,
+      "bold": true,
+      "color": "text_dark",
+      "align": "left",
+      "font_name": "PingFang SC"
+    },
+    "quote.text.center": {
+      "font_size": 18,
+      "bold": true,
+      "color": "text_dark",
+      "align": "center",
+      "font_name": "PingFang SC"
+    },
+    "quote.attr": {
+      "font_size": 12,
+      "bold": false,
+      "color": "text_muted",
+      "align": "left",
+      "font_name": "PingFang SC"
+    },
+    "quote.attr.center": {
+      "font_size": 12,
+      "bold": false,
+      "color": "text_muted",
+      "align": "center",
+      "font_name": "PingFang SC"
+    },
+    "table.header.bg": {
+      "kind": "rect",
+      "fill": "accent"
+    },
+    "table.header": {
+      "font_size": 12,
+      "bold": true,
+      "color": "on_primary",
+      "align": "left",
+      "font_name": "PingFang SC"
+    },
+    "table.header.center": {
+      "font_size": 12,
+      "bold": true,
+      "color": "on_primary",
+      "align": "center",
+      "font_name": "PingFang SC"
+    },
+    "table.cell.bg": {
+      "kind": "rect",
+      "fill": "surface"
+    },
+    "table.cell": {
+      "font_size": 12,
+      "bold": false,
+      "color": "text_body",
+      "align": "left",
+      "font_name": "PingFang SC"
+    },
+    "table.cell.center": {
+      "font_size": 12,
+      "bold": false,
+      "color": "text_body",
+      "align": "center",
+      "font_name": "PingFang SC"
+    },
+    "avatar.circle": {
+      "kind": "shape",
+      "shape_type": "OVAL",
+      "fill": "surface",
+      "line": "border"
+    },
+    "avatar.circle.accent": {
+      "kind": "shape",
+      "shape_type": "OVAL",
+      "fill": "accent"
+    },
+    "avatar.initials": {
+      "font_size": 18,
+      "bold": true,
+      "color": "accent-text",
+      "align": "center",
+      "font_name": "PingFang SC"
+    },
+    "avatar.initials.ink": {
+      "font_size": 18,
+      "bold": true,
+      "color": "on_primary",
+      "align": "center",
+      "font_name": "PingFang SC"
+    },
+    "avatar.name": {
+      "font_size": 16,
+      "bold": true,
+      "color": "text_dark",
+      "align": "center",
+      "font_name": "PingFang SC"
+    },
+    "avatar.role": {
+      "font_size": 12,
+      "bold": false,
+      "color": "text_muted",
+      "align": "center",
+      "font_name": "PingFang SC"
+    },
+    "matrix.header": {
+      "font_size": 16,
+      "bold": true,
+      "color": "on_primary",
+      "align": "center",
+      "font_name": "PingFang SC"
+    },
+    "matrix.header.bg": {
+      "kind": "rect",
+      "fill": "accent"
+    },
+    "matrix.header.bg.alt": {
+      "kind": "rect",
+      "fill": "text_dark"
+    },
+    "matrix.cell.heading": {
+      "font_size": 14,
+      "bold": true,
+      "color": "text_dark",
+      "align": "left",
+      "font_name": "PingFang SC"
+    },
+    "matrix.cell.body": {
+      "font_size": 12,
+      "bold": false,
+      "color": "text_body",
+      "align": "left",
+      "font_name": "PingFang SC"
+    },
+    "chart.caption": {
+      "font_size": 12,
+      "bold": false,
+      "color": "text_muted",
+      "align": "left",
+      "font_name": "PingFang SC"
+    },
+    "chart.takeaway": {
+      "font_size": 14,
+      "bold": true,
+      "color": "text_dark",
+      "align": "left",
+      "font_name": "PingFang SC"
+    }
+  },
+  "visual_grammar": {
+    "allowed_atom_kinds": [
+      "text",
+      "multiline_text",
+      "rect",
+      "shape",
+      "native_chart",
+      "code_block",
+      "photo_panel",
+      "image"
+    ],
+    "safe_area": {
+      "left": 0.7,
+      "top": 0.45,
+      "width": 11.93,
+      "height": 6.55
+    },
+    "forbidden_zones": [],
+    "min_font_size": 11
+  },
+  "archetypes": [],
+  "visual_families": [],
+  "layout_variants": [],
+  "fixed_bases": {
+    "chrome": {
+      "safe_to_clone": true,
+      "reference_slide": 4,
+      "fixed_shape_indices": [
+        0,
+        1,
+        2
+      ],
+      "fixed_objects": [
+        "chrome:bg",
+        "chrome:bar",
+        "chrome:page-number"
+      ],
+      "removed_objects": [],
+      "unsupported_objects": []
+    }
+  },
+  "content_slots": [
+    {
+      "id": "cover.kicker",
+      "name": "kicker",
+      "page_role": "cover",
+      "target": {
+        "object_id": "fw:cover:kicker",
+        "shape_index": 5
+      },
+      "bounds": {
+        "left": 0.8,
+        "top": 1.55,
+        "width": 9.5,
+        "height": 0.45
+      },
+      "font_size": 12.0,
+      "max_chars": 30,
+      "required": false
+    },
+    {
+      "id": "cover.title",
+      "name": "title",
+      "page_role": "cover",
+      "target": {
+        "object_id": "fw:cover:title",
+        "shape_index": 6
+      },
+      "bounds": {
+        "left": 0.8,
+        "top": 2.05,
+        "width": 11.7,
+        "height": 1.7
+      },
+      "font_size": 40.0,
+      "max_chars": 32,
+      "required": true
+    },
+    {
+      "id": "cover.subtitle",
+      "name": "subtitle",
+      "page_role": "cover",
+      "target": {
+        "object_id": "fw:cover:subtitle",
+        "shape_index": 8
+      },
+      "bounds": {
+        "left": 0.8,
+        "top": 4.15,
+        "width": 10.5,
+        "height": 0.8
+      },
+      "font_size": 18.0,
+      "max_chars": 40,
+      "required": true
+    },
+    {
+      "id": "cover.meta",
+      "name": "meta",
+      "page_role": "cover",
+      "target": {
+        "object_id": "fw:cover:meta",
+        "shape_index": 9
+      },
+      "bounds": {
+        "left": 0.8,
+        "top": 6.55,
+        "width": 11.7,
+        "height": 0.4
+      },
+      "font_size": 12.0,
+      "max_chars": 40,
+      "required": false
+    },
+    {
+      "id": "section.number",
+      "name": "number",
+      "page_role": "section",
+      "target": {
+        "object_id": "fw:section:number",
+        "shape_index": 3
+      },
+      "bounds": {
+        "left": 0.8,
+        "top": 1.75,
+        "width": 4.5,
+        "height": 1.8
+      },
+      "font_size": 96.0,
+      "max_chars": 3,
+      "required": true
+    },
+    {
+      "id": "section.title",
+      "name": "title",
+      "page_role": "section",
+      "target": {
+        "object_id": "fw:section:title",
+        "shape_index": 4
+      },
+      "bounds": {
+        "left": 0.8,
+        "top": 3.7,
+        "width": 11.7,
+        "height": 1.3
+      },
+      "font_size": 36.0,
+      "max_chars": 22,
+      "required": true
+    },
+    {
+      "id": "closing.title",
+      "name": "title",
+      "page_role": "closing",
+      "target": {
+        "object_id": "fw:closing:title",
+        "shape_index": 2
+      },
+      "bounds": {
+        "left": 0.8,
+        "top": 2.7,
+        "width": 11.73,
+        "height": 1.3
+      },
+      "font_size": 44.0,
+      "max_chars": 16,
+      "required": true
+    },
+    {
+      "id": "closing.subtitle",
+      "name": "subtitle",
+      "page_role": "closing",
+      "target": {
+        "object_id": "fw:closing:subtitle",
+        "shape_index": 4
+      },
+      "bounds": {
+        "left": 0.8,
+        "top": 4.35,
+        "width": 11.73,
+        "height": 0.7
+      },
+      "font_size": 18.0,
+      "max_chars": 40,
+      "required": false
+    }
+  ],
+  "media_slots": [],
+  "locks": [
+    {
+      "field": "colors.background",
+      "mode": "template-locked"
+    }
+  ],
+  "acceptance": {
+    "must_coverage": [],
+    "thresholds": {}
+  },
+  "type_scale": {
+    "display": 40,
+    "title": 28,
+    "subtitle": 18,
+    "heading": 16,
+    "body": 14,
+    "caption": 12,
+    "micro": 11
+  },
+  "framework_pages": [
+    {
+      "id": "cover",
+      "role": "cover",
+      "reference_slide": 1,
+      "text_contract": {
+        "strict": true
+      }
+    },
+    {
+      "id": "section",
+      "role": "section",
+      "reference_slide": 2,
+      "text_contract": {
+        "strict": true
+      }
+    },
+    {
+      "id": "closing",
+      "role": "closing",
+      "reference_slide": 3,
+      "text_contract": {
+        "strict": true
+      }
+    }
+  ],
+  "ppts_platform_font": true
+}

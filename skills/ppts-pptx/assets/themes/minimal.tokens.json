@@ -1,0 +1,417 @@
+{
+ "id": "builtin-minimal",
+ "name": "极简主义",
+ "description": "纯白底黑字、单点强调、大量留白，适合设计与品牌调性表达。",
+ "scenario": "设计 / 品牌调性",
+ "tags": [
+  "极简",
+  "留白",
+  "现代"
+ ],
+ "accent": "#111111",
+ "dark_mode": false,
+ "palette": {
+  "primary": "#111111",
+  "accent": "#111111",
+  "accent_text": "#111111",
+  "on_primary": "#FFFFFF",
+  "bg": "#FFFFFF",
+  "surface": "#FAFAFA",
+  "ink": "#111111",
+  "muted": "#6B7280",
+  "border": "#E5E5E5"
+ },
+ "semantic_roles": {
+  "data-series-2": "#6B7280",
+  "data-series-3": "#9CA3AF",
+  "data-series-4": "#111111",
+  "data-series-5": "#4B5563",
+  "data-series-6": "#D4D4D4",
+  "success": "#15803D",
+  "warning": "#B45309",
+  "danger": "#DC2626"
+ },
+ "typography": {
+  "platform_font": true
+ },
+ "type_scale": {
+  "display": 40,
+  "title": 28,
+  "subtitle": 18,
+  "heading": 16,
+  "body": 14,
+  "caption": 12,
+  "micro": 11
+ },
+ "decoration": {
+  "top_bar": false,
+  "cover_ghost": false,
+  "card_radius": false,
+  "panel_fill": "surface",
+  "card_outline": true
+ },
+ "layout_variant": {
+  "name": "minimal",
+  "safe_area": {
+   "left": 0.7,
+   "top": 0.45,
+   "width": 11.93,
+   "height": 6.55
+  },
+  "content_top": 2.2,
+  "header": {
+   "atoms": [
+    {
+     "id": "kicker",
+     "kind": "text",
+     "bind": "slots.kicker",
+     "style_ref": "kicker",
+     "box": [
+      0.8,
+      0.55,
+      11.7,
+      0.4
+     ],
+     "optional": true
+    },
+    {
+     "id": "title",
+     "kind": "text",
+     "bind": "slots.title",
+     "style_ref": "title",
+     "box": [
+      0.8,
+      0.95,
+      11.7,
+      0.85
+     ]
+    },
+    {
+     "id": "title.rule",
+     "kind": "rect",
+     "style_ref": "rule.line",
+     "box": [
+      0.8,
+      1.84,
+      11.7,
+      0.02
+     ]
+    }
+   ],
+   "slots": {
+    "kicker": {
+     "type": "string",
+     "max_chars": 30,
+     "optional": true,
+     "desc": "页眉小标签（章节 · 主题）"
+    },
+    "title": {
+     "type": "string",
+     "max_chars": 28,
+     "desc": "一句话标题（短，留白优先）"
+    }
+   }
+  }
+ },
+ "framework": {
+  "pages": [
+   {
+    "role": "cover",
+    "slots": [
+     {
+      "id": "kicker",
+      "box": [
+       0.8,
+       1.55,
+       9.5,
+       0.45
+      ],
+      "size": 12,
+      "cap": 30,
+      "optional": true
+     },
+     {
+      "id": "title",
+      "box": [
+       0.8,
+       2.05,
+       11.7,
+       1.7
+      ],
+      "size": 40,
+      "lines": 2,
+      "cap": 32
+     },
+     {
+      "id": "subtitle",
+      "box": [
+       0.8,
+       4.15,
+       10.5,
+       0.8
+      ],
+      "size": 18,
+      "lines": 2,
+      "cap": 40
+     },
+     {
+      "id": "meta",
+      "box": [
+       0.8,
+       6.55,
+       11.7,
+       0.4
+      ],
+      "size": 12,
+      "cap": 40,
+      "optional": true
+     }
+    ]
+   },
+   {
+    "role": "section",
+    "slots": [
+     {
+      "id": "number",
+      "box": [
+       0.8,
+       1.75,
+       4.5,
+       1.8
+      ],
+      "size": 96,
+      "cap": 3
+     },
+     {
+      "id": "title",
+      "box": [
+       0.8,
+       3.7,
+       11.7,
+       1.3
+      ],
+      "size": 36,
+      "lines": 1,
+      "cap": 22
+     }
+    ]
+   },
+   {
+    "role": "closing",
+    "slots": [
+     {
+      "id": "title",
+      "box": [
+       0.8,
+       2.7,
+       11.73,
+       1.3
+      ],
+      "size": 44,
+      "cap": 16
+     },
+     {
+      "id": "subtitle",
+      "box": [
+       0.8,
+       4.35,
+       11.73,
+       0.7
+      ],
+      "size": 18,
+      "cap": 40,
+      "optional": true
+     }
+    ]
+   }
+  ]
+ },
+ "visual_grammar": {
+  "allowed_atom_kinds": [
+   "text",
+   "multiline_text",
+   "rect",
+   "shape",
+   "native_chart",
+   "code_block",
+   "photo_panel",
+   "image"
+  ],
+  "forbidden_zones": [],
+  "min_font_size": 11
+ },
+ "locks": [
+  {
+   "field": "colors.background",
+   "mode": "template-locked"
+  }
+ ],
+ "narratives": {
+  "design-principles": {
+   "title": "设计三原则",
+   "pages": [
+    "cover",
+    "statement",
+    "cards",
+    "bullets",
+    "image-text",
+    "quote",
+    "statement",
+    "closing"
+   ]
+  },
+  "brand-tonality": {
+   "title": "品牌调性提案",
+   "pages": [
+    "cover",
+    "agenda",
+    "metrics",
+    "chart",
+    "compare",
+    "image-text",
+    "statement",
+    "closing"
+   ]
+  }
+ },
+ "samples": {
+  "framework": {
+   "cover": {
+    "kicker": "设计团队 · 内部分享",
+    "title": "少，即是多。",
+    "subtitle": "关于克制、留白与秩序的一次讨论",
+    "meta": "设计部 · 2026 年 11 月"
+   },
+   "section": {
+    "number": "01",
+    "title": "设计的减法"
+   },
+   "closing": {
+    "title": "少 / 静 / 真",
+    "subtitle": "删到不能再删，才叫完成"
+   }
+  },
+  "layouts": {
+   "kpi-row-3": {
+    "kicker": "改版效果",
+    "title": "留白让核心动作更清楚",
+    "items": [
+     {
+      "number": "31",
+      "label": "SUS 评分",
+      "trend": "+9",
+      "trend_up": true
+     },
+     {
+      "number": "-38%",
+      "label": "界面元素",
+      "trend": "-38%",
+      "trend_up": true
+     },
+     {
+      "number": "+12%",
+      "label": "任务完成率",
+      "trend": "+12%",
+      "trend_up": true
+     }
+    ],
+    "points": [
+     "元素更少，路径更短",
+     "首屏只留一个动作"
+    ]
+   },
+   "chart-takeaway": {
+    "kicker": "可用性",
+    "title": "减一次改版，分数涨一次",
+    "chart": {
+     "chart_type": "bar",
+     "categories": [
+      "v1",
+      "v2",
+      "v3",
+      "v4"
+     ],
+     "series": [
+      {
+       "name": "SUS 分",
+       "values": [
+        22,
+        25,
+        28,
+        31
+       ]
+      }
+     ]
+    },
+    "takeaway": "每删 10% 元素，SUS 约涨 2 分",
+    "points": [
+     "v4 达到可用线",
+     "噪音持续下降"
+    ]
+   },
+   "table-4x3": {
+    "kicker": "原则",
+    "title": "三条原则的自查表",
+    "table": {
+     "columns": [
+      "原则",
+      "自查",
+      "结论"
+     ],
+     "rows": [
+      [
+       "少",
+       "能否再删一项",
+       "通过"
+      ],
+      [
+       "静",
+       "是否只有一个焦点",
+       "通过"
+      ],
+      [
+       "真",
+       "装饰是否说真话",
+       "待改"
+      ]
+     ]
+    }
+   },
+   "timeline-h": {
+    "kicker": "过程",
+    "title": "从 42 个元素减到 26 个",
+    "items": [
+     {
+      "date": "W1",
+      "label": "盘点",
+      "body": "标出全部可删项"
+     },
+     {
+      "date": "W2",
+      "label": "合并",
+      "body": "同义控件归一"
+     },
+     {
+      "date": "W3",
+      "label": "删减",
+      "body": "42 → 31 → 26"
+     },
+     {
+      "date": "W4",
+      "label": "验证",
+      "body": "可用性测试复核"
+     }
+    ]
+   },
+   "bullets-1col": {
+    "kicker": "原则",
+    "title": "设计三原则：少 / 静 / 真",
+    "items": [
+     "少：删到不能再删，才算完成",
+     "静：一屏只有一个焦点，其余退后",
+     "真：装饰必须讲真话，不伪装层级"
+    ]
+   }
+  }
+ }
+}

@@ -1,0 +1,94 @@
+{
+  "schema": "ppts-layout/1.0",
+  "fixed_base": "chrome",
+  "id": "wrk-week-table",
+  "family": "table",
+  "variant_id": "wrk-week-table",
+  "title": "周数据快照表",
+  "goals": [
+    "snapshot",
+    "week",
+    "table",
+    "data",
+    "周数据",
+    "快照",
+    "统计",
+    "数字"
+  ],
+  "density": "high",
+  "header": true,
+  "slots": {
+    "table": {
+      "type": "object",
+      "desc": "指标快照",
+      "fields": {
+        "columns": {
+          "type": "array",
+          "min": 3,
+          "max": 4,
+          "item": {
+            "type": "string",
+            "max_chars": 6
+          }
+        },
+        "rows": {
+          "type": "array",
+          "min": 3,
+          "max": 4,
+          "item": {
+            "type": "array",
+            "min": 3,
+            "max": 4,
+            "item": {
+              "type": "string",
+              "max_chars": 10
+            }
+          }
+        }
+      }
+    },
+    "note": {
+      "type": "string",
+      "max_chars": 26,
+      "optional": true,
+      "desc": "口径说明"
+    }
+  },
+  "atoms": [
+    {
+      "id": "table",
+      "macro": "table",
+      "bind": "slots.table",
+      "box": [
+        0.8,
+        2.3,
+        11.73,
+        3.3
+      ]
+    },
+    {
+      "id": "note.rule",
+      "kind": "rect",
+      "style_ref": "rule.line",
+      "box": [
+        0.8,
+        5.85,
+        11.73,
+        0.02
+      ]
+    },
+    {
+      "id": "note",
+      "kind": "text",
+      "bind": "slots.note",
+      "optional": true,
+      "style_ref": "caption",
+      "box": [
+        0.8,
+        6,
+        11.73,
+        0.4
+      ]
+    }
+  ]
+}

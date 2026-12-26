@@ -1,0 +1,19 @@
+{
+  "schema": "ppts-layout/1.0",
+  "id": "team-3",
+  "family": "team",
+  "variant_id": "team-3",
+  "title": "团队（最多四人）",
+  "goals": ["team", "speakers", "organization", "团队", "讲师", "组织", "成员"],
+  "density": "low",
+  "header": true,
+  "valign": "middle",
+  "slots": {
+    "items": {"type": "array", "min": 2, "max": 4, "desc": "成员",
+      "item": {"name": {"type": "string", "max_chars": 8}, "role": {"type": "string", "max_chars": 12, "optional": true}, "initials": {"type": "string", "max_chars": 2, "optional": true}}}
+  },
+  "atoms": [
+    {"id": "team", "macro": "avatar", "bind": "slots.items", "grid": {"box": [0.8, 2.4, 11.73, 3.8], "cols": "auto", "max_cols": 4, "gap": 0.4}}
+  ],
+  "fixed_base": "chrome"
+}

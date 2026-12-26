@@ -1,0 +1,57 @@
+{
+  "pack": "builtin-marketing-dark",
+  "ok": true,
+  "gates": {
+    "coverage": {
+      "ok": true,
+      "inherited": "base pack"
+    },
+    "contrast": {
+      "ok": true,
+      "ratios": {
+        "ink/bg": 19.683,
+        "muted/bg": 9.175,
+        "on_primary/accent": 5.579,
+        "accent-text/surface": 5.376,
+        "success/bg": 7.194,
+        "warning/bg": 7.234,
+        "danger/bg": 5.86
+      },
+      "min": 4.5
+    },
+    "theme": {
+      "ok": true,
+      "slots": 12,
+      "ea_font": true
+    },
+    "ids": {
+      "ok": true,
+      "missing_slots": [],
+      "missing_chrome": [],
+      "index_drift": []
+    },
+    "ceiling": {
+      "ok": true,
+      "skipped": "variant 复用基包版式几何"
+    },
+    "floor": {
+      "ok": true,
+      "skipped": "variant 复用基包版式几何"
+    },
+    "framework": {
+      "ok": true,
+      "status": "PASS",
+      "issues": []
+    },
+    "leak": {
+      "ok": true,
+      "leaked": []
+    },
+    "ok": true
+  },
+  "failures": [],
+  "thumbs": {
+    "ok": true,
+    "count": 1
+  }
+}

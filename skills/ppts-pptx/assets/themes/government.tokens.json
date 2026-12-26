@@ -1,0 +1,404 @@
+{
+  "id": "builtin-government",
+  "name": "政务汇报",
+  "description": "米白底红头金线的庄重规范风，适合政务汇报与党建宣讲。",
+  "scenario": "政务汇报 / 党建宣讲",
+  "tags": [
+    "政务",
+    "庄重",
+    "规范"
+  ],
+  "accent": "#C7351F",
+  "dark_mode": false,
+  "palette": {
+    "primary": "#C7351F",
+    "accent": "#C7351F",
+    "accent_text": "#A52A17",
+    "on_primary": "#FFFFFF",
+    "bg": "#FBF5EF",
+    "surface": "#FFFFFF",
+    "ink": "#3A2A1E",
+    "muted": "#7A6450",
+    "border": "#E3D5C3"
+  },
+  "semantic_roles": {
+    "data-series-2": "#A9812B",
+    "data-series-3": "#1E6B3A",
+    "data-series-4": "#2B5D8C",
+    "data-series-5": "#7C4A9E",
+    "data-series-6": "#B45309",
+    "success": "#1E6B3A",
+    "warning": "#A16207",
+    "danger": "#B3261E"
+  },
+  "typography": {
+    "platform_font": true
+  },
+  "type_scale": {
+    "display": 40,
+    "title": 28,
+    "subtitle": 18,
+    "heading": 16,
+    "body": 14,
+    "caption": 12,
+    "micro": 11
+  },
+  "decoration": {
+    "top_bar": true,
+    "top_bar_height": 0.08,
+    "cover_ghost": false,
+    "card_radius": false,
+    "panel_fill": "surface",
+    "card_outline": true
+  },
+  "layout_variant": {
+    "name": "government",
+    "safe_area": {
+      "left": 0.7,
+      "top": 0.45,
+      "width": 11.93,
+      "height": 6.55
+    },
+    "content_top": 2.2,
+    "header": {
+      "atoms": [
+        {
+          "id": "kicker",
+          "kind": "text",
+          "bind": "slots.kicker",
+          "style_ref": "kicker",
+          "box": [
+            0.8,
+            0.55,
+            11.7,
+            0.4
+          ],
+          "optional": true
+        },
+        {
+          "id": "title",
+          "kind": "text",
+          "bind": "slots.title",
+          "style_ref": "title",
+          "box": [
+            0.8,
+            0.95,
+            11.7,
+            0.85
+          ]
+        },
+        {
+          "id": "title.rule",
+          "kind": "rect",
+          "style_ref": "rule.accent",
+          "box": [
+            0.8,
+            1.84,
+            0.6,
+            0.05
+          ]
+        }
+      ],
+      "slots": {
+        "kicker": {
+          "type": "string",
+          "max_chars": 30,
+          "optional": true,
+          "desc": "页眉小标签（单位 · 专题）"
+        },
+        "title": {
+          "type": "string",
+          "max_chars": 28,
+          "desc": "结论式标题（一句话说清本页主张）"
+        }
+      }
+    }
+  },
+  "framework": {
+    "pages": [
+      {
+        "role": "cover",
+        "slots": [
+          {
+            "id": "kicker",
+            "box": [
+              0.8,
+              1.55,
+              9.5,
+              0.45
+            ],
+            "size": 12,
+            "cap": 30,
+            "optional": true
+          },
+          {
+            "id": "title",
+            "box": [
+              0.8,
+              2.05,
+              11.7,
+              1.7
+            ],
+            "size": 40,
+            "lines": 2,
+            "cap": 32
+          },
+          {
+            "id": "subtitle",
+            "box": [
+              0.8,
+              4.15,
+              10.5,
+              0.8
+            ],
+            "size": 18,
+            "lines": 2,
+            "cap": 40
+          },
+          {
+            "id": "meta",
+            "box": [
+              0.8,
+              6.55,
+              11.7,
+              0.4
+            ],
+            "size": 12,
+            "cap": 40,
+            "optional": true
+          }
+        ]
+      },
+      {
+        "role": "section",
+        "slots": [
+          {
+            "id": "number",
+            "box": [
+              0.8,
+              1.75,
+              4.5,
+              1.8
+            ],
+            "size": 96,
+            "cap": 3
+          },
+          {
+            "id": "title",
+            "box": [
+              0.8,
+              3.7,
+              11.7,
+              1.3
+            ],
+            "size": 36,
+            "lines": 1,
+            "cap": 22
+          }
+        ]
+      },
+      {
+        "role": "closing",
+        "slots": [
+          {
+            "id": "title",
+            "box": [
+              0.8,
+              2.7,
+              11.73,
+              1.3
+            ],
+            "size": 44,
+            "cap": 16
+          },
+          {
+            "id": "subtitle",
+            "box": [
+              0.8,
+              4.35,
+              11.73,
+              0.7
+            ],
+            "size": 18,
+            "cap": 40,
+            "optional": true
+          }
+        ]
+      }
+    ]
+  },
+  "visual_grammar": {
+    "allowed_atom_kinds": [
+      "text",
+      "multiline_text",
+      "rect",
+      "shape",
+      "native_chart",
+      "code_block",
+      "photo_panel",
+      "image"
+    ],
+    "forbidden_zones": [],
+    "min_font_size": 11
+  },
+  "locks": [
+    {
+      "field": "colors.background",
+      "mode": "template-locked"
+    }
+  ],
+  "narratives": {
+    "government-report": {
+      "title": "全市数字化转型工作汇报",
+      "pages": [
+        "cover",
+        "agenda",
+        "metrics",
+        "chart",
+        "process",
+        "table",
+        "statement",
+        "closing"
+      ]
+    }
+  },
+  "samples": {
+    "framework": {
+      "cover": {
+        "kicker": "市数据局 · 年度专题",
+        "title": "全市数字化转型工作汇报",
+        "subtitle": "一网通办 · 惠企直达 · 数字底座",
+        "meta": "2026 年 12 月 · 市数字化转型工作领导小组"
+      },
+      "section": {
+        "number": "01",
+        "title": "总体进展"
+      },
+      "closing": {
+        "title": "下一步工作安排",
+        "subtitle": "扩大覆盖 · 深化应用 · 守牢底线"
+      }
+    },
+    "layouts": {
+      "kpi-row-3": {
+        "kicker": "年度成效",
+        "title": "一网通办覆盖率 92%，惠企政策直达 12 万家",
+        "items": [
+          {
+            "number": "92%",
+            "label": "一网通办覆盖率",
+            "trend": "+8pt",
+            "trend_up": true
+          },
+          {
+            "number": "12万",
+            "label": "惠企政策直达",
+            "trend": "+3万",
+            "trend_up": true
+          },
+          {
+            "number": "98%",
+            "label": "群众满意率",
+            "trend": "+2pt",
+            "trend_up": true
+          }
+        ],
+        "points": [
+          "事项平均办理时长压缩 40%",
+          "\"最多跑一次\"实现率提升"
+        ]
+      },
+      "chart-takeaway": {
+        "kicker": "月度办件量",
+        "title": "网办率逐月上升，实体窗口压力下降",
+        "chart": {
+          "chart_type": "line_markers",
+          "categories": [
+            "1月",
+            "3月",
+            "5月",
+            "7月",
+            "9月",
+            "11月"
+          ],
+          "series": [
+            {
+              "name": "网办率%",
+              "values": [
+                68,
+                72,
+                78,
+                84,
+                89,
+                92
+              ]
+            }
+          ]
+        },
+        "takeaway": "网办率较年初提高 24 个百分点",
+        "points": [
+          "全程网办事项扩容",
+          "帮办代办兜底"
+        ]
+      },
+      "table-4x3": {
+        "kicker": "重点任务",
+        "title": "数字化转型重点任务台账",
+        "table": {
+          "columns": [
+            "任务",
+            "责任单位",
+            "进度"
+          ],
+          "rows": [
+            [
+              "城市数字底座",
+              "市大数据中心",
+              "已建成"
+            ],
+            [
+              "惠企政策直达",
+              "市发改局",
+              "推进中"
+            ],
+            [
+              "基层减负报表整合",
+              "市政务办",
+              "已完成"
+            ]
+          ]
+        }
+      },
+      "bullets-1col": {
+        "kicker": "主要做法",
+        "title": "三个方面持续发力",
+        "items": [
+          "建成全市统一的政务数据共享平台",
+          "推行\"免申即享\"惠企资金直达机制",
+          "开展办事指南标准化专项清理"
+        ]
+      },
+      "timeline-h": {
+        "kicker": "计划",
+        "title": "数字化转型三阶段推进计划",
+        "items": [
+          {
+            "date": "2026 Q4",
+            "label": "平台整合",
+            "body": "数据共享平台贯通"
+          },
+          {
+            "date": "2027 Q1",
+            "label": "全域覆盖",
+            "body": "网办率目标 95%"
+          },
+          {
+            "date": "2027 Q2",
+            "label": "长效运营",
+            "body": "建立常态评估机制"
+          }
+        ]
+      }
+    }
+  }
+}

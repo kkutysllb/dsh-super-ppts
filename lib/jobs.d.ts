@@ -42,6 +42,11 @@ export interface PlanPage {
     purpose?: string;
     bullets: string[];
     pageType?: string;
+    /** 框架页角色 / 模板包版式 id（内置模板包 outline：cover/section/closing/content）。 */
+    pageRole?: string;
+    layout?: string;
+    /** vi_build outline 的 slots（内置模板包路径；对象，深度上限 40，序列化 ≤ 20KB）。 */
+    slots?: Record<string, unknown>;
 }
 export interface JobPlan {
     outline: PlanPage[];
@@ -159,6 +164,13 @@ export interface Job {
     materials: JobMaterial[];
     workorders: WorkOrder[];
     plan?: JobPlan;
+    /** 内置模板包 vi_build 生成记录（宿主产物的证据回链）。 */
+    viBuild?: {
+        outlinePath: string;
+        reportPath: string;
+        status: string;
+        revision: number;
+    };
     delivery?: JobDelivery;
     repairCycles: number;
     nextAction: NextAction;
@@ -173,6 +185,12 @@ export declare function jobDir(id: string): string;
 export declare function jobFile(id: string): string;
 /** 某闸门之前尚未通过/批准的闸门（用于顺序守卫与 UI 禁用提示）。 */
 export declare function gatePrerequisites(job: Job, gateId: GateId): GateId[];
+/** 内置模板包 Job：templateId 是 builtin-*（或显式 templateSource=builtin）。 */
+export declare function isBuiltinPackJob(job: Job): boolean;
+/** 用户模板包 Job：brief.templateSource='custom'（vi_build 宿主生成路径）。 */
+export declare function isUserPackJob(job: Job): boolean;
+/** 模板包快速模式（内置或用户包）：G3 通过后宿主代批 G4/G5（用户经 Brief.fastMode 授权）。 */
+export declare function isFastModeJob(job: Job): boolean;
 export declare function loadJob(id: string): Job | null;
 export declare function saveJob(job: Job): Job;
 export declare function listJobs(): Job[];

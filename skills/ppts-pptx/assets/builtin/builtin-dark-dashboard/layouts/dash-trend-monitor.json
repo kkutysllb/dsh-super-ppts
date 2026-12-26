@@ -1,0 +1,165 @@
+{
+  "schema": "ppts-layout/1.0",
+  "id": "dash-trend-monitor",
+  "family": "chart",
+  "variant_id": "dash-trend-monitor",
+  "title": "实时趋势监控",
+  "goals": [
+    "trend",
+    "chart",
+    "monitor",
+    "realtime",
+    "趋势",
+    "走势",
+    "监控",
+    "实时"
+  ],
+  "density": "high",
+  "header": true,
+  "slots": {
+    "chart": {
+      "type": "object",
+      "desc": "原生趋势图",
+      "fields": {
+        "chart_type": {
+          "type": "string",
+          "max_chars": 20
+        },
+        "categories": {
+          "type": "array",
+          "min": 3,
+          "max": 8,
+          "item": {
+            "type": "string",
+            "max_chars": 8
+          }
+        },
+        "series": {
+          "type": "array",
+          "min": 1,
+          "max": 2,
+          "item": {
+            "name": {
+              "type": "string",
+              "max_chars": 10
+            },
+            "values": {
+              "type": "array",
+              "min": 3,
+              "max": 8
+            }
+          }
+        }
+      }
+    },
+    "takeaway": {
+      "type": "string",
+      "max_chars": 18,
+      "desc": "盘面结论"
+    },
+    "points": {
+      "type": "array",
+      "min": 1,
+      "max": 3,
+      "desc": "监控要点",
+      "item": {
+        "type": "string",
+        "max_chars": 22
+      }
+    },
+    "alerts": {
+      "type": "array",
+      "min": 2,
+      "max": 3,
+      "desc": "告警条目",
+      "item": {
+        "type": "string",
+        "max_chars": 28
+      }
+    }
+  },
+  "atoms": [
+    {
+      "id": "chart",
+      "kind": "native_chart",
+      "bind": "slots.chart",
+      "box": [
+        0.8,
+        2.2,
+        7.9,
+        3.55
+      ]
+    },
+    {
+      "id": "alerts",
+      "macro": "bullet",
+      "bind": "slots.alerts",
+      "grid": {
+        "box": [
+          0.8,
+          5.95,
+          11.83,
+          0.9
+        ],
+        "cols": 1,
+        "gap": 0.12,
+        "max_row": 0.42
+      }
+    },
+    {
+      "id": "side.panel",
+      "kind": "shape",
+      "style_ref": "panel.card",
+      "box": [
+        9,
+        2.2,
+        3.63,
+        3.55
+      ],
+      "z": 0
+    },
+    {
+      "id": "side.kicker",
+      "kind": "text",
+      "literal": "监控要点",
+      "style_ref": "kicker",
+      "box": [
+        9.3,
+        2.5,
+        3,
+        0.35
+      ],
+      "z": 1
+    },
+    {
+      "id": "side.takeaway",
+      "kind": "text",
+      "bind": "slots.takeaway",
+      "style_ref": "chart.takeaway",
+      "box": [
+        9.3,
+        2.95,
+        3,
+        1
+      ],
+      "z": 1
+    },
+    {
+      "id": "side.points",
+      "macro": "bullet",
+      "bind": "slots.points",
+      "grid": {
+        "box": [
+          9.3,
+          4.05,
+          3.03,
+          1.5
+        ],
+        "cols": 1,
+        "gap": 0.15,
+        "max_row": 0.65
+      }
+    }
+  ],
+  "fixed_base": "chrome"
+}

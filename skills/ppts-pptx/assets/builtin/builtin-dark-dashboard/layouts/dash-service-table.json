@@ -1,0 +1,94 @@
+{
+  "schema": "ppts-layout/1.0",
+  "id": "dash-service-table",
+  "family": "table",
+  "variant_id": "dash-service-table",
+  "title": "服务健康清单",
+  "goals": [
+    "table",
+    "service",
+    "status",
+    "inventory",
+    "表格",
+    "服务",
+    "清单",
+    "状态"
+  ],
+  "density": "high",
+  "header": true,
+  "slots": {
+    "table": {
+      "type": "object",
+      "desc": "服务清单",
+      "fields": {
+        "columns": {
+          "type": "array",
+          "min": 3,
+          "max": 4,
+          "item": {
+            "type": "string",
+            "max_chars": 8
+          }
+        },
+        "rows": {
+          "type": "array",
+          "min": 3,
+          "max": 4,
+          "item": {
+            "type": "array",
+            "min": 3,
+            "max": 4,
+            "item": {
+              "type": "string",
+              "max_chars": 12
+            }
+          }
+        }
+      }
+    },
+    "advice": {
+      "type": "object",
+      "desc": "处置建议",
+      "fields": {
+        "heading": {
+          "type": "string",
+          "max_chars": 10
+        },
+        "points": {
+          "type": "array",
+          "min": 2,
+          "max": 3,
+          "item": {
+            "type": "string",
+            "max_chars": 24
+          }
+        }
+      }
+    }
+  },
+  "atoms": [
+    {
+      "id": "table",
+      "macro": "table",
+      "bind": "slots.table",
+      "box": [
+        0.8,
+        2.3,
+        7.6,
+        4.4
+      ]
+    },
+    {
+      "id": "advice",
+      "macro": "panel_list",
+      "bind": "slots.advice",
+      "box": [
+        8.7,
+        2.3,
+        3.93,
+        4.4
+      ]
+    }
+  ],
+  "fixed_base": "chrome"
+}

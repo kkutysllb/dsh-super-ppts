@@ -1,0 +1,92 @@
+{
+  "schema": "ppts-layout/1.0",
+  "id": "mkt-funnel-kpis",
+  "family": "metrics",
+  "variant_id": "mkt-funnel-kpis",
+  "title": "投放漏斗四指标 + 渠道要点",
+  "goals": [
+    "funnel",
+    "channels",
+    "conversion",
+    "roi",
+    "漏斗",
+    "投放",
+    "渠道",
+    "转化",
+    "ROI",
+    "指标"
+  ],
+  "density": "medium",
+  "header": true,
+  "slots": {
+    "metrics": {
+      "type": "array",
+      "min": 4,
+      "max": 4,
+      "desc": "漏斗四级指标（曝光→点击→转化→ROI）",
+      "item": {
+        "number": {
+          "type": "string",
+          "max_chars": 9
+        },
+        "label": {
+          "type": "string",
+          "max_chars": 8
+        },
+        "trend": {
+          "type": "string",
+          "max_chars": 8,
+          "optional": true
+        },
+        "trend_up": {
+          "type": "boolean",
+          "optional": true
+        }
+      }
+    },
+    "points": {
+      "type": "array",
+      "min": 2,
+      "max": 4,
+      "desc": "渠道要点",
+      "item": {
+        "type": "string",
+        "max_chars": 22
+      }
+    }
+  },
+  "atoms": [
+    {
+      "id": "kpis",
+      "macro": "kpi_card",
+      "bind": "slots.metrics",
+      "grid": {
+        "box": [
+          0.8,
+          2.3,
+          11.73,
+          2.2
+        ],
+        "cols": 4,
+        "gap": 0.3
+      }
+    },
+    {
+      "id": "points",
+      "macro": "bullet",
+      "bind": "slots.points",
+      "grid": {
+        "box": [
+          0.8,
+          4.9,
+          11.73,
+          1.8
+        ],
+        "cols": 2,
+        "gap": 0.3,
+        "max_row": 0.6
+      }
+    }
+  ],
+  "fixed_base": "chrome"
+}

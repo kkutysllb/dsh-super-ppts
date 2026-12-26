@@ -266,3 +266,329 @@ test('browser: real api() fetches UI session token and sends it on gates.approve
   assert.equal(body.jobId, job.id)
   assert.equal(body.gateId, 'G1')
 })
+
+// ── 内置模板包 2.0（p1-panel）：四维筛选 / 快速模式 / vi_build 报告区 ──
+
+const PACK_A = {
+  id: 'pack-a', name: 'PackA', description: '季度经营汇报',
+  scenario: '季度经营汇报', tags: ['互联网', '暗色科技'], accent: '#2b5cff', dark_mode: true,
+  // 宿主实际形状（p1-host 接线）：深浅色 / 引擎 / 版式都在 pack 里
+  pack: {
+    darkMode: true, engineMin: '1.0.0b11',
+    layouts: [{ id: 'core-kpi', family: 'core', variantId: 'kpi-bar', title: 'KPI 页' }],
+  },
+}
+const PACK_B = {
+  id: 'pack-b', name: 'PackB', description: '教学课件',
+  scenario: '教学课件', tags: ['教育', '简约手写'], accent: '#e0455a', dark_mode: false,
+  engine: { min: '1.0.0b11' }, layouts: [],
+}
+
+async function pickerCards() {
+  return page.evaluate(() => Array.from(document.querySelectorAll('.sp-tpl-card')).map(card => ({
+    badges: Array.from(card.querySelectorAll('.sp-tpl-badge')).map(badge => badge.textContent),
+    text: card.textContent,
+  })))
+}
+
+async function selectDim(dim, value) {
+  await page.evaluate(({ dim, value }) => {
+    const select = document.querySelector('.sp-tpl-dim-select[data-dim="' + dim + '"]')
+    if (!select) throw new Error('dim select missing: ' + dim)
+    const setter = Object.getOwnPropertyDescriptor(window.HTMLSelectElement.prototype, 'value').set
+    setter.call(select, value)
+    select.dispatchEvent(new Event('change', { bubbles: true }))
+  }, { dim, value })
+}
+
+test('browser: builtin pack picker filters by industry/style/color and shows badges', { skip }, async () => {
+  await openHarness()
+  await page.evaluate(({ a, b }) => window.__harness.renderPicker([a, b], []), { a: PACK_A, b: PACK_B })
+  await page.waitForFunction(() => document.querySelectorAll('.sp-tpl-card').length === 2)
+
+  // 卡片：深浅色 / 引擎版本 / 版式数量徽标
+  let cards = await pickerCards()
+  // harness 的 t 是键回显 stub（不做字典查找）：徽标只断言种类与顺序
+  assert.deepEqual(cards[0].badges, ['tplDark', 'tplEngineMin', 'tplLayoutCount'])
+  assert.match(cards[0].text, /previewLayouts/)
+
+  // 行业筛选：互联网 → 只剩 PackA
+  await selectDim('industry', '互联网')
+  await page.waitForFunction(() => document.querySelectorAll('.sp-tpl-card').length === 1)
+  cards = await pickerCards()
+  assert.match(cards[0].text, /PackA/)
+
+  // 风格筛选叠加：简约手写 → 行业+风格交集为空 → 空态 + 清除筛选
+  await selectDim('style', '简约手写')
+  await page.waitForFunction(() => document.body.textContent.includes('tplFilterEmpty'))
+  assert.equal((await pickerCards()).length, 0)
+  await clickButton('tplFilterClear')
+  await page.waitForFunction(() => document.querySelectorAll('.sp-tpl-card').length === 2)
+
+  // 颜色筛选：蓝（accent #2b5cff 色相桶）→ 只剩 PackA；叠加行业后切红 → 交集为空 → 空态
+  await selectDim('color', 'blue')
+  await page.waitForFunction(() => document.querySelectorAll('.sp-tpl-card').length === 1)
+  await selectDim('industry', '互联网')
+  await page.waitForFunction(() => document.querySelectorAll('.sp-tpl-card').length === 1)
+  await selectDim('color', 'red')
+  await page.waitForFunction(() => document.body.textContent.includes('tplFilterEmpty'))
+  await clickButton('tplFilterClear')
+  await page.waitForFunction(() => document.querySelectorAll('.sp-tpl-card').length === 2)
+  // 场景筛选：按场景 → PackB
+  await selectDim('scenario', '教学课件')
+  await page.waitForFunction(() => document.querySelectorAll('.sp-tpl-card').length === 1)
+  cards = await pickerCards()
+  assert.match(cards[0].text, /PackB/)
+})
+
+test('browser: fast mode toggle ships fastMode in the created brief', { skip }, async () => {
+  await openHarness()
+  await page.evaluate(() => {
+    window.fetch = function (url) {
+      function reply(value) { return Promise.resolve({ status: 200, text: () => Promise.resolve(JSON.stringify({ ok: true, value })) }) }
+      if (String(url).indexOf('templates.list') >= 0) return reply({ templates: [], builtinTemplates: [], defaultTemplate: null, prefs: {} })
+      return reply({})
+    }
+    window.__harness.renderNewTask()
+  })
+  await page.waitForFunction(() => document.querySelector('.sp-topic-input') !== null)
+  await page.fill('.sp-topic-input', '快速模式主题')
+  await page.click('.sp-fast-mode')
+  const pressed = await page.evaluate(() => document.querySelector('.sp-fast-mode').getAttribute('aria-pressed'))
+  assert.equal(pressed, 'true')
+  await clickButton('startTask')
+  await page.waitForFunction(() => (window.__createdInputs || []).length === 1)
+  const on = await page.evaluate(() => window.__createdInputs[0].brief)
+  assert.equal(on.fastMode, true)
+
+  // 默认关闭：不带 fastMode 键
+  await openHarness()
+  await page.evaluate(() => {
+    window.fetch = function (url) {
+      function reply(value) { return Promise.resolve({ status: 200, text: () => Promise.resolve(JSON.stringify({ ok: true, value })) }) }
+      if (String(url).indexOf('templates.list') >= 0) return reply({ templates: [], builtinTemplates: [], defaultTemplate: null, prefs: {} })
+      return reply({})
+    }
+    window.__harness.renderNewTask()
+  })
+  await page.waitForFunction(() => document.querySelector('.sp-topic-input') !== null)
+  await page.fill('.sp-topic-input', '普通主题')
+  await clickButton('startTask')
+  await page.waitForFunction(() => (window.__createdInputs || []).length === 1)
+  const off = await page.evaluate(() => window.__createdInputs[0].brief)
+  assert.equal('fastMode' in off, false)
+})
+
+const REPORT_FIXTURE = {
+  status: 'PASS_WITH_WARNINGS',
+  pages: [
+    { index: 1, page_role: 'cover', layout_id: 'framework-cover', variant_id: 'cover-a', reason: '封面定调' },
+    { index: 2, page_role: 'content', layout_id: 'core-kpi', variant_id: 'kpi-bar',
+      issues: [{ code: 'CHARS_OVER', slot: 'body', message: '正文超预算', fix: '精简到 90 字内' }] },
+  ],
+  budget_issues: [{ code: 'WIDTH_OVER', slot: 'title', message: '标题溢出', fix: '缩短标题', page: 2 }],
+  structural: {
+    status: 'PASS_WITH_WARNINGS', slide_count: 5, editable_ratio: 0.98,
+    fatal: [{ slide: 3, kind: 'no-text', message: '空文本页', fix: '补正文' }],
+    warnings: [{ slide: 4, kind: 'small-font', message: '10pt 过小' }],
+  },
+}
+
+test('browser: job detail renders vi_build report pages, budget and structural blocks', { skip }, async () => {
+  await openHarness()
+  const job = Object.assign(advanceToG1(newJob().id), { report: REPORT_FIXTURE })
+  await page.evaluate((j) => window.__harness.renderDetail(j), job)
+  await page.waitForFunction(() => document.body.textContent.includes('jobReportTitle'))
+  const body = await page.evaluate(() => document.body.textContent)
+  // 逐页版式：layout / variant / 逐页 issues
+  assert.match(body, /framework-cover/)
+  assert.match(body, /core-kpi/)
+  assert.match(body, /kpi-bar/)
+  assert.match(body, /CHARS_OVER/)
+  // 预算问题与结构体检
+  assert.match(body, /WIDTH_OVER/)
+  assert.match(body, /PASS_WITH_WARNINGS/)
+  assert.match(body, /0.98/)
+  assert.match(body, /no-text/)
+  assert.match(body, /small-font/)
+})
+
+test('browser: job detail degrades gracefully when the build report is missing', { skip }, async () => {
+  await openHarness()
+  const job = advanceToG1(newJob().id)
+  await page.evaluate((j) => window.__harness.renderDetail(j), job)
+  await page.waitForFunction(() => document.body.textContent.includes('jobReportTitle'))
+  const body = await page.evaluate(() => document.body.textContent)
+  assert.match(body, /jobReportEmpty/)
+  assert.doesNotMatch(body, /jobActionFailed/)
+})
+
+// ── 用户模板包 v2.3.1（panel-review）：选择器 / 复制 / 转换 / 审校 / 设置页 ──
+
+const USER_PACK = {
+  id: 'up-abc123', name: '我的品牌包', description: '公司品牌风格', scenario: '经营汇报', tags: ['品牌'],
+  accent: '#2b5cff', darkMode: true, kind: 'copy', copiedFrom: 'builtin-exec-review-light', source: 'custom',
+  frameworkRoles: ['cover', 'closing'], layoutCount: 22, createdAt: '2026-12-26T00:00:00Z',
+}
+
+const REVIEW = {
+  ok: true,
+  pack: { id: 'up-abc123', name: '我的品牌包', description: '公司品牌风格', accent: '#2b5cff', darkMode: true,
+    kind: 'copy', copiedFrom: 'builtin-exec-review-light', layouts: 22, frameworkRoles: ['cover'] },
+  palette: { background: '#ffffff', surface: '#f5f5f5', ink: '#111111', muted: '#666666', border: '#dddddd',
+    accent: '#2b5cff', 'accent-text': '#ffffff', on_primary: '#ffffff', success: '#2f9e6e', warning: '#e0a030', danger: '#e5484d' },
+  typography: { heading: 'Source Han Serif', body: 'Source Han Sans', cjkFallback: 'PingFang SC' },
+  header: [{ name: 'kicker', maxChars: 30, optional: true }, { name: 'title', maxChars: 28, optional: false }],
+  locks: ['colors.background'],
+  lockFields: ['colors.background', 'typography', 'colors.accent'],
+  framework: [
+    { role: 'cover', referenceSlide: 1, thumb: '/super-ppts/user-packs/thumb/up-abc123/framework-cover.jpg',
+      slots: [{ id: 'cover.title', name: 'title', shapeIndex: 5, objectId: 'fw:cover:title', maxChars: 41,
+        required: true, fontSize: 40, bounds: {}, placeholder: '原页文字前 60 字' }] },
+  ],
+  contentSlotsTotal: 3,
+  contrast: { ok: true, min: 4.5, ratios: { 'ink/bg': 13.2, 'muted/bg': 5.5, 'on_primary/accent': 10.2 } },
+  thumbBase: '/super-ppts/user-packs/thumb/up-abc123',
+  editable: { paletteKeys: ['background', 'ink', 'accent'], lockFields: ['colors.background', 'typography', 'colors.accent'] },
+}
+
+async function setReactInput(selector, value) {
+  await page.evaluate(({ selector, value }) => {
+    const input = document.querySelector(selector)
+    if (!input) throw new Error('input not found: ' + selector)
+    const setter = Object.getOwnPropertyDescriptor(window.HTMLInputElement.prototype, 'value').set
+    setter.call(input, value)
+    input.dispatchEvent(new Event('input', { bubbles: true }))
+  }, { selector, value })
+}
+
+test('browser: picker shows user packs in my-templates group and picks source custom', { skip }, async () => {
+  await openHarness()
+  await page.evaluate(({ a, pack }) => window.__harness.renderPickerEx([a], [], [pack]), { a: PACK_A, pack: USER_PACK })
+  await page.waitForFunction(() => document.querySelectorAll('.sp-tpl-card').length === 2)
+  const cards = await pickerCards()
+  const packCard = cards.find(card => card.text.includes('packSourceCustom'))
+  assert.ok(packCard, 'user pack card should carry the custom-pack source badge')
+  const thumbSrc = await page.evaluate(() => {
+    const badge = Array.from(document.querySelectorAll('.sp-tpl-source')).find(item => item.textContent === 'packSourceCustom')
+    const card = badge.closest('.sp-tpl-card')
+    const img = card.querySelector('.sp-tpl-thumb-img')
+    return img ? img.getAttribute('src') : null
+  })
+  assert.ok(thumbSrc && thumbSrc.includes('/super-ppts/user-packs/thumb/up-abc123/framework-cover.jpg'))
+  // 搜索命中标签（tags 含「品牌」）
+  await page.fill('.sp-tpl-search', '品牌')
+  await page.waitForFunction(() => document.querySelectorAll('.sp-tpl-card').length === 1)
+  await page.fill('.sp-tpl-search', '')
+  await page.waitForFunction(() => document.querySelectorAll('.sp-tpl-card').length === 2)
+  // 点击使用 → onPick 收到 source:'custom'
+  await page.evaluate(() => {
+    const badge = Array.from(document.querySelectorAll('.sp-tpl-source')).find(item => item.textContent === 'packSourceCustom')
+    badge.closest('.sp-tpl-card').querySelector('.sp-tpl-use').click()
+  })
+  const picked = await page.evaluate(() => window.__picked)
+  assert.equal(picked.id, 'up-abc123')
+  assert.equal(picked.source, 'custom')
+})
+
+test('browser: builtin card copy-as-custom calls packs.copyBuiltin', { skip }, async () => {
+  await openHarness()
+  await page.evaluate((a) => {
+    window.__apiCalls = []
+    window.fetch = function (url, init) {
+      const method = String(url).split('/api/')[1] || String(url)
+      window.__apiCalls.push({ method, body: init && init.body ? JSON.parse(init.body) : {} })
+      const value = { review: { pack: { id: 'copy-pack-1', name: 'PackA 副本', kind: 'copy' } } }
+      return Promise.resolve({ status: 200, text: () => Promise.resolve(JSON.stringify({ ok: true, value })) })
+    }
+    window.__harness.renderPickerEx([a], [], [])
+  }, PACK_A)
+  await page.waitForFunction(() => document.querySelectorAll('.sp-tpl-card').length === 1)
+  await page.click('.sp-tpl-copy')
+  await page.waitForFunction(() => window.__apiCalls.some(call => call.method === 'packs.copyBuiltin'), null, { timeout: 3000 })
+  const call = await page.evaluate(() => window.__apiCalls.find(item => item.method === 'packs.copyBuiltin'))
+  assert.equal(call.body.builtinId, 'pack-a')
+  // 成功提示出现
+  await page.waitForFunction(() => document.body.textContent.includes('packCopied'))
+})
+
+test('browser: settings upload row convert-to-pack opens the review view', { skip }, async () => {
+  await openHarness()
+  await page.evaluate(({ a, review }) => {
+    window.__templatesList = {
+      templates: [{ id: 'tpl-up', name: '上传模板', description: '', size: 1024, uploadedAt: '2026-12-26T00:00:00Z' }],
+      builtinTemplates: [a], userPacks: [], defaultTemplate: null, prefs: {},
+    }
+    window.__apiResponder = function (method) {
+      if (method === 'packs.fromTemplate') return { review, packs: [] }
+      return undefined
+    }
+    window.__harness.renderSettings()
+  }, { a: PACK_A, review: REVIEW })
+  await page.waitForFunction(() => document.querySelector('.sp-tpl-convert') !== null)
+  await page.click('.sp-tpl-convert')
+  await page.waitForFunction(() => document.querySelector('.sp-pack-review') !== null, null, { timeout: 3000 })
+  await page.waitForFunction(() => window.__apiCalls.some(call => call.method === 'packs.fromTemplate'), null, { timeout: 3000 })
+  const call = await page.evaluate(() => window.__apiCalls.find(item => item.method === 'packs.fromTemplate'))
+  assert.equal(call.body.templateId, 'tpl-up')
+  const state = await page.evaluate(() => ({
+    palette: document.querySelector('[data-palette-key="accent"]') !== null,
+    slot: document.querySelector('[data-slot-id="cover.title"][data-slot-field="name"]') !== null,
+    lock: document.querySelector('[data-lock="colors.background"]') !== null,
+    frameImg: (document.querySelector('.sp-pack-frame-img') || {}).src || '',
+    name: (document.querySelector('.sp-pack-name-input') || {}).value || '',
+  }))
+  assert.equal(state.palette, true)
+  assert.equal(state.slot, true)
+  assert.equal(state.lock, true)
+  assert.ok(state.frameImg.includes('/super-ppts/user-packs/thumb/up-abc123/framework-cover.jpg'))
+  assert.equal(state.name, '我的品牌包')
+})
+
+test('browser: review view saves changed palette/slots/locks via packs.patch and verifies', { skip }, async () => {
+  await openHarness()
+  await page.evaluate((review) => window.__harness.renderReview(review), REVIEW)
+  await page.waitForFunction(() => document.querySelector('.sp-pack-review') !== null)
+  // 改动：槽位名 / 字符上限 / 必填取消 / accent 颜色 / 勾选 colors.accent 锁
+  await setReactInput('[data-slot-id="cover.title"][data-slot-field="name"]', 'heading')
+  await setReactInput('[data-slot-id="cover.title"][data-slot-field="maxChars"]', '30')
+  await page.click('[data-slot-id="cover.title"][data-slot-field="required"]')
+  await setReactInput('[data-palette-key="accent"]', '#112233')
+  await page.click('[data-lock="colors.accent"]')
+  await clickButton('save')
+  await page.waitForFunction(() => window.__apiCalls.some(call => call.method === 'packs.patch'), null, { timeout: 3000 })
+  const patchCall = await page.evaluate(() => window.__apiCalls.find(item => item.method === 'packs.patch'))
+  assert.equal(patchCall.body.id, 'up-abc123')
+  assert.deepEqual(patchCall.body.patch.locks, ['colors.background', 'colors.accent'])
+  assert.equal(patchCall.body.patch.palette.accent, '#112233')
+  assert.equal(patchCall.body.patch.slots.length, 1)
+  assert.equal(patchCall.body.patch.slots[0].id, 'cover.title')
+  assert.equal(patchCall.body.patch.slots[0].name, 'heading')
+  assert.equal(patchCall.body.patch.slots[0].maxChars, 30)
+  assert.equal(patchCall.body.patch.slots[0].required, false)
+  // 校验：packs.verify + 结果展示
+  await page.waitForFunction(() => {
+    const button = document.querySelector('.sp-pack-verify')
+    return button !== null && button.disabled === false
+  }, null, { timeout: 3000 })
+  await clickButton('packVerifyBtn')
+  await page.waitForFunction(() => window.__apiCalls.some(call => call.method === 'packs.verify'), null, { timeout: 3000 })
+  await page.waitForFunction(() => document.body.textContent.includes('packVerifyFormat'))
+})
+
+test('browser: settings pack list renders and delete calls packs.delete', { skip }, async () => {
+  await openHarness()
+  await page.evaluate(({ a, pack }) => {
+    window.__templatesList = { templates: [], builtinTemplates: [a], userPacks: [pack], defaultTemplate: null, prefs: {} }
+    window.__harness.renderSettings()
+  }, { a: PACK_A, pack: USER_PACK })
+  await page.waitForFunction(() => document.querySelector('.sp-pack-review-btn') !== null)
+  const body = await page.evaluate(() => document.body.textContent)
+  assert.match(body, /我的品牌包/)
+  assert.match(body, /packKindCopy/)
+  page.once('dialog', dialog => dialog.accept())
+  await page.click('.sp-pack-delete-btn')
+  await page.waitForFunction(() => window.__apiCalls.some(call => call.method === 'packs.delete'), null, { timeout: 3000 })
+  const call = await page.evaluate(() => window.__apiCalls.find(item => item.method === 'packs.delete'))
+  assert.equal(call.body.id, 'up-abc123')
+})

@@ -1,0 +1,81 @@
+{
+  "id": "builtin-ecommerce-tech",
+  "name": "电商大促复盘 · 科技行业",
+  "description": "深紫底橙黄的大促氛围风，适合电商运营与大促复盘。（科技行业）",
+  "scenario": "科技 · 电商运营 / 大促复盘",
+  "tags": [
+    "电商",
+    "数据",
+    "节奏",
+    "科技"
+  ],
+  "accent": "#22D3EE",
+  "dark_mode": true,
+  "framework_roles": [
+    "cover",
+    "section",
+    "closing"
+  ],
+  "layouts": [
+    "agenda-2col",
+    "agenda-rows",
+    "bullets-1col",
+    "bullets-2col",
+    "cards-3",
+    "cards-4",
+    "chart-takeaway",
+    "compare-2",
+    "ec-funnel-chart",
+    "ec-gmv-hero",
+    "ec-phase-timeline",
+    "image-right",
+    "kpi-hero-2",
+    "kpi-row-3",
+    "matrix-2x2",
+    "process-h-4",
+    "process-h-5",
+    "quote-center",
+    "statement-center",
+    "table-4x3",
+    "team-3",
+    "timeline-h"
+  ],
+  "families": [
+    "agenda",
+    "bullets",
+    "cards",
+    "chart",
+    "compare",
+    "image-text",
+    "matrix",
+    "metrics",
+    "process",
+    "quote",
+    "statement",
+    "table",
+    "team",
+    "timeline"
+  ],
+  "narratives": {
+    "campaign-review": {
+      "title": "双 11 大促复盘",
+      "pages": [
+        "cover",
+        "agenda",
+        "metrics",
+        "chart",
+        "timeline",
+        "compare",
+        "statement",
+        "closing"
+      ]
+    }
+  },
+  "sample_pages": 25,
+  "engine": {
+    "version": "1.0.0b11",
+    "min": "1.0.0b11"
+  },
+  "variantOf": "builtin-ecommerce",
+  "variantKind": "industry"
+}

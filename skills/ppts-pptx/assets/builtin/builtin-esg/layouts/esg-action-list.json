@@ -1,0 +1,10 @@
+{
+  "schema": "ppts-layout/1.0", "id": "esg-action-list", "family": "bullets", "variant_id": "esg-action-list",
+  "title": "绿色举措清单（双栏）",
+  "goals": ["action", "initiative", "举措", "行动", "清单", "绿色"],
+  "density": "high", "header": true, "valign": "top",
+  "slots": {"items": {"type": "array", "min": 4, "max": 6, "desc": "举措条目",
+    "item": {"heading": {"type": "string", "max_chars": 10}, "body": {"type": "string", "max_chars": 26}}}},
+  "atoms": [{"id": "items", "macro": "bullet", "bind": "slots.items",
+    "grid": {"box": [0.8, 2.3, 11.73, 4.4], "cols": 2, "gap": 0.28}, "max_row": 1.0}],
+  "fixed_base": "chrome"}

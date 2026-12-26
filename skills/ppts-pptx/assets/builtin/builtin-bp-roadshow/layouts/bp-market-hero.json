@@ -1,0 +1,112 @@
+{
+  "schema": "ppts-layout/1.0",
+  "id": "bp-market-hero",
+  "family": "metrics",
+  "variant_id": "bp-market-hero",
+  "title": "市场机会双大数字 + 为什么是现在",
+  "goals": [
+    "market",
+    "tam",
+    "opportunity",
+    "market-size",
+    "市场",
+    "机会",
+    "规模",
+    "赛道",
+    "天花板"
+  ],
+  "density": "medium",
+  "header": true,
+  "slots": {
+    "markets": {
+      "type": "array",
+      "min": 2,
+      "max": 2,
+      "desc": "市场大数字（如 TAM / SOM）",
+      "item": {
+        "number": {
+          "type": "string",
+          "max_chars": 9
+        },
+        "label": {
+          "type": "string",
+          "max_chars": 12
+        },
+        "trend": {
+          "type": "string",
+          "max_chars": 10,
+          "optional": true
+        },
+        "trend_up": {
+          "type": "boolean",
+          "optional": true
+        }
+      }
+    },
+    "why_now": {
+      "type": "object",
+      "desc": "为什么是现在",
+      "fields": {
+        "heading": {
+          "type": "string",
+          "max_chars": 10
+        },
+        "points": {
+          "type": "array",
+          "min": 2,
+          "max": 3,
+          "item": {
+            "type": "string",
+            "max_chars": 24
+          }
+        }
+      }
+    }
+  },
+  "atoms": [
+    {
+      "id": "markets",
+      "macro": "kpi_card",
+      "bind": "slots.markets",
+      "grid": {
+        "box": [
+          0.8,
+          2.3,
+          11.73,
+          2.3
+        ],
+        "cols": 2,
+        "gap": 0.4
+      }
+    },
+    {
+      "id": "why_now.heading",
+      "kind": "text",
+      "bind": "slots.why_now.heading",
+      "style_ref": "card.heading",
+      "box": [
+        0.8,
+        4.8,
+        6.0,
+        0.42
+      ]
+    },
+    {
+      "id": "why_now.points",
+      "macro": "bullet",
+      "bind": "slots.why_now.points",
+      "grid": {
+        "box": [
+          0.8,
+          5.3,
+          11.73,
+          1.5
+        ],
+        "cols": 3,
+        "gap": 0.3,
+        "max_row": 0.6
+      }
+    }
+  ],
+  "fixed_base": "chrome"
+}

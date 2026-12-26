@@ -1,0 +1,13 @@
+{
+  "schema": "ppts-layout/1.0", "id": "esg-green-kpi", "family": "metrics", "variant_id": "esg-green-kpi",
+  "title": "环境三指标 + 结论句",
+  "goals": ["carbon", "green", "environment", "减碳", "绿电", "环境", "排放"],
+  "density": "low", "header": true, "valign": "middle",
+  "slots": {"items": {"type": "array", "min": 3, "max": 3, "desc": "环境 KPI",
+    "item": {"number": {"type": "string", "max_chars": 9}, "label": {"type": "string", "max_chars": 12}, "trend": {"type": "string", "max_chars": 8, "optional": true}, "trend_up": {"type": "boolean", "optional": true}}},
+  "takeaway": {"type": "string", "max_chars": 24, "desc": "结论句"},
+  "sub": {"type": "string", "max_chars": 26, "optional": true, "desc": "结论补充"}},
+  "atoms": [
+    {"id": "kpis", "macro": "kpi_card", "bind": "slots.items", "grid": {"box": [0.8, 2.3, 11.73, 2.6], "cols": 3, "gap": 0.3}},
+    {"id": "takeaway", "macro": "statement", "bind": "slots.takeaway", "sub_bind": "slots.sub", "box": [0.8, 5.2, 11.73, 1.7]}],
+  "fixed_base": "chrome"}

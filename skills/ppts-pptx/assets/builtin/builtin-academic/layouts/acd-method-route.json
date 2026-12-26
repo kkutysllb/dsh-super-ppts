@@ -1,0 +1,73 @@
+{
+  "schema": "ppts-layout/1.0",
+  "fixed_base": "chrome",
+  "id": "acd-method-route",
+  "family": "process",
+  "variant_id": "acd-method-route",
+  "title": "研究问题 + 方法路线四步",
+  "goals": [
+    "method",
+    "research",
+    "route",
+    "process",
+    "研究方法",
+    "技术路线",
+    "步骤",
+    "思路"
+  ],
+  "density": "medium",
+  "header": true,
+  "slots": {
+    "question": {
+      "type": "string",
+      "max_chars": 20,
+      "desc": "核心研究问题"
+    },
+    "steps": {
+      "type": "array",
+      "min": 3,
+      "max": 4,
+      "desc": "方法路线",
+      "item": {
+        "title": {
+          "type": "string",
+          "max_chars": 8
+        },
+        "body": {
+          "type": "string",
+          "max_chars": 18,
+          "optional": true
+        }
+      }
+    }
+  },
+  "atoms": [
+    {
+      "id": "question",
+      "macro": "statement",
+      "bind": "slots.question",
+      "box": [
+        0.8,
+        2.2,
+        11.73,
+        1.1
+      ]
+    },
+    {
+      "id": "steps",
+      "macro": "step",
+      "bind": "slots.steps",
+      "arrows": true,
+      "grid": {
+        "box": [
+          0.8,
+          3.7,
+          11.73,
+          3
+        ],
+        "cols": 4,
+        "gap": 0.5
+      }
+    }
+  ]
+}

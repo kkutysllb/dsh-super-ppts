@@ -1,0 +1,21 @@
+{
+  "schema": "ppts-layout/1.0",
+  "id": "table-4x3",
+  "family": "table",
+  "variant_id": "table-4x3",
+  "title": "表格（≤4 列 × ≤4 行）",
+  "goals": ["table", "schedule", "budget", "pricing", "排期", "预算", "报价", "表格", "清单"],
+  "density": "high",
+  "header": true,
+  "slots": {
+    "table": {"type": "object", "desc": "表格数据",
+      "fields": {
+        "columns": {"type": "array", "min": 2, "max": 4, "item": {"type": "string", "max_chars": 8}},
+        "rows": {"type": "array", "min": 2, "max": 4, "item": {"type": "array", "min": 2, "max": 4, "item": {"type": "string", "max_chars": 14}}}
+      }}
+  },
+  "atoms": [
+    {"id": "table", "macro": "table", "bind": "slots.table", "box": [0.8, 2.3, 11.73, 4.0]}
+  ],
+  "fixed_base": "chrome"
+}

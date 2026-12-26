@@ -1,0 +1,94 @@
+{
+  "id": "builtin-minimal-manufacturing",
+  "name": "极简主义 · 制造行业",
+  "description": "纯白底黑字、单点强调、大量留白，适合设计与品牌调性表达。（制造行业）",
+  "scenario": "制造 · 设计 / 品牌调性",
+  "tags": [
+    "极简",
+    "留白",
+    "现代",
+    "制造"
+  ],
+  "accent": "#F59E0B",
+  "dark_mode": true,
+  "framework_roles": [
+    "cover",
+    "section",
+    "closing"
+  ],
+  "layouts": [
+    "agenda-2col",
+    "agenda-rows",
+    "bullets-1col",
+    "bullets-2col",
+    "cards-3",
+    "cards-4",
+    "chart-takeaway",
+    "compare-2",
+    "image-right",
+    "kpi-hero-2",
+    "kpi-row-3",
+    "matrix-2x2",
+    "min-principles-3",
+    "min-quote-less",
+    "min-statement-solo",
+    "process-h-4",
+    "process-h-5",
+    "quote-center",
+    "statement-center",
+    "table-4x3",
+    "team-3",
+    "timeline-h"
+  ],
+  "families": [
+    "agenda",
+    "bullets",
+    "cards",
+    "chart",
+    "compare",
+    "image-text",
+    "matrix",
+    "metrics",
+    "process",
+    "quote",
+    "statement",
+    "table",
+    "team",
+    "timeline"
+  ],
+  "narratives": {
+    "design-principles": {
+      "title": "设计三原则",
+      "pages": [
+        "cover",
+        "statement",
+        "cards",
+        "bullets",
+        "image-text",
+        "quote",
+        "statement",
+        "closing"
+      ]
+    },
+    "brand-tonality": {
+      "title": "品牌调性提案",
+      "pages": [
+        "cover",
+        "agenda",
+        "metrics",
+        "chart",
+        "compare",
+        "image-text",
+        "statement",
+        "closing"
+      ]
+    }
+  },
+  "sample_pages": 25,
+  "engine": {
+    "version": "1.0.0b11",
+    "min": "1.0.0b11"
+  },
+  "variantOf": "builtin-minimal",
+  "variantKind": "industry"
+}

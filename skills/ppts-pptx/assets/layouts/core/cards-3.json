@@ -1,0 +1,19 @@
+{
+  "schema": "ppts-layout/1.0",
+  "id": "cards-3",
+  "family": "cards",
+  "variant_id": "cards-3",
+  "title": "三张要点卡",
+  "goals": ["features", "pillars", "aspects", "capabilities", "亮点", "特性", "支柱", "维度"],
+  "density": "medium",
+  "header": true,
+  "valign": "middle",
+  "slots": {
+    "items": {"type": "array", "min": 2, "max": 3, "desc": "卡片",
+      "item": {"heading": {"type": "string", "max_chars": 10}, "body": {"type": "string", "max_chars": 40}, "number": {"type": "string", "max_chars": 3, "optional": true}}}
+  },
+  "atoms": [
+    {"id": "cards", "macro": "card", "bind": "slots.items", "grid": {"box": [0.8, 2.3, 11.73, 3.7], "cols": 3, "gap": 0.3}}
+  ],
+  "fixed_base": "chrome"
+}

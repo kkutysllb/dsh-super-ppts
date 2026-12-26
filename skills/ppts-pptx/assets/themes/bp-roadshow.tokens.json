@@ -1,0 +1,463 @@
+{
+  "id": "builtin-bp-roadshow",
+  "name": "融资路演",
+  "description": "深紫底金字，数据冲击力强，适合融资路演与商业计划展示。",
+  "scenario": "融资路演 / 商业计划",
+  "tags": [
+    "商务",
+    "增长",
+    "深色"
+  ],
+  "accent": "#D4A24E",
+  "dark_mode": true,
+  "palette": {
+    "primary": "#D4A24E",
+    "accent": "#D4A24E",
+    "accent_text": "#EDC87E",
+    "on_primary": "#1A122E",
+    "bg": "#241A3E",
+    "surface": "#2F2450",
+    "ink": "#FFFFFF",
+    "muted": "#B9AEDB",
+    "border": "#453868"
+  },
+  "semantic_roles": {
+    "data-series-2": "#7DD3FC",
+    "data-series-3": "#F0ABFC",
+    "data-series-4": "#86EFAC",
+    "data-series-5": "#FDA4AF",
+    "data-series-6": "#FDBA74",
+    "success": "#5BD9A0",
+    "warning": "#FFB020",
+    "danger": "#FF8C8C"
+  },
+  "typography": {
+    "platform_font": true
+  },
+  "type_scale": {
+    "display": 40,
+    "title": 28,
+    "subtitle": 18,
+    "heading": 16,
+    "body": 14,
+    "caption": 12,
+    "micro": 11
+  },
+  "decoration": {
+    "top_bar": true,
+    "top_bar_height": 0.08,
+    "cover_ghost": true,
+    "card_radius": true,
+    "panel_fill": "surface",
+    "card_outline": false
+  },
+  "layout_variant": {
+    "name": "bp-roadshow",
+    "safe_area": {
+      "left": 0.7,
+      "top": 0.45,
+      "width": 11.93,
+      "height": 6.55
+    },
+    "content_top": 2.2,
+    "header": {
+      "atoms": [
+        {
+          "id": "kicker",
+          "kind": "text",
+          "bind": "slots.kicker",
+          "style_ref": "kicker",
+          "box": [
+            0.8,
+            0.55,
+            11.7,
+            0.4
+          ],
+          "optional": true
+        },
+        {
+          "id": "title",
+          "kind": "text",
+          "bind": "slots.title",
+          "style_ref": "title",
+          "box": [
+            0.8,
+            0.95,
+            11.7,
+            0.85
+          ]
+        },
+        {
+          "id": "title.rule",
+          "kind": "rect",
+          "style_ref": "rule.accent",
+          "box": [
+            0.8,
+            1.84,
+            0.6,
+            0.05
+          ]
+        }
+      ],
+      "slots": {
+        "kicker": {
+          "type": "string",
+          "max_chars": 30,
+          "optional": true,
+          "desc": "页眉小标签"
+        },
+        "title": {
+          "type": "string",
+          "max_chars": 28,
+          "desc": "结论式标题（一句话说清本页主张）"
+        }
+      }
+    }
+  },
+  "framework": {
+    "pages": [
+      {
+        "role": "cover",
+        "slots": [
+          {
+            "id": "kicker",
+            "box": [
+              0.8,
+              1.55,
+              9.5,
+              0.45
+            ],
+            "size": 12,
+            "cap": 30,
+            "optional": true
+          },
+          {
+            "id": "title",
+            "box": [
+              0.8,
+              2.05,
+              11.7,
+              1.7
+            ],
+            "size": 40,
+            "lines": 2,
+            "cap": 32
+          },
+          {
+            "id": "subtitle",
+            "box": [
+              0.8,
+              4.15,
+              10.5,
+              0.8
+            ],
+            "size": 18,
+            "lines": 2,
+            "cap": 40
+          },
+          {
+            "id": "meta",
+            "box": [
+              0.8,
+              6.55,
+              11.7,
+              0.4
+            ],
+            "size": 12,
+            "cap": 40,
+            "optional": true
+          }
+        ]
+      },
+      {
+        "role": "section",
+        "slots": [
+          {
+            "id": "number",
+            "box": [
+              0.8,
+              1.75,
+              4.5,
+              1.8
+            ],
+            "size": 96,
+            "cap": 3
+          },
+          {
+            "id": "title",
+            "box": [
+              0.8,
+              3.7,
+              11.7,
+              1.3
+            ],
+            "size": 36,
+            "lines": 1,
+            "cap": 22
+          }
+        ]
+      },
+      {
+        "role": "closing",
+        "slots": [
+          {
+            "id": "title",
+            "box": [
+              0.8,
+              2.7,
+              11.73,
+              1.3
+            ],
+            "size": 44,
+            "cap": 16
+          },
+          {
+            "id": "subtitle",
+            "box": [
+              0.8,
+              4.35,
+              11.73,
+              0.7
+            ],
+            "size": 18,
+            "cap": 40,
+            "optional": true
+          }
+        ]
+      }
+    ]
+  },
+  "visual_grammar": {
+    "allowed_atom_kinds": [
+      "text",
+      "multiline_text",
+      "rect",
+      "shape",
+      "native_chart",
+      "code_block",
+      "photo_panel",
+      "image"
+    ],
+    "forbidden_zones": [],
+    "min_font_size": 11
+  },
+  "locks": [
+    {
+      "field": "colors.background",
+      "mode": "template-locked"
+    }
+  ],
+  "narratives": {
+    "bp-roadshow": {
+      "title": "融资路演",
+      "pages": [
+        "cover",
+        "agenda",
+        "metrics",
+        "chart",
+        "compare",
+        "timeline",
+        "team",
+        "closing"
+      ]
+    }
+  },
+  "samples": {
+    "framework": {
+      "cover": {
+        "kicker": "Pre-A 轮融资路演",
+        "title": "企业知识库的下一代入口",
+        "subtitle": "市场规模与增长路径：三年做到行业前三",
+        "meta": "2026 年 12 月 · 机密"
+      },
+      "section": {
+        "number": "01",
+        "title": "市场规模与增长路径"
+      },
+      "closing": {
+        "title": "期待与您同行",
+        "subtitle": "详细财务模型欢迎会后交流"
+      }
+    },
+    "layouts": {
+      "kpi-row-3": {
+        "kicker": "增长引擎",
+        "title": "三个数字说明业务在飞轮上",
+        "items": [
+          {
+            "number": "×6.8",
+            "label": "年增速",
+            "trend": "近两年复合",
+            "trend_up": true
+          },
+          {
+            "number": "86%",
+            "label": "续费率",
+            "trend": "NDR 121%",
+            "trend_up": true
+          },
+          {
+            "number": "×3.2",
+            "label": "LTV/CAC",
+            "trend": "回本 9 个月",
+            "trend_up": true
+          }
+        ],
+        "points": [
+          "大客户占比提升至 45%",
+          "获客成本环比下降 18%"
+        ]
+      },
+      "chart-takeaway": {
+        "kicker": "市场",
+        "title": "目标市场规模五年 ×6.8",
+        "chart": {
+          "chart_type": "bar",
+          "categories": [
+            "2026",
+            "2027",
+            "2028",
+            "2029",
+            "2030"
+          ],
+          "series": [
+            {
+              "name": "市场规模 (亿元)",
+              "values": [
+                42,
+                78,
+                130,
+                205,
+                286
+              ]
+            }
+          ]
+        },
+        "takeaway": "年增速 ×6.8 的结构性机会",
+        "points": [
+          "政策驱动渗透率提升",
+          "客单价随 AI 能力上行"
+        ]
+      },
+      "table-4x3": {
+        "kicker": "财务",
+        "title": "三年关键财务指标",
+        "table": {
+          "columns": [
+            "指标",
+            "明年",
+            "后年"
+          ],
+          "rows": [
+            [
+              "营收",
+              "0.8 亿",
+              "2.4 亿"
+            ],
+            [
+              "毛利率",
+              "72%",
+              "78%"
+            ],
+            [
+              "续费率",
+              "86%",
+              "90%"
+            ]
+          ]
+        }
+      },
+      "timeline-h": {
+        "kicker": "里程碑",
+        "title": "资金支持下的三步走",
+        "items": [
+          {
+            "date": "2027",
+            "label": "产品护城河",
+            "body": "多模态检索上线"
+          },
+          {
+            "date": "2028",
+            "label": "规模复制",
+            "body": "行业解决方案 ×3"
+          },
+          {
+            "date": "2029",
+            "label": "盈利拐点",
+            "body": "经营现金流转正"
+          }
+        ]
+      },
+      "bullets-1col": {
+        "kicker": "投资亮点",
+        "title": "为什么是现在",
+        "items": [
+          "企业知识管理预算逆势增长，渗透率不足 15%",
+          "多模态检索技术形成 18 个月领先窗口",
+          "现有客户续费率 86%，验证真实付费意愿"
+        ]
+      },
+      "agenda-2col": {
+        "kicker": "目录",
+        "title": "十分钟讲清楚",
+        "items": [
+          {
+            "heading": "市场",
+            "body": "规模与增速"
+          },
+          {
+            "heading": "产品",
+            "body": "差异化壁垒"
+          },
+          {
+            "heading": "增长",
+            "body": "获客与留存"
+          },
+          {
+            "heading": "融资",
+            "body": "用途与里程碑"
+          }
+        ]
+      },
+      "cards-3": {
+        "kicker": "商业模型",
+        "title": "三层收入结构",
+        "items": [
+          {
+            "number": "01",
+            "heading": "订阅",
+            "body": "按席位年费续费率 86%"
+          },
+          {
+            "number": "02",
+            "heading": "方案",
+            "body": "行业定制，客单 50 万+"
+          },
+          {
+            "number": "03",
+            "heading": "生态",
+            "body": "分成模式，边际成本趋零"
+          }
+        ]
+      },
+      "team-3": {
+        "kicker": "团队",
+        "title": "核心团队",
+        "items": [
+          {
+            "name": "创始人",
+            "role": "连续创业者"
+          },
+          {
+            "name": "CTO",
+            "role": "搜索 10 年"
+          },
+          {
+            "name": "CFO",
+            "role": "两轮并购操盘"
+          }
+        ]
+      }
+    }
+  }
+}

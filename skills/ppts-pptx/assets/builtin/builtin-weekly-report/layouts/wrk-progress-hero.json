@@ -1,0 +1,104 @@
+{
+  "schema": "ppts-layout/1.0",
+  "fixed_base": "chrome",
+  "id": "wrk-progress-hero",
+  "family": "metrics",
+  "variant_id": "wrk-progress-hero",
+  "title": "本周完成率主数字 + 进展要点",
+  "goals": [
+    "progress",
+    "completion",
+    "metrics",
+    "week",
+    "完成率",
+    "进展",
+    "本周",
+    "进度"
+  ],
+  "density": "medium",
+  "header": true,
+  "slots": {
+    "hero": {
+      "type": "object",
+      "desc": "完成率主数字",
+      "fields": {
+        "number": {
+          "type": "string",
+          "max_chars": 4
+        },
+        "label": {
+          "type": "string",
+          "max_chars": 12
+        }
+      }
+    },
+    "points": {
+      "type": "array",
+      "min": 2,
+      "max": 4,
+      "desc": "本周进展要点",
+      "item": {
+        "type": "string",
+        "max_chars": 22
+      }
+    }
+  },
+  "atoms": [
+    {
+      "id": "hero.panel",
+      "kind": "shape",
+      "style_ref": "panel.accent",
+      "box": [
+        0.8,
+        2.25,
+        4.4,
+        4.45
+      ]
+    },
+    {
+      "id": "hero.number",
+      "kind": "text",
+      "bind": "slots.hero.number",
+      "style_ref": "display",
+      "box": [
+        1.15,
+        3.3,
+        3.7,
+        1.1
+      ],
+      "style": {
+        "color": "on_primary"
+      }
+    },
+    {
+      "id": "hero.label",
+      "kind": "text",
+      "bind": "slots.hero.label",
+      "style_ref": "subtitle",
+      "box": [
+        1.15,
+        4.5,
+        3.7,
+        0.5
+      ],
+      "style": {
+        "color": "on_primary"
+      }
+    },
+    {
+      "id": "points",
+      "macro": "bullet",
+      "bind": "slots.points",
+      "grid": {
+        "box": [
+          5.6,
+          2.5,
+          6.8,
+          3.9
+        ],
+        "cols": 1,
+        "gap": 0.25
+      }
+    }
+  ]
+}

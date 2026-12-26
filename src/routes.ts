@@ -24,9 +24,21 @@ import { createHash, randomBytes, timingSafeEqual } from 'node:crypto'
 import { existsSync, mkdirSync, readFileSync, renameSync, statSync } from 'node:fs'
 import { basename, dirname, join } from 'node:path'
 import { packageRoot } from './paths.js'
-import { BUILTIN_TEMPLATES } from './builtin-templates.js'
+import { loadBuiltinTemplates } from './builtin-templates.js'
 import { contractFile, ensureContract, writeUserContract } from './contracts.js'
 import { findUserTemplate } from './tools.js'
+import {
+  UserPackCliError,
+  convertTemplateToUserPack,
+  copyBuiltinToUserPack,
+  deleteUserPack,
+  getUserPackReview,
+  listUserPacks,
+  patchUserPack,
+  resolveUserPackThumbPath,
+  verifyUserPack,
+  type UserPackCliDeps,
+} from './userpacks.js'
 import { runJobQc } from './job-qc.js'
 import {
   JobStoreError,
@@ -104,7 +116,7 @@ export interface PptsRoutesContext {
 /** wire 层可预期失败。 */
 export class PptsRouteError extends Error {
   constructor(
-    readonly code: 'bad-request' | 'not-found' | 'forbidden' | 'method-error' | 'too-large' | 'conflict' | 'internal',
+    readonly code: 'bad-request' | 'not-found' | 'forbidden' | 'method-error' | 'too-large' | 'conflict' | 'environment' | 'internal',
     message: string,
     readonly status = 400,
   ) {
@@ -293,15 +305,55 @@ function optionalString(payload: unknown, key: string): string | undefined {
   return value
 }
 
-/** JSON 操作面：method → handler（templates.* / prefs.* / tasks.* / jobs.*）。 */
-export function buildPptsApiHandlers(options: { uiToken?: string } = {}): Record<string, (payload: unknown) => unknown> {
+/**
+ * 内置模板包缩略图路径解析（纯函数，供路由与测试共用）。
+ * rest 是 builtin-thumb/ 前缀之后的剩余路径段：
+ * - 新形态：<packId>/thumbs/<name>.jpg（模板包 thumbs/，name 白名单 [a-z0-9-]+.jpg，
+ *   正则不含点/斜杠，路径穿越无从构造）；
+ * - 旧形态：<deckId>（assets/builtin-thumbs/<deckId>[-N].jpg，样例 deck）。
+ * 返回绝对路径；白名单不命中返回 null（路由层 404）。
+ */
+export function resolveBuiltinThumbPath(rest: string, page = 1): string | null {
+  const packMatch = /^([a-z0-9-]+)\/thumbs\/([a-z0-9-]+\.jpg)$/.exec(rest)
+  if (packMatch !== null) {
+    const root = join(packageRoot, 'skills', 'ppts-pptx', 'assets', 'builtin')
+    const direct = join(root, packMatch[1], 'thumbs', packMatch[2])
+    if (existsSync(direct)) return direct
+    // 变体包只渲染封面缩略图；版式图与 framework-section/closing 回退到基包（meta.variantOf）。
+    try {
+      const meta = JSON.parse(readFileSync(join(root, packMatch[1], 'meta.json'), 'utf8')) as { variantOf?: unknown }
+      const baseId = typeof meta.variantOf === 'string' && /^[a-z0-9-]+$/.test(meta.variantOf) ? meta.variantOf : null
+      if (baseId !== null) {
+        const fallback = join(root, baseId, 'thumbs', packMatch[2])
+        if (existsSync(fallback)) return fallback
+      }
+    } catch { /* meta 缺失/损坏 → 返回原路径（404 由客户端回退 thumbSvg） */ }
+    return direct
+  }
+  if (!/^[a-z0-9-]+$/.test(rest)) return null
+  if (!Number.isInteger(page) || page < 1 || page > 99) return null
+  return join(packageRoot, 'skills', 'ppts-pptx', 'assets', 'builtin-thumbs', page === 1 ? rest + '.jpg' : rest + '-' + page + '.jpg')
+}
+
+/** 用户包 CLI 错误 → 路由错误（code 透传：bad-request/not-found/conflict/environment）。 */
+function userPackError(error: unknown): Error {
+  if (error instanceof UserPackCliError) {
+    const status = error.code === 'not-found' ? 404 : error.code === 'conflict' ? 409 : error.code === 'bad-request' ? 400 : 500
+    return new PptsRouteError(error.code, error.message, status)
+  }
+  return error instanceof Error ? error : new Error(String(error))
+}
+
+/** JSON 操作面：method → handler（templates.* / packs.* / prefs.* / tasks.* / jobs.*）。 */
+export function buildPptsApiHandlers(options: { uiToken?: string; userPackDeps?: UserPackCliDeps } = {}): Record<string, (payload: unknown) => unknown> {
   const uiToken = options.uiToken ?? ''
+  const userPackDeps: UserPackCliDeps = options.userPackDeps ?? {}
   return {
     /** 页面启动时领取本进程 UI token；仅在 JSON + 信任围栏通道内可用。 */
     'ui.session': () => ({ token: uiToken }),
     // templates.list 附带内置模板元数据：用户模板字段口径不变（向后兼容），
     // builtinTemplates 为新增字段，面板据此分组展示两类来源。
-    'templates.list': () => ({ ...loadRegistry(), builtinTemplates: BUILTIN_TEMPLATES }),
+    'templates.list': () => ({ ...loadRegistry(), builtinTemplates: loadBuiltinTemplates(), userPacks: listUserPacks() }),
     'templates.rename': (payload) => {
       const id = requireString(payload, 'id')
       const name = requireString(payload, 'name')
@@ -470,6 +522,59 @@ export function buildPptsApiHandlers(options: { uiToken?: string } = {}): Record
     'workorders.retry': (payload) => retryWorkOrder(requireString(payload, 'jobId'), requireString(payload, 'workOrderId')),
     'repairs.reset': (payload) => resetRepairCycles(requireString(payload, 'jobId')),
     'qc.run': (payload) => runJobQc(requireString(payload, 'jobId')),
+    /* ── 用户模板包：copy/convert/review/patch/verify/delete ── */
+    'packs.list': () => ({ packs: listUserPacks() }),
+    'packs.get': async (payload) => {
+      try {
+        return { review: await getUserPackReview(requireString(payload, 'id'), userPackDeps) }
+      } catch (error) {
+        throw userPackError(error)
+      }
+    },
+    'packs.copyBuiltin': async (payload) => {
+      try {
+        const review = await copyBuiltinToUserPack(requireString(payload, 'builtinId'), { name: optionalString(payload, 'name') }, userPackDeps)
+        return { review, packs: listUserPacks() }
+      } catch (error) {
+        throw userPackError(error)
+      }
+    },
+    'packs.fromTemplate': async (payload) => {
+      try {
+        const review = await convertTemplateToUserPack(requireString(payload, 'templateId'), { name: optionalString(payload, 'name') }, userPackDeps)
+        return { review, packs: listUserPacks() }
+      } catch (error) {
+        throw userPackError(error)
+      }
+    },
+    'packs.patch': async (payload) => {
+      const patch = (payload as Record<string, unknown> | null)?.patch
+      if (patch === null || typeof patch !== 'object' || Array.isArray(patch)) {
+        throw new PptsRouteError('bad-request', 'missing or invalid "patch"')
+      }
+      try {
+        const review = await patchUserPack(requireString(payload, 'id'), patch, userPackDeps)
+        return { review, packs: listUserPacks() }
+      } catch (error) {
+        throw userPackError(error)
+      }
+    },
+    'packs.verify': async (payload) => {
+      try {
+        return { verify: await verifyUserPack(requireString(payload, 'id'), userPackDeps) }
+      } catch (error) {
+        throw userPackError(error)
+      }
+    },
+    'packs.delete': (payload) => {
+      try {
+        deleteUserPack(requireString(payload, 'id'))
+        return { packs: listUserPacks() }
+      } catch (error) {
+        throw userPackError(error)
+      }
+    },
+
     'contracts.get': async (payload) => {
       const key = requireString(payload, 'id')
       const record = findUserTemplate(key)
@@ -690,10 +795,11 @@ export function registerPptsRoutes(ctx: PptsRoutesContext, options: PptsRoutesOp
     },
   }), 'dsh-super-ppts: template thumbnail route'))
 
-  // 内置模板真缩略图：GET /super-ppts/templates/builtin-thumb/<id>——样例 deck
-  // 首页截图（assets/builtin-thumbs/<id>.jpg，由 scripts/build-builtin-decks.py
-  // 生成并随包分发）。id 白名单（builtin-* 形态 [a-z0-9-]）防路径穿越；真图
-  // 缺失时返回 404，client onError 回落 thumbSvg data URI（设计示意）。
+  // 内置模板真缩略图：GET /super-ppts/templates/builtin-thumb/<path>——
+  // 新形态 <packId>/thumbs/<name>.jpg（模板包 2.0 的 thumbs/，含 framework-cover /
+  // framework-section / framework-closing / <layout-id>）；旧形态 <deckId>[-N].jpg
+  // （样例 deck 首页截图）。白名单解析见 resolveBuiltinThumbPath；真图缺失时
+  // 返回 404，client onError 回落 thumbSvg data URI（设计示意）。
   disposers.push(ctx.effect(() => ctx.webServer.register({
     kind: 'prefix',
     auth: 'required',
@@ -708,20 +814,17 @@ export function registerPptsRoutes(ctx: PptsRoutesContext, options: PptsRoutesOp
         return
       }
       const url = new URL(req.url ?? '/', 'http://dsh.internal')
-      const id = decodeURIComponent(url.pathname.slice('/super-ppts/templates/builtin-thumb/'.length))
-      if (!/^[a-z0-9-]+$/.test(id)) {
-        writeJson(res, 404, { ok: false, error: { code: 'not-found', message: 'thumbnail not found' } })
-        return
-      }
-      // 页码：?page=N（样例 deck 多页浏览；缺省 1 = 卡片封面层）。N 越界即 404，
-      // 文件形态 <id>.jpg（第 1 页）/<id>-N.jpg（N≥2，由 build-builtin-decks.py 渲染）。
+      const rest = decodeURIComponent(url.pathname.slice('/super-ppts/templates/builtin-thumb/'.length))
+      // 页码：?page=N（旧形态样例 deck 多页浏览；缺省 1 = 卡片封面层）。
       const pageRaw = url.searchParams.get('page') ?? '1'
       const page = Number(pageRaw)
-      if (!Number.isInteger(page) || page < 1 || page > 99) {
+      // 白名单解析：新形态 <packId>/thumbs/<name>.jpg / 旧形态 <deckId>[-N].jpg；
+      // 白名单不命中（含路径穿越形态）一律 404，绝不按 rest 拼目录外路径。
+      const file = resolveBuiltinThumbPath(rest, page)
+      if (file === null) {
         writeJson(res, 404, { ok: false, error: { code: 'not-found', message: 'thumbnail not found' } })
         return
       }
-      const file = join(packageRoot, 'skills', 'ppts-pptx', 'assets', 'builtin-thumbs', page === 1 ? `${id}.jpg` : `${id}-${page}.jpg`)
       try {
         if (!existsSync(file)) throw new Error('missing')
         const body = readFileSync(file)
@@ -736,6 +839,44 @@ export function registerPptsRoutes(ctx: PptsRoutesContext, options: PptsRoutesOp
       }
     },
   }), 'dsh-super-ppts: builtin template thumbnail route'))
+
+  // 用户模板包缩略图：GET /super-ppts/user-packs/thumb/<packId>/<name>.jpg——
+  // review JSON 里的 thumb/thumbBase 路径（framework-cover / <layoutId> 等）。
+  // 同款信任围栏；白名单解析见 resolveUserPackThumbPath（正则不含点/斜杠，
+  // 路径穿越无从构造）；缺文件 404，client onError 回落占位底。
+  disposers.push(ctx.effect(() => ctx.webServer.register({
+    kind: 'prefix',
+    auth: 'required',
+    path: '/super-ppts/user-packs/thumb',
+    handler: (req, res) => {
+      if (!fenceRequest(req, trustedHosts)) {
+        writeForbidden(res)
+        return
+      }
+      if (req.method !== 'GET' && req.method !== 'HEAD') {
+        writeJson(res, 405, { ok: false, error: { code: 'method-error', message: 'method not allowed' } })
+        return
+      }
+      const pathname = new URL(req.url ?? '/', 'http://dsh.internal').pathname
+      const rest = decodeURIComponent(pathname.slice('/super-ppts/user-packs/thumb/'.length))
+      const file = resolveUserPackThumbPath(rest)
+      if (file === null || !existsSync(file)) {
+        writeJson(res, 404, { ok: false, error: { code: 'not-found', message: 'thumbnail not found' } })
+        return
+      }
+      try {
+        const body = readFileSync(file)
+        res.writeHead(200, {
+          'content-type': 'image/jpeg',
+          'content-length': String(body.length),
+          'cache-control': 'private, max-age=86400',
+        })
+        res.end(req.method === 'HEAD' ? undefined : body)
+      } catch {
+        writeJson(res, 404, { ok: false, error: { code: 'not-found', message: 'thumbnail not found' } })
+      }
+    },
+  }), 'dsh-super-ppts: user pack thumbnail route'))
 
   // 素材上传：任务目录内的原始流式落盘（与 /upload 同款信任围栏、Origin
   // 同源校验与限额）。

@@ -1,0 +1,18 @@
+{
+  "schema": "ppts-layout/1.0", "id": "ec-funnel-chart", "family": "chart", "variant_id": "ec-funnel-chart",
+  "title": "渠道转化漏斗（横向条形）",
+  "goals": ["funnel", "conversion", "channel", "漏斗", "转化", "渠道", "流失"],
+  "density": "medium", "header": true,
+  "slots": {"chart": {"type": "object", "desc": "漏斗数据（建议 bar_horizontal）", "fields": {
+    "chart_type": {"type": "string", "max_chars": 20, "desc": "bar_horizontal"},
+    "categories": {"type": "array", "min": 3, "max": 6, "item": {"type": "string", "max_chars": 8}},
+    "series": {"type": "array", "min": 1, "max": 1, "item": {"name": {"type": "string", "max_chars": 10}, "values": {"type": "array", "min": 3, "max": 6}}}}},
+  "takeaway": {"type": "string", "max_chars": 22, "desc": "一句话结论"},
+  "points": {"type": "array", "min": 1, "max": 3, "optional": true, "desc": "解读要点", "item": {"type": "string", "max_chars": 24}}},
+  "atoms": [
+    {"id": "chart", "kind": "native_chart", "bind": "slots.chart", "box": [0.8, 2.2, 7.7, 4.5]},
+    {"id": "side.panel", "kind": "shape", "style_ref": "panel.card", "box": [8.8, 2.2, 3.73, 4.5], "z": 0},
+    {"id": "side.kicker", "kind": "text", "literal": "漏斗解读", "style_ref": "kicker", "box": [9.1, 2.5, 3.2, 0.35], "z": 1},
+    {"id": "side.takeaway", "kind": "text", "bind": "slots.takeaway", "style_ref": "chart.takeaway", "box": [9.1, 2.9, 3.23, 1.3], "z": 1},
+    {"id": "side.points", "macro": "bullet", "bind": "slots.points", "optional": true, "grid": {"box": [9.1, 4.3, 3.23, 2.2], "cols": 1, "gap": 0.15}}],
+  "fixed_base": "chrome"}

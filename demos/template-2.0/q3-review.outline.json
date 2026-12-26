@@ -1,0 +1,215 @@
+{
+  "title": "Q3 经营复盘",
+  "pages": [
+    {
+      "page_role": "cover",
+      "slots": {
+        "kicker": "Q3 经营复盘 · 管理层汇报",
+        "title": "收入同比增长 18%，现金流转正",
+        "subtitle": "三个信号，一个结论：增长质量在改善",
+        "meta": "2026 年 10 月 · 经营分析部"
+      }
+    },
+    {
+      "page_role": "content",
+    "page_goal": "agenda",
+      "slots": {
+        "kicker": "目录",
+        "title": "今天讲四件事",
+        "items": [
+          {
+            "heading": "市场回顾",
+            "body": "规模与增速"
+          },
+          {
+            "heading": "经营结果",
+            "body": "收入与利润"
+          },
+          {
+            "heading": "问题诊断",
+            "body": "三个瓶颈"
+          },
+          {
+            "heading": "下季计划",
+            "body": "两项重点"
+          }
+        ]
+      }
+    },
+    {
+      "page_role": "section",
+      "slots": {
+        "number": "01",
+        "title": "经营结果"
+      }
+    },
+    {
+      "page_role": "content",
+      "page_goal": "metrics",
+      "slots": {
+        "kicker": "关键指标",
+        "title": "收入增长 18%，利润率短期承压",
+        "items": [
+          {
+            "number": "+18%",
+            "label": "营业收入",
+            "trend": "+5pt",
+            "trend_up": true
+          },
+          {
+            "number": "-2.4pt",
+            "label": "利润率",
+            "trend": "-2.4pt",
+            "trend_up": false
+          },
+          {
+            "number": "+32%",
+            "label": "华东区域",
+            "trend": "+9pt",
+            "trend_up": true
+          }
+        ],
+        "points": [
+          "华东领跑，华北待修复",
+          "现金流转正"
+        ]
+      },
+      "source_refs": [
+        "erp-export-q3.csv"
+      ]
+    },
+    {
+      "page_role": "content",
+      "page_goal": "trend",
+      "slots": {
+        "kicker": "趋势",
+        "title": "收入连续四季增长",
+        "chart": {
+          "chart_type": "bar",
+          "categories": [
+            "Q4'25",
+            "Q1",
+            "Q2",
+            "Q3"
+          ],
+          "series": [
+            {
+              "name": "营业收入",
+              "values": [
+                10.2,
+                11.1,
+                12.9,
+                15.4
+              ]
+            }
+          ]
+        },
+        "takeaway": "收入连续四季增长",
+        "points": [
+          "Q3 创新高",
+          "增速环比 +3pt"
+        ]
+      },
+      "source_refs": [
+        "erp-export-q3.csv"
+      ]
+    },
+    {
+      "page_role": "content",
+      "page_goal": "指标",
+      "slots": {
+        "kicker": "关键指标",
+        "title": "营收是本季最大亮点",
+        "hero": {
+          "number": "+18%",
+          "label": "营业收入同比"
+        },
+        "items": [
+          {
+            "number": "-2.4pt",
+            "label": "利润率",
+            "trend": "-2.4pt",
+            "trend_up": false
+          },
+          {
+            "number": "+32%",
+            "label": "华东区域",
+            "trend": "+9pt",
+            "trend_up": true
+          }
+        ]
+      }
+    },
+    {
+      "page_role": "section",
+      "slots": {
+        "number": "02",
+        "title": "方法与取舍"
+      }
+    },
+    {
+      "page_role": "content",
+      "page_goal": "process",
+      "slots": {
+        "kicker": "方法",
+        "title": "经营复盘四步法",
+        "items": [
+          {
+            "title": "回顾目标",
+            "body": "对照季初承诺"
+          },
+          {
+            "title": "评估结果",
+            "body": "数据说话"
+          },
+          {
+            "title": "分析原因",
+            "body": "内因与外因"
+          },
+          {
+            "title": "总结规律",
+            "body": "可复用的经验"
+          }
+        ]
+      }
+    },
+    {
+      "page_role": "content",
+      "page_goal": "对比",
+      "slots": {
+        "kicker": "方案",
+        "title": "两条路径的取舍",
+        "left": {
+          "heading": "方案 A · 稳守",
+          "points": [
+            "成本低、周期短",
+            "增长天花板低"
+          ]
+        },
+        "right": {
+          "heading": "方案 B · 进取",
+          "points": [
+            "质量高、可扩展",
+            "需追加投入"
+          ]
+        }
+      }
+    },
+    {
+      "page_role": "content",
+      "page_goal": "观点",
+      "layout": "statement-center",
+      "slots": {
+        "text": "结论先行 · 数据优先 · 克制表达",
+        "sub": "这是本季复盘的三个关键词"
+      }
+    },
+    {
+      "page_role": "closing",
+      "slots": {
+        "title": "谢谢 · 欢迎讨论",
+        "subtitle": "数据口径与明细见附录"
+      }
+    }
+  ]
+}

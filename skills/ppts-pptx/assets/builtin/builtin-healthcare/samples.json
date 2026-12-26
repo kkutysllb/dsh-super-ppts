@@ -1,0 +1,85 @@
+{
+  "layouts": {
+    "hc-vitals-3": {
+      "kicker": "11 月回顾",
+      "title": "三项核心指标全部向好",
+      "items": [
+        {
+          "number": "72",
+          "label": "静息心率 bpm",
+          "trend": "-3",
+          "trend_up": true
+        },
+        {
+          "number": "7.5h",
+          "label": "平均睡眠",
+          "trend": "+0.4h",
+          "trend_up": true
+        },
+        {
+          "number": "92%",
+          "label": "指标达标",
+          "trend": "+5pt",
+          "trend_up": true
+        }
+      ],
+      "ranges": [
+        "心率 60–100 bpm",
+        "睡眠 7–9 小时",
+        "达标率 ≥ 90%"
+      ]
+    },
+    "hc-vitals-trend": {
+      "kicker": "睡眠趋势",
+      "title": "深睡时长逐周改善",
+      "chart": {
+        "chart_type": "line_markers",
+        "categories": [
+          "W1",
+          "W2",
+          "W3",
+          "W4"
+        ],
+        "series": [
+          {
+            "name": "平均睡眠（小时）",
+            "values": [
+              6.9,
+              7.1,
+              7.4,
+              7.5
+            ]
+          }
+        ]
+      },
+      "goal": "睡眠 7–9 小时",
+      "points": [
+        "睡前手机使用减少",
+        "作息逐步前移",
+        "第 4 周达标线达成"
+      ]
+    },
+    "hc-advice-clauses": {
+      "kicker": "下月计划",
+      "title": "健康建议与随访安排",
+      "items": [
+        {
+          "heading": "睡眠",
+          "body": "固定 23 点前入睡，目标 7.5 小时以上"
+        },
+        {
+          "heading": "运动",
+          "body": "快走每周 5 次，每次 30 分钟"
+        },
+        {
+          "heading": "饮食",
+          "body": "晚餐减盐，血压晨峰继续观察"
+        },
+        {
+          "heading": "随访",
+          "body": "12 月 5 日血压随访，已预约"
+        }
+      ]
+    }
+  }
+}

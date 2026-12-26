@@ -1,0 +1,60 @@
+{
+  "schema": "ppts-layout/1.0",
+  "id": "min-quote-less",
+  "family": "quote",
+  "variant_id": "min-quote-less",
+  "title": "少即是多引言",
+  "goals": [
+    "quote",
+    "insight",
+    "principle",
+    "引言",
+    "观点",
+    "金句"
+  ],
+  "density": "low",
+  "header": false,
+  "slots": {
+    "quote": {
+      "type": "object",
+      "desc": "引言",
+      "fields": {
+        "text": {
+          "type": "string",
+          "max_chars": 40
+        },
+        "attr": {
+          "type": "string",
+          "max_chars": 16,
+          "optional": true
+        }
+      }
+    }
+  },
+  "atoms": [
+    {
+      "id": "rule",
+      "kind": "rect",
+      "style_ref": "rule.accent",
+      "box": [
+        0.9,
+        2.6,
+        1.6,
+        0.06
+      ]
+    },
+    {
+      "id": "quote",
+      "macro": "quote",
+      "bind": "slots.quote",
+      "center": false,
+      "box": [
+        0.9,
+        3.15,
+        11.2,
+        3.2
+      ]
+    }
+  ],
+  "fixed_base": "chrome"
+}

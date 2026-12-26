@@ -1,0 +1,83 @@
+{
+  "schema": "ppts-layout/1.0",
+  "fixed_base": "chrome",
+  "id": "plt-pillars-3",
+  "family": "cards",
+  "variant_id": "plt-pillars-3",
+  "title": "三大卖点描边卡",
+  "goals": [
+    "selling-points",
+    "features",
+    "pillars",
+    "benefits",
+    "卖点",
+    "特性",
+    "亮点",
+    "价值"
+  ],
+  "density": "medium",
+  "header": true,
+  "slots": {
+    "items": {
+      "type": "array",
+      "min": 3,
+      "max": 3,
+      "desc": "卖点卡",
+      "item": {
+        "number": {
+          "type": "string",
+          "max_chars": 2,
+          "optional": true
+        },
+        "heading": {
+          "type": "string",
+          "max_chars": 6
+        },
+        "body": {
+          "type": "string",
+          "max_chars": 24
+        }
+      }
+    },
+    "tagline": {
+      "type": "string",
+      "max_chars": 24,
+      "optional": true,
+      "desc": "收尾一句话"
+    }
+  },
+  "atoms": [
+    {
+      "id": "cards",
+      "macro": "card",
+      "bind": "slots.items",
+      "panel_style": "panel.outlined",
+      "grid": {
+        "box": [
+          0.8,
+          2.3,
+          11.73,
+          3.6
+        ],
+        "cols": 3,
+        "gap": 0.4
+      }
+    },
+    {
+      "id": "tagline",
+      "kind": "text",
+      "bind": "slots.tagline",
+      "optional": true,
+      "style_ref": "caption",
+      "box": [
+        0.8,
+        6.15,
+        11.73,
+        0.4
+      ],
+      "style": {
+        "align": "center"
+      }
+    }
+  ]
+}

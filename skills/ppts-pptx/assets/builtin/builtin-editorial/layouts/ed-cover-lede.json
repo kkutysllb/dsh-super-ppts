@@ -1,0 +1,99 @@
+{
+  "schema": "ppts-layout/1.0",
+  "id": "ed-cover-lede",
+  "family": "quote",
+  "variant_id": "ed-cover-lede",
+  "title": "封面专题导语",
+  "goals": [
+    "quote",
+    "lede",
+    "cover",
+    "insight",
+    "导语",
+    "引言",
+    "观点"
+  ],
+  "density": "low",
+  "header": false,
+  "slots": {
+    "kicker": {
+      "type": "string",
+      "max_chars": 24,
+      "optional": true,
+      "desc": "栏目标签"
+    },
+    "quote": {
+      "type": "object",
+      "desc": "导语引文",
+      "fields": {
+        "text": {
+          "type": "string",
+          "max_chars": 48
+        },
+        "attr": {
+          "type": "string",
+          "max_chars": 20,
+          "optional": true
+        }
+      }
+    },
+    "lede": {
+      "type": "string",
+      "max_chars": 60,
+      "optional": true,
+      "desc": "导语副文"
+    }
+  },
+  "atoms": [
+    {
+      "id": "kicker",
+      "kind": "text",
+      "bind": "slots.kicker",
+      "optional": true,
+      "style_ref": "kicker",
+      "box": [
+        0.9,
+        1.9,
+        8.5,
+        0.4
+      ]
+    },
+    {
+      "id": "rule",
+      "kind": "rect",
+      "style_ref": "rule.accent",
+      "box": [
+        0.9,
+        2.45,
+        1.4,
+        0.05
+      ]
+    },
+    {
+      "id": "quote",
+      "macro": "quote",
+      "bind": "slots.quote",
+      "center": false,
+      "box": [
+        0.9,
+        2.8,
+        11.2,
+        2.2
+      ]
+    },
+    {
+      "id": "lede",
+      "kind": "text",
+      "bind": "slots.lede",
+      "optional": true,
+      "style_ref": "subtitle",
+      "box": [
+        0.9,
+        5.35,
+        10.4,
+        1.2
+      ]
+    }
+  ],
+  "fixed_base": "chrome"
+}

@@ -1,0 +1,80 @@
+{
+  "layouts": {
+    "plt-countdown-hero": {
+      "big": "3 天后，正式发布",
+      "sub": "一件新品，三个理由，一次升级",
+      "facts": [
+        {
+          "number": "12万",
+          "label": "预约用户"
+        },
+        {
+          "number": "96%",
+          "label": "好评率"
+        },
+        {
+          "number": "38%",
+          "label": "预约转化"
+        }
+      ]
+    },
+    "plt-pillars-3": {
+      "kicker": "核心卖点",
+      "title": "三个让人立刻上手的理由",
+      "items": [
+        {
+          "number": "01",
+          "heading": "极速",
+          "body": "本地优先，秒级响应"
+        },
+        {
+          "number": "02",
+          "heading": "协同",
+          "body": "多人实时同稿，不留版本债"
+        },
+        {
+          "number": "03",
+          "heading": "开放",
+          "body": "API 全打通，接入一行"
+        }
+      ],
+      "tagline": "更快、更协同、更开放"
+    },
+    "plt-week-one-chart": {
+      "kicker": "发布首周",
+      "title": "首周预约与激活走势",
+      "chart": {
+        "chart_type": "line",
+        "categories": [
+          "D1",
+          "D2",
+          "D3",
+          "D4",
+          "D5",
+          "D6",
+          "D7"
+        ],
+        "series": [
+          {
+            "name": "新增预约",
+            "values": [
+              8,
+              14,
+              22,
+              19,
+              26,
+              31,
+              35
+            ]
+          }
+        ]
+      },
+      "takeaway": "七天连续增长，D7 预约破 12 万",
+      "highlights": [
+        "周末自然量翻倍",
+        "分享率 24%",
+        "退款率低于 1%"
+      ]
+    }
+  }
+}

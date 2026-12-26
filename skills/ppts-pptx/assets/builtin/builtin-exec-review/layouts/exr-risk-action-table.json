@@ -1,0 +1,94 @@
+{
+  "schema": "ppts-layout/1.0",
+  "fixed_base": "chrome",
+  "id": "exr-risk-action-table",
+  "family": "table",
+  "variant_id": "exr-risk-action-table",
+  "title": "风险与对策对照表",
+  "goals": [
+    "risk",
+    "action",
+    "table",
+    "countermeasure",
+    "风险",
+    "对策",
+    "应对",
+    "措施"
+  ],
+  "density": "high",
+  "header": true,
+  "slots": {
+    "table": {
+      "type": "object",
+      "desc": "风险对策表",
+      "fields": {
+        "columns": {
+          "type": "array",
+          "min": 3,
+          "max": 4,
+          "item": {
+            "type": "string",
+            "max_chars": 6
+          }
+        },
+        "rows": {
+          "type": "array",
+          "min": 2,
+          "max": 4,
+          "item": {
+            "type": "array",
+            "min": 3,
+            "max": 4,
+            "item": {
+              "type": "string",
+              "max_chars": 10
+            }
+          }
+        }
+      }
+    },
+    "takeaway": {
+      "type": "string",
+      "max_chars": 22,
+      "optional": true,
+      "desc": "整体判断"
+    }
+  },
+  "atoms": [
+    {
+      "id": "table",
+      "macro": "table",
+      "bind": "slots.table",
+      "box": [
+        0.8,
+        2.25,
+        11.73,
+        3.3
+      ]
+    },
+    {
+      "id": "takeaway.rule",
+      "kind": "rect",
+      "style_ref": "rule.accent",
+      "box": [
+        0.8,
+        5.8,
+        0.6,
+        0.05
+      ]
+    },
+    {
+      "id": "takeaway",
+      "kind": "text",
+      "bind": "slots.takeaway",
+      "optional": true,
+      "style_ref": "subtitle",
+      "box": [
+        0.8,
+        6,
+        11.73,
+        0.5
+      ]
+    }
+  ]
+}

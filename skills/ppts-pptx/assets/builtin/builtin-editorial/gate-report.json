@@ -1,0 +1,119 @@
+{
+  "pack": "builtin-editorial",
+  "ok": true,
+  "gates": {
+    "coverage": {
+      "ok": true,
+      "missing": [],
+      "families": [
+        "agenda",
+        "bullets",
+        "cards",
+        "chart",
+        "compare",
+        "image-text",
+        "matrix",
+        "metrics",
+        "process",
+        "quote",
+        "statement",
+        "table",
+        "team",
+        "timeline"
+      ]
+    },
+    "contrast": {
+      "ok": true,
+      "ratios": {
+        "ink/bg": 16.813,
+        "muted/bg": 5.564,
+        "on_primary/accent": 6.616,
+        "accent-text/surface": 5.912,
+        "success/bg": 4.693,
+        "warning/bg": 4.699,
+        "danger/bg": 6.117
+      },
+      "min": 4.5
+    },
+    "theme": {
+      "ok": true,
+      "slots": 12,
+      "ea_font": true
+    },
+    "ids": {
+      "ok": true,
+      "missing_slots": [],
+      "missing_chrome": [],
+      "index_drift": []
+    },
+    "ceiling": {
+      "ok": true,
+      "results": {
+        "agenda-2col": "PASS",
+        "agenda-rows": "PASS",
+        "bullets-1col": "PASS",
+        "bullets-2col": "PASS",
+        "cards-3": "PASS",
+        "cards-4": "PASS",
+        "chart-takeaway": "PASS",
+        "compare-2": "PASS",
+        "ed-cover-lede": "PASS",
+        "ed-data-column": "PASS",
+        "ed-lede-2col": "PASS",
+        "image-right": "PASS",
+        "kpi-hero-2": "PASS",
+        "kpi-row-3": "PASS",
+        "matrix-2x2": "PASS",
+        "process-h-4": "PASS",
+        "process-h-5": "PASS",
+        "quote-center": "PASS",
+        "statement-center": "PASS",
+        "table-4x3": "PASS",
+        "team-3": "PASS",
+        "timeline-h": "PASS"
+      }
+    },
+    "floor": {
+      "ok": true,
+      "results": {
+        "agenda-2col": "PASS",
+        "agenda-rows": "PASS",
+        "bullets-1col": "PASS",
+        "bullets-2col": "PASS",
+        "cards-3": "PASS",
+        "cards-4": "PASS",
+        "chart-takeaway": "PASS",
+        "compare-2": "PASS",
+        "ed-cover-lede": "PASS",
+        "ed-data-column": "PASS",
+        "ed-lede-2col": "PASS",
+        "image-right": "PASS",
+        "kpi-hero-2": "PASS",
+        "kpi-row-3": "PASS",
+        "matrix-2x2": "PASS",
+        "process-h-4": "PASS",
+        "process-h-5": "PASS",
+        "quote-center": "PASS",
+        "statement-center": "PASS",
+        "table-4x3": "PASS",
+        "team-3": "PASS",
+        "timeline-h": "PASS"
+      }
+    },
+    "framework": {
+      "ok": true,
+      "status": "PASS",
+      "issues": []
+    },
+    "leak": {
+      "ok": true,
+      "leaked": []
+    },
+    "ok": true
+  },
+  "failures": [],
+  "thumbs": {
+    "ok": true,
+    "count": 25
+  }
+}

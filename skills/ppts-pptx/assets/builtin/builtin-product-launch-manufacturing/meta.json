@@ -1,0 +1,94 @@
+{
+  "id": "builtin-product-launch-manufacturing",
+  "name": "产品发布 · 制造行业",
+  "description": "近黑底大图视觉，红点聚焦，适合产品发布与对外宣讲。（制造行业）",
+  "scenario": "制造 · 产品发布 / 对外宣讲",
+  "tags": [
+    "品牌",
+    "发布",
+    "大图",
+    "制造"
+  ],
+  "accent": "#F59E0B",
+  "dark_mode": true,
+  "framework_roles": [
+    "cover",
+    "section",
+    "closing"
+  ],
+  "layouts": [
+    "agenda-2col",
+    "agenda-rows",
+    "bullets-1col",
+    "bullets-2col",
+    "cards-3",
+    "cards-4",
+    "chart-takeaway",
+    "compare-2",
+    "image-right",
+    "kpi-hero-2",
+    "kpi-row-3",
+    "matrix-2x2",
+    "plt-countdown-hero",
+    "plt-pillars-3",
+    "plt-week-one-chart",
+    "process-h-4",
+    "process-h-5",
+    "quote-center",
+    "statement-center",
+    "table-4x3",
+    "team-3",
+    "timeline-h"
+  ],
+  "families": [
+    "agenda",
+    "bullets",
+    "cards",
+    "chart",
+    "compare",
+    "image-text",
+    "matrix",
+    "metrics",
+    "process",
+    "quote",
+    "statement",
+    "table",
+    "team",
+    "timeline"
+  ],
+  "narratives": {
+    "product-launch": {
+      "title": "产品发布宣讲",
+      "pages": [
+        "cover",
+        "agenda",
+        "statement",
+        "metrics",
+        "chart",
+        "image-text",
+        "cards",
+        "closing"
+      ]
+    },
+    "feature-deep-dive": {
+      "title": "功能深度讲解",
+      "pages": [
+        "cover",
+        "section",
+        "bullets",
+        "process",
+        "compare",
+        "image-text",
+        "statement",
+        "closing"
+      ]
+    }
+  },
+  "sample_pages": 25,
+  "engine": {
+    "version": "1.0.0b11",
+    "min": "1.0.0b11"
+  },
+  "variantOf": "builtin-product-launch",
+  "variantKind": "industry"
+}

@@ -28,8 +28,8 @@ test('every plugin HTTP route explicitly declares DSH auth=required', () => {
   }
   const dispose = registerPptsRoutes(ctx, { uploadLimitBytes: 1024 })
   try {
-    assert.equal(specs.size, 7)
-    for (const key of ['/super-ppts/api/*', '/super-ppts/upload', '/super-ppts/jobs/artifact-upload', '/super-ppts/jobs/material-upload', '/super-ppts/templates/thumb/*', '/super-ppts/templates/builtin-thumb/*', '/super-ppts/tasks/upload']) {
+    assert.equal(specs.size, 8)
+    for (const key of ['/super-ppts/api/*', '/super-ppts/upload', '/super-ppts/jobs/artifact-upload', '/super-ppts/jobs/material-upload', '/super-ppts/templates/thumb/*', '/super-ppts/templates/builtin-thumb/*', '/super-ppts/user-packs/thumb/*', '/super-ppts/tasks/upload']) {
       const route = specs.get(key)
       assert.ok(route, 'missing route ' + key)
       assert.equal(route.auth, 'required', key + ' must explicitly require DSH admission')

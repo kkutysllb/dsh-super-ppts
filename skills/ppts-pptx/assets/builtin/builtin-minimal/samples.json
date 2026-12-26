@@ -1,0 +1,33 @@
+{
+  "layouts": {
+    "min-statement-solo": {
+      "kicker": "设计主张",
+      "text": "少，即是多。",
+      "sub": "删到不能再删，才叫完成。"
+    },
+    "min-principles-3": {
+      "kicker": "设计三原则",
+      "title": "少 / 静 / 真",
+      "items": [
+        {
+          "heading": "少",
+          "body": "删到不能再删，才算完成"
+        },
+        {
+          "heading": "静",
+          "body": "一屏只有一个焦点，其余退后"
+        },
+        {
+          "heading": "真",
+          "body": "装饰讲真话，不伪装层级"
+        }
+      ]
+    },
+    "min-quote-less": {
+      "quote": {
+        "text": "删到不能再删，才叫完成。",
+        "attr": "设计部内部分享"
+      }
+    }
+  }
+}

@@ -1,0 +1,115 @@
+{
+  "schema": "ppts-layout/1.0",
+  "fixed_base": "chrome",
+  "id": "wrk-done-next",
+  "family": "compare",
+  "variant_id": "wrk-done-next",
+  "title": "本周完成 / 下周计划 对照",
+  "goals": [
+    "done",
+    "next",
+    "plan",
+    "compare",
+    "本周完成",
+    "下周计划",
+    "对照",
+    "复盘"
+  ],
+  "density": "high",
+  "header": true,
+  "slots": {
+    "left": {
+      "type": "object",
+      "desc": "本周完成",
+      "fields": {
+        "heading": {
+          "type": "string",
+          "max_chars": 10
+        },
+        "points": {
+          "type": "array",
+          "min": 2,
+          "max": 4,
+          "item": {
+            "type": "string",
+            "max_chars": 20
+          }
+        }
+      }
+    },
+    "right": {
+      "type": "object",
+      "desc": "下周计划",
+      "fields": {
+        "heading": {
+          "type": "string",
+          "max_chars": 10
+        },
+        "points": {
+          "type": "array",
+          "min": 2,
+          "max": 4,
+          "item": {
+            "type": "string",
+            "max_chars": 20
+          }
+        }
+      }
+    },
+    "summary": {
+      "type": "string",
+      "max_chars": 30,
+      "optional": true,
+      "desc": "一句话复盘"
+    }
+  },
+  "atoms": [
+    {
+      "id": "left",
+      "macro": "panel_list",
+      "bind": "slots.left",
+      "box": [
+        0.8,
+        2.25,
+        5.72,
+        3.5
+      ]
+    },
+    {
+      "id": "right",
+      "macro": "panel_list",
+      "bind": "slots.right",
+      "panel_style": "panel.outlined",
+      "box": [
+        6.81,
+        2.25,
+        5.72,
+        3.5
+      ]
+    },
+    {
+      "id": "summary.rule",
+      "kind": "rect",
+      "style_ref": "rule.line",
+      "box": [
+        0.8,
+        6,
+        11.73,
+        0.02
+      ]
+    },
+    {
+      "id": "summary",
+      "kind": "text",
+      "bind": "slots.summary",
+      "optional": true,
+      "style_ref": "caption",
+      "box": [
+        0.8,
+        6.15,
+        11.73,
+        0.4
+      ]
+    }
+  ]
+}

@@ -1,0 +1,19 @@
+{
+  "schema": "ppts-layout/1.0",
+  "id": "agenda-2col",
+  "family": "agenda",
+  "variant_id": "agenda-2col",
+  "title": "目录（两栏，条目带说明）",
+  "goals": ["agenda", "overview", "目录", "议程"],
+  "density": "medium",
+  "header": true,
+  "valign": "middle",
+  "slots": {
+    "items": {"type": "array", "min": 4, "max": 8, "desc": "议程条目",
+      "item": {"heading": {"type": "string", "max_chars": 14}, "body": {"type": "string", "max_chars": 24, "optional": true}}}
+  },
+  "atoms": [
+    {"id": "items", "macro": "bullet", "bind": "slots.items", "grid": {"box": [0.8, 2.3, 11.73, 4.4], "cols": 2, "gap": 0.35}}
+  ],
+  "fixed_base": "chrome"
+}

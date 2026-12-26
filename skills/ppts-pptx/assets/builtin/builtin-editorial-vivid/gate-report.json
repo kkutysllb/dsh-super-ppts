@@ -1,0 +1,57 @@
+{
+  "pack": "builtin-editorial-vivid",
+  "ok": true,
+  "gates": {
+    "coverage": {
+      "ok": true,
+      "inherited": "base pack"
+    },
+    "contrast": {
+      "ok": true,
+      "ratios": {
+        "ink/bg": 16.813,
+        "muted/bg": 5.564,
+        "on_primary/accent": 6.875,
+        "accent-text/surface": 4.527,
+        "success/bg": 4.693,
+        "warning/bg": 4.699,
+        "danger/bg": 6.117
+      },
+      "min": 4.5
+    },
+    "theme": {
+      "ok": true,
+      "slots": 12,
+      "ea_font": true
+    },
+    "ids": {
+      "ok": true,
+      "missing_slots": [],
+      "missing_chrome": [],
+      "index_drift": []
+    },
+    "ceiling": {
+      "ok": true,
+      "skipped": "variant 复用基包版式几何"
+    },
+    "floor": {
+      "ok": true,
+      "skipped": "variant 复用基包版式几何"
+    },
+    "framework": {
+      "ok": true,
+      "status": "PASS",
+      "issues": []
+    },
+    "leak": {
+      "ok": true,
+      "leaked": []
+    },
+    "ok": true
+  },
+  "failures": [],
+  "thumbs": {
+    "ok": true,
+    "count": 1
+  }
+}

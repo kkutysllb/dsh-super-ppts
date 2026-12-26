@@ -1,0 +1,19 @@
+{
+  "schema": "ppts-layout/1.0",
+  "id": "cards-4",
+  "family": "cards",
+  "variant_id": "cards-4",
+  "title": "四张要点卡",
+  "goals": ["features", "pillars", "aspects", "capabilities", "highlights", "亮点", "特性", "支柱", "维度", "策略"],
+  "density": "high",
+  "header": true,
+  "valign": "middle",
+  "slots": {
+    "items": {"type": "array", "min": 4, "max": 4, "desc": "卡片",
+      "item": {"heading": {"type": "string", "max_chars": 8}, "body": {"type": "string", "max_chars": 28}, "number": {"type": "string", "max_chars": 3, "optional": true}}}
+  },
+  "atoms": [
+    {"id": "cards", "macro": "card", "bind": "slots.items", "grid": {"box": [0.8, 2.3, 11.73, 3.7], "cols": 4, "gap": 0.25}}
+  ],
+  "fixed_base": "chrome"
+}

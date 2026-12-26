@@ -1,0 +1,421 @@
+{
+ "id": "builtin-editorial",
+ "name": "杂志编辑风",
+ "description": "米白衬线、金色点缀，图文并重，适合品牌故事与内容叙事。",
+ "scenario": "品牌故事 / 内容叙事",
+ "tags": [
+  "编辑",
+  "图文",
+  "叙事"
+ ],
+ "accent": "#C8942F",
+ "dark_mode": false,
+ "palette": {
+  "primary": "#C8942F",
+  "accent": "#C8942F",
+  "accent_text": "#8A5A12",
+  "on_primary": "#1A1614",
+  "bg": "#FAF7F2",
+  "surface": "#FFFFFF",
+  "ink": "#1A1614",
+  "muted": "#6E6252",
+  "border": "#E3DACA"
+ },
+ "semantic_roles": {
+  "data-series-2": "#8A5A12",
+  "data-series-3": "#7C6A4E",
+  "data-series-4": "#B0703C",
+  "data-series-5": "#4E6E58",
+  "data-series-6": "#A34A3C",
+  "success": "#15803D",
+  "warning": "#B45309",
+  "danger": "#B3261E"
+ },
+ "typography": {
+  "heading": "Songti SC",
+  "body": "Songti SC"
+ },
+ "type_scale": {
+  "display": 40,
+  "title": 28,
+  "subtitle": 18,
+  "heading": 16,
+  "body": 14,
+  "caption": 12,
+  "micro": 11
+ },
+ "decoration": {
+  "top_bar": true,
+  "top_bar_height": 0.04,
+  "cover_ghost": true,
+  "card_radius": false,
+  "panel_fill": "surface",
+  "card_outline": true
+ },
+ "layout_variant": {
+  "name": "editorial",
+  "safe_area": {
+   "left": 0.7,
+   "top": 0.45,
+   "width": 11.93,
+   "height": 6.55
+  },
+  "content_top": 2.2,
+  "header": {
+   "atoms": [
+    {
+     "id": "kicker",
+     "kind": "text",
+     "bind": "slots.kicker",
+     "style_ref": "kicker",
+     "box": [
+      0.8,
+      0.55,
+      11.7,
+      0.4
+     ],
+     "optional": true
+    },
+    {
+     "id": "title",
+     "kind": "text",
+     "bind": "slots.title",
+     "style_ref": "title",
+     "box": [
+      0.8,
+      0.95,
+      11.7,
+      0.85
+     ]
+    },
+    {
+     "id": "title.rule",
+     "kind": "rect",
+     "style_ref": "rule.accent",
+     "box": [
+      0.8,
+      1.84,
+      11.7,
+      0.03
+     ]
+    }
+   ],
+   "slots": {
+    "kicker": {
+     "type": "string",
+     "max_chars": 30,
+     "optional": true,
+     "desc": "页眉小标签（栏目 · 期号）"
+    },
+    "title": {
+     "type": "string",
+     "max_chars": 28,
+     "desc": "标题式标题（像杂志栏目题）"
+    }
+   }
+  }
+ },
+ "framework": {
+  "pages": [
+   {
+    "role": "cover",
+    "slots": [
+     {
+      "id": "kicker",
+      "box": [
+       0.8,
+       1.55,
+       9.5,
+       0.45
+      ],
+      "size": 12,
+      "cap": 30,
+      "optional": true
+     },
+     {
+      "id": "title",
+      "box": [
+       0.8,
+       2.05,
+       11.7,
+       1.7
+      ],
+      "size": 40,
+      "lines": 2,
+      "cap": 32
+     },
+     {
+      "id": "subtitle",
+      "box": [
+       0.8,
+       4.15,
+       10.5,
+       0.8
+      ],
+      "size": 18,
+      "lines": 2,
+      "cap": 40
+     },
+     {
+      "id": "meta",
+      "box": [
+       0.8,
+       6.55,
+       11.7,
+       0.4
+      ],
+      "size": 12,
+      "cap": 40,
+      "optional": true
+     }
+    ]
+   },
+   {
+    "role": "section",
+    "slots": [
+     {
+      "id": "number",
+      "box": [
+       0.8,
+       1.75,
+       4.5,
+       1.8
+      ],
+      "size": 96,
+      "cap": 3
+     },
+     {
+      "id": "title",
+      "box": [
+       0.8,
+       3.7,
+       11.7,
+       1.3
+      ],
+      "size": 36,
+      "lines": 1,
+      "cap": 22
+     }
+    ]
+   },
+   {
+    "role": "closing",
+    "slots": [
+     {
+      "id": "title",
+      "box": [
+       0.8,
+       2.7,
+       11.73,
+       1.3
+      ],
+      "size": 44,
+      "cap": 16
+     },
+     {
+      "id": "subtitle",
+      "box": [
+       0.8,
+       4.35,
+       11.73,
+       0.7
+      ],
+      "size": 18,
+      "cap": 40,
+      "optional": true
+     }
+    ]
+   }
+  ]
+ },
+ "visual_grammar": {
+  "allowed_atom_kinds": [
+   "text",
+   "multiline_text",
+   "rect",
+   "shape",
+   "native_chart",
+   "code_block",
+   "photo_panel",
+   "image"
+  ],
+  "forbidden_zones": [],
+  "min_font_size": 11
+ },
+ "locks": [
+  {
+   "field": "colors.background",
+   "mode": "template-locked"
+  }
+ ],
+ "narratives": {
+  "city-features": {
+   "title": "城市观察特辑",
+   "pages": [
+    "cover",
+    "statement",
+    "image-text",
+    "bullets",
+    "quote",
+    "chart",
+    "cards",
+    "closing"
+   ]
+  },
+  "brand-story": {
+   "title": "品牌故事讲述",
+   "pages": [
+    "cover",
+    "agenda",
+    "image-text",
+    "timeline",
+    "quote",
+    "metrics",
+    "statement",
+    "closing"
+   ]
+  }
+ },
+ "samples": {
+  "framework": {
+   "cover": {
+    "kicker": "城市观察 · 总第 12 期",
+    "title": "本期专题：街区、人物、未来",
+    "subtitle": "在旧街与新楼之间，读一座城的变化",
+    "meta": "编辑部 · 2026 年冬季刊"
+   },
+   "section": {
+    "number": "01",
+    "title": "街区即历史"
+   },
+   "closing": {
+    "title": "下期预告",
+    "subtitle": "菜场里的经济学 · 春季刊 3 月见"
+   }
+  },
+  "layouts": {
+   "kpi-row-3": {
+    "kicker": "本期数据",
+    "title": "读者用时间投票",
+    "items": [
+     {
+      "number": "38%",
+      "label": "完读率",
+      "trend": "+6pt",
+      "trend_up": true
+     },
+     {
+      "number": "22分钟",
+      "label": "平均阅读时长",
+      "trend": "+3min",
+      "trend_up": true
+     },
+     {
+      "number": "12万",
+      "label": "本期订阅",
+      "trend": "+1.8万",
+      "trend_up": true
+     }
+    ],
+    "points": [
+     "长文读者粘性更高",
+     "专题转发为主渠道"
+    ]
+   },
+   "chart-takeaway": {
+    "kicker": "栏目表现",
+    "title": "人物特稿完读率领先",
+    "chart": {
+     "chart_type": "bar",
+     "categories": [
+      "快讯",
+      "评论",
+      "数据",
+      "人物",
+      "专题"
+     ],
+     "series": [
+      {
+       "name": "完读率 %",
+       "values": [
+        14,
+        21,
+        26,
+        38,
+        33
+       ]
+      }
+     ]
+    },
+    "takeaway": "人物特稿完读率 38%，是快讯的 2.7 倍",
+    "points": [
+     "长叙事仍有读者",
+     "配图提升完读"
+    ]
+   },
+   "table-4x3": {
+    "kicker": "本期目录",
+    "title": "四篇文章的排期",
+    "table": {
+     "columns": [
+      "栏目",
+      "选题",
+      "状态"
+     ],
+     "rows": [
+      [
+       "专题",
+       "街区、人物、未来",
+       "已发稿"
+      ],
+      [
+       "人物",
+       "修表匠的第 40 年",
+       "排版中"
+      ],
+      [
+       "数据",
+       "通勤半径报告",
+       "采访中"
+      ]
+     ]
+    }
+   },
+   "timeline-h": {
+    "kicker": "选题主线",
+    "title": "一条老街的六十年",
+    "items": [
+     {
+      "date": "1966",
+      "label": "开街",
+      "body": "沿河集市成街"
+     },
+     {
+      "date": "1992",
+      "label": "扩建",
+      "body": "商铺立面改造"
+     },
+     {
+      "date": "2015",
+      "label": "改造",
+      "body": "步行化与业态更新"
+     },
+     {
+      "date": "2026",
+      "label": "新生",
+      "body": "社区共创空间落地"
+     }
+    ]
+   },
+   "bullets-1col": {
+    "kicker": "城市观察",
+    "title": "本期三个观察角度",
+    "items": [
+     "街区：一条老街的六十年与三次改造",
+     "人物：修表匠的第 40 年，与他的 3 位学徒",
+     "未来：社区共创空间能否留住老街坊"
+    ]
+   }
+  }
+ }
+}

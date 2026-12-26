@@ -1,0 +1,18 @@
+{
+  "schema": "ppts-layout/1.0",
+  "id": "quote-center",
+  "family": "quote",
+  "variant_id": "quote-center",
+  "title": "居中引言",
+  "goals": ["quote", "insight", "principle", "viewpoint", "引言", "观点", "原则", "金句"],
+  "density": "low",
+  "header": true,
+  "valign": "middle",
+  "slots": {
+    "quote": {"type": "object", "desc": "引言", "fields": {"text": {"type": "string", "max_chars": 60}, "attr": {"type": "string", "max_chars": 20, "optional": true}}}
+  },
+  "atoms": [
+    {"id": "quote", "macro": "quote", "bind": "slots.quote", "center": true, "box": [1.5, 2.8, 10.33, 3.4]}
+  ],
+  "fixed_base": "chrome"
+}

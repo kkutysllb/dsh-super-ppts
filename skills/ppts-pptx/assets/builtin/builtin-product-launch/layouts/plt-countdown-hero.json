@@ -1,0 +1,90 @@
+{
+  "schema": "ppts-layout/1.0",
+  "fixed_base": "chrome",
+  "id": "plt-countdown-hero",
+  "family": "statement",
+  "variant_id": "plt-countdown-hero",
+  "title": "发布倒计时大字 Hero",
+  "goals": [
+    "countdown",
+    "launch",
+    "hero",
+    "statement",
+    "倒计时",
+    "发布",
+    "大事记",
+    "宣告"
+  ],
+  "density": "low",
+  "header": false,
+  "slots": {
+    "big": {
+      "type": "string",
+      "max_chars": 14,
+      "desc": "倒计时/发布宣言大字"
+    },
+    "sub": {
+      "type": "string",
+      "max_chars": 24,
+      "optional": true,
+      "desc": "一句副标"
+    },
+    "facts": {
+      "type": "array",
+      "min": 2,
+      "max": 3,
+      "desc": "关键事实",
+      "item": {
+        "number": {
+          "type": "string",
+          "max_chars": 6
+        },
+        "label": {
+          "type": "string",
+          "max_chars": 8
+        }
+      }
+    }
+  },
+  "atoms": [
+    {
+      "id": "hero",
+      "macro": "statement",
+      "bind": "slots.big",
+      "sub_bind": "slots.sub",
+      "center": true,
+      "box": [
+        1.2,
+        2.3,
+        10.93,
+        2.7
+      ]
+    },
+    {
+      "id": "hero.divider",
+      "kind": "rect",
+      "style_ref": "rule.accent",
+      "box": [
+        6.27,
+        5.2,
+        0.8,
+        0.06
+      ]
+    },
+    {
+      "id": "facts",
+      "macro": "kpi_card",
+      "bind": "slots.facts",
+      "grid": {
+        "box": [
+          2.27,
+          5.45,
+          8.8,
+          1.35
+        ],
+        "cols": 3,
+        "gap": 0.3
+      }
+    }
+  ]
+}

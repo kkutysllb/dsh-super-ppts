@@ -1,0 +1,122 @@
+{
+  "schema": "ppts-layout/1.0",
+  "id": "bp-growth-curve",
+  "family": "chart",
+  "variant_id": "bp-growth-curve",
+  "title": "增长曲线（全宽折线 + 底部结论带）",
+  "goals": [
+    "growth",
+    "arr",
+    "traction",
+    "curve",
+    "增长",
+    "曲线",
+    "走势",
+    "营收",
+    "复购",
+    "增势"
+  ],
+  "density": "medium",
+  "header": true,
+  "slots": {
+    "chart": {
+      "type": "object",
+      "desc": "增长曲线数据",
+      "fields": {
+        "chart_type": {
+          "type": "string",
+          "max_chars": 20,
+          "desc": "line"
+        },
+        "categories": {
+          "type": "array",
+          "min": 4,
+          "max": 8,
+          "item": {
+            "type": "string",
+            "max_chars": 8
+          }
+        },
+        "series": {
+          "type": "array",
+          "min": 1,
+          "max": 2,
+          "item": {
+            "name": {
+              "type": "string",
+              "max_chars": 10
+            },
+            "values": {
+              "type": "array",
+              "min": 4,
+              "max": 8
+            }
+          }
+        }
+      }
+    },
+    "takeaway": {
+      "type": "string",
+      "max_chars": 26,
+      "desc": "增长结论一句话"
+    },
+    "note": {
+      "type": "string",
+      "max_chars": 30,
+      "optional": true,
+      "desc": "口径/来源说明"
+    }
+  },
+  "atoms": [
+    {
+      "id": "chart",
+      "kind": "native_chart",
+      "bind": "slots.chart",
+      "box": [
+        0.8,
+        2.2,
+        11.73,
+        3.4
+      ]
+    },
+    {
+      "id": "takeaway.band",
+      "kind": "rect",
+      "style_ref": "panel.flat",
+      "box": [
+        0.8,
+        5.7,
+        11.73,
+        0.62
+      ],
+      "z": 0
+    },
+    {
+      "id": "takeaway",
+      "kind": "text",
+      "bind": "slots.takeaway",
+      "style_ref": "chart.takeaway",
+      "box": [
+        1.05,
+        5.78,
+        11.2,
+        0.46
+      ],
+      "z": 1
+    },
+    {
+      "id": "note",
+      "kind": "text",
+      "bind": "slots.note",
+      "optional": true,
+      "style_ref": "caption",
+      "box": [
+        0.8,
+        6.45,
+        11.73,
+        0.35
+      ]
+    }
+  ],
+  "fixed_base": "chrome"
+}

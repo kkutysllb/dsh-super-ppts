@@ -21,7 +21,7 @@ test('real DSH WebServer admission treats all plugin routes as auth-required', {
   const line = output.split(/\r?\n/).find(item => item.startsWith('__PPTS_AUTH_RESULT__'))
   assert.ok(line, 'probe did not return a result (output: ' + output.slice(-500) + ')')
   const result = JSON.parse(line.slice('__PPTS_AUTH_RESULT__'.length))
-  assert.equal(result.count, 7)
+  assert.equal(result.count, 8)
   for (const route of result.results) {
     assert.equal(route.auth, 'required', route.path)
     // No authenticated Peer in this probe: the real DSH WebServer must deny with 503 (never reach the handler).

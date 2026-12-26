@@ -1,0 +1,17 @@
+{"layouts": {
+  "esg-green-kpi": {"kicker": "年度环境绩效", "title": "减碳 38%，绿电 64%，无废工厂 5 座", "items": [
+    {"number": "38%", "label": "碳排放强度下降", "trend": "+9pt", "trend_up": true},
+    {"number": "64%", "label": "绿电占比", "trend": "+12pt", "trend_up": true},
+    {"number": "5座", "label": "无废工厂认证", "trend": "+2", "trend_up": true}],
+  "takeaway": "三大环境指标全部提前达成中期目标", "sub": "范围三排放首次核算，2030 路线图保持正轨"},
+  "esg-pillar-matrix": {"kicker": "ESG 三维表现", "title": "环境、社会、治理三维齐进", "items": [
+    {"heading": "E · 环境", "body": "减碳 38%，绿电 64%；5 座无废工厂，水资源回用率 82%，范围三首次核算"},
+    {"heading": "S · 社会", "body": "员工培训人均 42 小时；供应商行为准则签署率 96%，社区公益投入 2600 万"},
+    {"heading": "G · 治理", "body": "董事会设立 ESG 委员会；气候风险纳入内控，连续三年按 GRI 标准披露"}]},
+  "esg-action-list": {"kicker": "绿色举措", "title": "六项绿色举措覆盖能、碳、水、废", "items": [
+    {"heading": "屋顶光伏二期", "body": "新增装机 18MW，年发绿电 2100 万度"},
+    {"heading": "余热回收改造", "body": "三条产线余热利用率提升至 61%"},
+    {"heading": "绿色物流", "body": "干线新能源车辆占比达 45%"},
+    {"heading": "无废工厂", "body": "两家工厂完成零填埋认证"},
+    {"heading": "循环包装", "body": "可循环周转箱替代率 78%"},
+    {"heading": "供应商赋能", "body": "32 家核心供应商完成碳盘查"}]}}}

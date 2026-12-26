@@ -1,0 +1,18 @@
+{
+  "schema": "ppts-layout/1.0",
+  "id": "matrix-2x2",
+  "family": "matrix",
+  "variant_id": "matrix-2x2",
+  "title": "2×2 矩阵",
+  "goals": ["matrix", "swot", "quadrant", "2x2", "矩阵", "象限"],
+  "density": "high",
+  "header": true,
+  "slots": {
+    "items": {"type": "array", "min": 4, "max": 4, "desc": "四个象限（左上/右上/左下/右下）",
+      "item": {"heading": {"type": "string", "max_chars": 8}, "body": {"type": "string", "max_chars": 30, "optional": true}}}
+  },
+  "atoms": [
+    {"id": "cells", "macro": "matrix_cell", "bind": "slots.items", "grid": {"box": [0.8, 2.3, 11.73, 4.3], "cols": 2, "gap": 0.3}}
+  ],
+  "fixed_base": "chrome"
+}

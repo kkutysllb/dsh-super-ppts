@@ -1,0 +1,57 @@
+{
+  "pack": "builtin-marketing-manufacturing",
+  "ok": true,
+  "gates": {
+    "coverage": {
+      "ok": true,
+      "inherited": "base pack"
+    },
+    "contrast": {
+      "ok": true,
+      "ratios": {
+        "ink/bg": 14.664,
+        "muted/bg": 8.377,
+        "on_primary/accent": 7.354,
+        "accent-text/surface": 8.484,
+        "success/bg": 7.628,
+        "warning/bg": 8.784,
+        "danger/bg": 6.551
+      },
+      "min": 4.5
+    },
+    "theme": {
+      "ok": true,
+      "slots": 12,
+      "ea_font": true
+    },
+    "ids": {
+      "ok": true,
+      "missing_slots": [],
+      "missing_chrome": [],
+      "index_drift": []
+    },
+    "ceiling": {
+      "ok": true,
+      "skipped": "variant 复用基包版式几何"
+    },
+    "floor": {
+      "ok": true,
+      "skipped": "variant 复用基包版式几何"
+    },
+    "framework": {
+      "ok": true,
+      "status": "PASS",
+      "issues": []
+    },
+    "leak": {
+      "ok": true,
+      "leaked": []
+    },
+    "ok": true
+  },
+  "failures": [],
+  "thumbs": {
+    "ok": true,
+    "count": 1
+  }
+}

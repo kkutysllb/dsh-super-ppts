@@ -1,0 +1,19 @@
+{
+  "schema": "ppts-layout/1.0",
+  "id": "bullets-1col",
+  "family": "bullets",
+  "variant_id": "bullets-1col",
+  "title": "要点（单列）",
+  "goals": ["content", "points", "explanation", "background", "要点", "说明"],
+  "density": "medium",
+  "header": true,
+  "valign": "middle",
+  "slots": {
+    "items": {"type": "array", "min": 3, "max": 5, "desc": "要点",
+      "item": {"type": "string", "max_chars": 34}}
+  },
+  "atoms": [
+    {"id": "items", "macro": "bullet", "bind": "slots.items", "grid": {"box": [0.8, 2.4, 11.73, 4.2], "cols": 1, "gap": 0.3}}
+  ],
+  "fixed_base": "chrome"
+}

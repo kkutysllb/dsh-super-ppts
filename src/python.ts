@@ -6,6 +6,9 @@
  * 固定 cwd 到插件包根、显式 timeout 与 maxBuffer。
  */
 import { execFile } from 'node:child_process'
+import { existsSync } from 'node:fs'
+import { homedir } from 'node:os'
+import { join, resolve } from 'node:path'
 import { packageRoot } from './paths.js'
 
 export interface PythonCommand {
@@ -56,6 +59,35 @@ export async function findPythonFor(modules: readonly string[]): Promise<PythonC
     const probe = await runOne(candidate.cmd, [...candidate.args, '-c', probeCode], 20_000)
     if (probe.ok) return candidate
   }
+  return null
+}
+
+/**
+ * 插件私有 venv 回落位：<QILIN_HOME|DSH_HOME|~/.dsh>/venvs/dsh-super-ppts/bin/python。
+ * ppts_check / vi_build 安装指引会把 pptx_designer 装进这个 venv——PATH 上的解释器
+ * 都 import 不了引擎时，这里只要存在即可用。home 在调用时解析（测试可改 env）。
+ */
+export function engineVenvPython(home?: string): string {
+  const root = home !== undefined && home.trim() !== ''
+    ? resolve(home)
+    : (() => {
+      const fromEnv = process.env.QILIN_HOME ?? process.env.DSH_HOME
+      if (fromEnv !== undefined && fromEnv.trim().length > 0) return resolve(fromEnv)
+      return join(homedir(), '.dsh')
+    })()
+  return join(root, 'venvs', 'dsh-super-ppts', 'bin', 'python')
+}
+
+/**
+ * 引擎解释器解析（vi_build / 需要 pptx_designer 的生成路径专用）：
+ * ① 先按 findPythonFor(['pptx','pptx_designer']) 探测 PATH 候选；
+ * ② 都不行时回落插件私有 venv（存在即可用——装没装引擎由脚本自身的报错暴露）。
+ */
+export async function findEnginePython(): Promise<PythonCommand | null> {
+  const probed = await findPythonFor(['pptx', 'pptx_designer'])
+  if (probed !== null) return probed
+  const fallback = engineVenvPython()
+  if (existsSync(fallback)) return { cmd: fallback, args: [] }
   return null
 }
 

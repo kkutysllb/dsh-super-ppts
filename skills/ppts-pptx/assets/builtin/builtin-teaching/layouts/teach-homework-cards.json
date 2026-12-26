@@ -1,0 +1,81 @@
+{
+  "schema": "ppts-layout/1.0",
+  "id": "teach-homework-cards",
+  "family": "cards",
+  "variant_id": "teach-homework-cards",
+  "title": "课后作业与下讲预告（编号卡 + 底部提醒）",
+  "goals": [
+    "homework",
+    "assignment",
+    "preview",
+    "next",
+    "作业",
+    "预告",
+    "课后",
+    "下节课",
+    "任务"
+  ],
+  "density": "medium",
+  "header": true,
+  "valign": "middle",
+  "slots": {
+    "items": {
+      "type": "array",
+      "min": 2,
+      "max": 3,
+      "desc": "作业/预告卡",
+      "item": {
+        "number": {
+          "type": "string",
+          "max_chars": 3,
+          "optional": true
+        },
+        "heading": {
+          "type": "string",
+          "max_chars": 10
+        },
+        "body": {
+          "type": "string",
+          "max_chars": 36
+        }
+      }
+    },
+    "reminder": {
+      "type": "string",
+      "max_chars": 36,
+      "optional": true,
+      "desc": "底部提醒"
+    }
+  },
+  "atoms": [
+    {
+      "id": "cards",
+      "macro": "card",
+      "bind": "slots.items",
+      "grid": {
+        "box": [
+          0.8,
+          2.3,
+          11.73,
+          3.6
+        ],
+        "cols": 3,
+        "gap": 0.3
+      }
+    },
+    {
+      "id": "reminder",
+      "kind": "text",
+      "bind": "slots.reminder",
+      "optional": true,
+      "style_ref": "subtitle",
+      "box": [
+        0.8,
+        6.2,
+        11.73,
+        0.45
+      ]
+    }
+  ],
+  "fixed_base": "chrome"
+}

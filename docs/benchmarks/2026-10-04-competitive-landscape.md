@@ -3,6 +3,7 @@
 **方法**：四路并行联网调研（Claude 官方技能 / DSH 同生态插件 / 开源与 MCP 生态 / 商用 AI PPT），
 GitHub、npm、官网交叉验证。小众竞品细节以各自 README 为准；星数为调研时点数据。
 **结论口径**：差距清单的最终版见 [`plans/2026-10-04-pptx-capability-batch-p0.md`](../../plans/2026-10-04-pptx-capability-batch-p0.md)。
+**后续**：2026-12-26 的全网调研与「内置模板 2.0」改造方案（模板包 + 版式库 + 确定性 QC）见 [`docs/research/2026-12-26-template-system-research.md`](../research/2026-12-26-template-system-research.md)；本文「不拼模板数量」的定位仍成立，新方案走的是「做深不做多」。
 
 ## 一、四个阵营
 

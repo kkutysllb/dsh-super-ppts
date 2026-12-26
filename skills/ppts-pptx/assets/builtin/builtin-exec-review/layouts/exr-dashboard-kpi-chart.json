@@ -1,0 +1,111 @@
+{
+  "schema": "ppts-layout/1.0",
+  "fixed_base": "chrome",
+  "id": "exr-dashboard-kpi-chart",
+  "family": "metrics",
+  "variant_id": "exr-dashboard-kpi-chart",
+  "title": "经营仪表盘：KPI 行 + 趋势图",
+  "goals": [
+    "dashboard",
+    "metrics",
+    "kpi",
+    "trend",
+    "仪表盘",
+    "经营数据",
+    "关键指标",
+    "趋势"
+  ],
+  "density": "high",
+  "header": true,
+  "slots": {
+    "items": {
+      "type": "array",
+      "min": 2,
+      "max": 3,
+      "desc": "核心 KPI",
+      "item": {
+        "number": {
+          "type": "string",
+          "max_chars": 8
+        },
+        "label": {
+          "type": "string",
+          "max_chars": 10
+        },
+        "trend": {
+          "type": "string",
+          "max_chars": 8,
+          "optional": true
+        },
+        "trend_up": {
+          "type": "boolean",
+          "optional": true
+        }
+      }
+    },
+    "chart": {
+      "type": "object",
+      "desc": "趋势图",
+      "fields": {
+        "chart_type": {
+          "type": "string",
+          "max_chars": 12,
+          "desc": "line/bar"
+        },
+        "categories": {
+          "type": "array",
+          "min": 3,
+          "max": 6,
+          "item": {
+            "type": "string",
+            "max_chars": 8
+          }
+        },
+        "series": {
+          "type": "array",
+          "min": 1,
+          "max": 2,
+          "item": {
+            "name": {
+              "type": "string",
+              "max_chars": 10
+            },
+            "values": {
+              "type": "array",
+              "min": 3,
+              "max": 6
+            }
+          }
+        }
+      }
+    }
+  },
+  "atoms": [
+    {
+      "id": "kpis",
+      "macro": "kpi_card",
+      "bind": "slots.items",
+      "grid": {
+        "box": [
+          0.8,
+          2.2,
+          11.73,
+          1.7
+        ],
+        "cols": 3,
+        "gap": 0.3
+      }
+    },
+    {
+      "id": "chart",
+      "kind": "native_chart",
+      "bind": "slots.chart",
+      "box": [
+        0.8,
+        4.1,
+        11.73,
+        2.7
+      ]
+    }
+  ]
+}

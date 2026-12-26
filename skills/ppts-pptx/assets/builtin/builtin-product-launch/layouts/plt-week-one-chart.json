@@ -1,0 +1,126 @@
+{
+  "schema": "ppts-layout/1.0",
+  "fixed_base": "chrome",
+  "id": "plt-week-one-chart",
+  "family": "chart",
+  "variant_id": "plt-week-one-chart",
+  "title": "发布首周全宽走势图 + 结论带",
+  "goals": [
+    "first-week",
+    "trend",
+    "chart",
+    "adoption",
+    "首周",
+    "走势",
+    "增长曲线",
+    "战绩"
+  ],
+  "density": "high",
+  "header": true,
+  "slots": {
+    "chart": {
+      "type": "object",
+      "desc": "首周数据走势",
+      "fields": {
+        "chart_type": {
+          "type": "string",
+          "max_chars": 12,
+          "desc": "line/bar"
+        },
+        "categories": {
+          "type": "array",
+          "min": 4,
+          "max": 7,
+          "item": {
+            "type": "string",
+            "max_chars": 6
+          }
+        },
+        "series": {
+          "type": "array",
+          "min": 1,
+          "max": 2,
+          "item": {
+            "name": {
+              "type": "string",
+              "max_chars": 10
+            },
+            "values": {
+              "type": "array",
+              "min": 4,
+              "max": 7
+            }
+          }
+        }
+      }
+    },
+    "takeaway": {
+      "type": "string",
+      "max_chars": 22,
+      "desc": "一句话战绩结论"
+    },
+    "highlights": {
+      "type": "array",
+      "min": 1,
+      "max": 3,
+      "optional": true,
+      "desc": "亮点",
+      "item": {
+        "type": "string",
+        "max_chars": 18
+      }
+    }
+  },
+  "atoms": [
+    {
+      "id": "chart",
+      "kind": "native_chart",
+      "bind": "slots.chart",
+      "box": [
+        0.8,
+        2.2,
+        11.73,
+        3
+      ]
+    },
+    {
+      "id": "takeaway.rule",
+      "kind": "rect",
+      "style_ref": "rule.accent",
+      "box": [
+        0.8,
+        5.45,
+        0.6,
+        0.05
+      ]
+    },
+    {
+      "id": "takeaway",
+      "kind": "text",
+      "bind": "slots.takeaway",
+      "style_ref": "subtitle",
+      "box": [
+        0.8,
+        5.65,
+        11.73,
+        0.5
+      ]
+    },
+    {
+      "id": "highlights",
+      "macro": "bullet",
+      "bind": "slots.highlights",
+      "optional": true,
+      "grid": {
+        "box": [
+          0.8,
+          6.2,
+          11.73,
+          0.75
+        ],
+        "cols": 3,
+        "gap": 0.3
+      }
+    }
+  ]
+}

@@ -20,6 +20,7 @@
  * 流式落盘、限额即断，失败不留半截文件（见 templates.writeUploadTemp）。
  */
 import type { IncomingMessage, ServerResponse } from 'node:http';
+import { type UserPackCliDeps } from './userpacks.js';
 /** webServer 服务面（结构镜像 dsh-host-webserver 的 WebRoute）。 */
 export interface PptsWebServerFace {
     /** 监听绑定地址（dsh-host-webserver `get host()`）；非 web 部署可缺省。 */
@@ -40,9 +41,9 @@ export interface PptsRoutesContext {
 }
 /** wire 层可预期失败。 */
 export declare class PptsRouteError extends Error {
-    readonly code: 'bad-request' | 'not-found' | 'forbidden' | 'method-error' | 'too-large' | 'conflict' | 'internal';
+    readonly code: 'bad-request' | 'not-found' | 'forbidden' | 'method-error' | 'too-large' | 'conflict' | 'environment' | 'internal';
     readonly status: number;
-    constructor(code: 'bad-request' | 'not-found' | 'forbidden' | 'method-error' | 'too-large' | 'conflict' | 'internal', message: string, status?: number);
+    constructor(code: 'bad-request' | 'not-found' | 'forbidden' | 'method-error' | 'too-large' | 'conflict' | 'environment' | 'internal', message: string, status?: number);
 }
 /** 需要每进程 UI token 的“用户拍板”方法（防止 Agent/其他本地进程随手调 API 自批）。 */
 export declare const UI_PROTECTED_METHODS: Set<string>;
@@ -65,9 +66,19 @@ export declare function fenceRequest(req: IncomingMessage, trustedHosts: readonl
  * 绑定地址必为具体本机地址，不会因此把围栏放宽到全网段。
  */
 export declare function resolveTrustedHosts(ctx: PptsRoutesContext): readonly string[];
-/** JSON 操作面：method → handler（templates.* / prefs.* / tasks.* / jobs.*）。 */
+/**
+ * 内置模板包缩略图路径解析（纯函数，供路由与测试共用）。
+ * rest 是 builtin-thumb/ 前缀之后的剩余路径段：
+ * - 新形态：<packId>/thumbs/<name>.jpg（模板包 thumbs/，name 白名单 [a-z0-9-]+.jpg，
+ *   正则不含点/斜杠，路径穿越无从构造）；
+ * - 旧形态：<deckId>（assets/builtin-thumbs/<deckId>[-N].jpg，样例 deck）。
+ * 返回绝对路径；白名单不命中返回 null（路由层 404）。
+ */
+export declare function resolveBuiltinThumbPath(rest: string, page?: number): string | null;
+/** JSON 操作面：method → handler（templates.* / packs.* / prefs.* / tasks.* / jobs.*）。 */
 export declare function buildPptsApiHandlers(options?: {
     uiToken?: string;
+    userPackDeps?: UserPackCliDeps;
 }): Record<string, (payload: unknown) => unknown>;
 export interface PptsRoutesOptions {
     /** 上传体积上限（字节；来自插件 Config.uploadLimitMb）。 */

@@ -1,0 +1,16 @@
+{
+  "schema": "ppts-layout/1.0", "id": "ec-gmv-hero", "family": "metrics", "variant_id": "ec-gmv-hero",
+  "title": "大促战报：GMV 大数字 + 副指标",
+  "goals": ["gmv", "battle-report", "headline", "战报", "大促", "成交"],
+  "density": "low", "header": true, "valign": "middle",
+  "slots": {"hero": {"type": "object", "desc": "主指标", "fields": {"number": {"type": "string", "max_chars": 10}, "label": {"type": "string", "max_chars": 12}, "sub": {"type": "string", "max_chars": 20, "optional": true}}},
+  "items": {"type": "array", "min": 2, "max": 2, "desc": "副指标",
+    "item": {"number": {"type": "string", "max_chars": 9}, "label": {"type": "string", "max_chars": 12}, "trend": {"type": "string", "max_chars": 8, "optional": true}, "trend_up": {"type": "boolean", "optional": true}}}},
+  "atoms": [
+    {"id": "hero.panel", "kind": "shape", "style_ref": "panel.accent", "box": [0.8, 2.3, 5.6, 4.4], "z": 0},
+    {"id": "hero.kicker", "kind": "text", "literal": "战报", "style_ref": "kicker", "box": [1.2, 2.6, 4.8, 0.35], "z": 1, "style": {"color": "on_primary"}},
+    {"id": "hero.number", "kind": "text", "bind": "slots.hero.number", "style_ref": "display", "box": [1.2, 3.1, 4.8, 1.4], "z": 1, "style": {"color": "on_primary"}},
+    {"id": "hero.label", "kind": "text", "bind": "slots.hero.label", "style_ref": "subtitle", "box": [1.2, 4.6, 4.8, 0.5], "z": 1, "style": {"color": "on_primary"}},
+    {"id": "hero.sub", "kind": "text", "bind": "slots.hero.sub", "style_ref": "caption", "box": [1.2, 5.2, 4.8, 0.7], "z": 1, "optional": true, "style": {"color": "on_primary"}},
+    {"id": "items", "macro": "kpi_card", "bind": "slots.items", "grid": {"box": [6.7, 2.3, 5.83, 4.4], "cols": 1, "gap": 0.3}}],
+  "fixed_base": "chrome"}

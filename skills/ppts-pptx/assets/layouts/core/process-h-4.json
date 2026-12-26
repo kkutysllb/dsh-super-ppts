@@ -1,0 +1,18 @@
+{
+  "schema": "ppts-layout/1.0",
+  "id": "process-h-4",
+  "family": "process",
+  "variant_id": "process-h-4",
+  "title": "四步流程（横向）",
+  "goals": ["process", "steps", "workflow", "how", "流程", "步骤", "工作流", "路径", "方法"],
+  "density": "medium",
+  "header": true,
+  "slots": {
+    "items": {"type": "array", "min": 3, "max": 4, "desc": "步骤",
+      "item": {"title": {"type": "string", "max_chars": 10}, "body": {"type": "string", "max_chars": 24, "optional": true}}}
+  },
+  "atoms": [
+    {"id": "steps", "macro": "step", "bind": "slots.items", "arrows": true, "grid": {"box": [0.8, 2.5, 11.73, 3.3], "cols": 4, "gap": 0.6}}
+  ],
+  "fixed_base": "chrome"
+}

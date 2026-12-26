@@ -1,0 +1,10 @@
+{
+  "schema": "ppts-layout/1.0", "id": "gov-priority-cards", "family": "cards", "variant_id": "gov-priority-cards",
+  "title": "重点工作部署清单（编号卡 2×2）",
+  "goals": ["priorities", "deploy", "tasks", "重点工作", "部署", "任务", "清单"],
+  "density": "medium", "header": true, "valign": "middle",
+  "slots": {"items": {"type": "array", "min": 3, "max": 4, "desc": "重点任务卡",
+    "item": {"number": {"type": "string", "max_chars": 4}, "heading": {"type": "string", "max_chars": 12}, "body": {"type": "string", "max_chars": 30}}}},
+  "atoms": [{"id": "items", "macro": "card", "bind": "slots.items", "panel_style": "panel.outlined",
+    "grid": {"box": [0.8, 2.3, 11.73, 4.4], "cols": 2, "gap": 0.3}}],
+  "fixed_base": "chrome"}

@@ -24,7 +24,8 @@ import {
   type PptsPrefs,
   type TemplateRecord,
 } from './templates.js'
-import { BUILTIN_TEMPLATES, type BuiltinTemplate } from './builtin-templates.js'
+import { findBuiltinTemplate, loadBuiltinTemplates, type BuiltinTemplate } from './builtin-templates.js'
+import { listUserPacks, userPackPackInfo, type UserPackSummary } from './userpacks.js'
 import { findPython, runOne } from './python.js'
 import { runPptxQc, type QcRunDeps } from './qc.js'
 import { addJobArtifact, claimWorkOrder, completeWorkOrder, failWorkOrder, requireJob, setJobPlan } from './jobs.js'
@@ -282,9 +283,45 @@ function toToolEntry(record: TemplateRecord, defaultId: string | null, styleNote
   }
 }
 
+/**
+ * 内置模板的工具面投影：元数据 + pack（模板包目录 / layouts（含 thumb 路由） /
+ * framework 槽位 schema / samples / narratives / engineMin）。path 指向包内
+ * base.pptx（仅信息展示——内置包不走「以模板为基底」路径，走 vi_build outline 生成）。
+ */
+export function builtinToolEntry(template: BuiltinTemplate): Record<string, unknown> {
+  return {
+    id: template.id,
+    source: 'builtin',
+    name: template.name,
+    description: template.description,
+    scenario: template.scenario,
+    tags: template.tags,
+    ratio: template.ratio,
+    accent: template.accent,
+    samplePages: template.samplePages,
+    thumb: template.thumb,
+    path: template.pack === undefined ? null : template.pack.directory + '/base.pptx',
+    ...(template.pack !== undefined
+      ? {
+          pack: {
+            directory: template.pack.directory,
+            layouts: template.pack.layouts,
+            frameworkRoles: template.pack.frameworkRoles,
+            frameworkSlots: template.pack.frameworkSlots,
+            headerSlots: template.pack.headerSlots,
+            darkMode: template.pack.darkMode,
+            engineMin: template.pack.engineMin,
+            narratives: template.pack.narratives,
+            samplesPath: template.pack.samplesPath,
+          },
+        }
+      : {}),
+  }
+}
+
 /** 模板库查询：list 返回全部模板 + 生成偏好 + 内置模板；detail 按 id/名称取单条；history 返回生成画像。 */
 export function runTemplates(params: PptsTemplatesParams = {}):
-  | { ok: true; message: string; count?: number; defaultTemplate?: TemplateToolEntry | null; prefs?: PptsPrefs; templates?: TemplateToolEntry[]; builtinTemplates?: readonly BuiltinTemplate[]; template?: TemplateToolEntry; history?: TaskHistoryInsights; hint?: string }
+  | { ok: true; message: string; count?: number; defaultTemplate?: TemplateToolEntry | null; prefs?: PptsPrefs; templates?: TemplateToolEntry[]; builtinTemplates?: readonly BuiltinTemplate[]; userPacks?: UserPackSummary[]; template?: TemplateToolEntry | Record<string, unknown>; pack?: unknown; userPack?: UserPackSummary; path?: string | null; history?: TaskHistoryInsights; hint?: string }
   | { ok: false; message: string } {
   try {
     const registry = loadRegistry()
@@ -306,7 +343,41 @@ export function runTemplates(params: PptsTemplatesParams = {}):
       const record = registry.templates.find(
         item => item.id === key || item.name.toLowerCase() === lowered,
       )
-      if (!record) return { ok: false, message: `模板不存在：${key}（用 action=list 查看全部）` }
+      if (!record) {
+        // 内置模板（builtin-* id 或精确名）走 pack 投影；与用户模板不冲突（id 形态不同）。
+        const builtin = findBuiltinTemplate(key)
+          ?? loadBuiltinTemplates().find(item => item.name.toLowerCase() === lowered)
+          ?? null
+        if (builtin !== null) {
+          return { ok: true, message: `内置模板「${builtin.name}」`, template: builtinToolEntry(builtin) }
+        }
+        // 用户模板包（v2.3.1）：按 id 或精确名称查；返回 pack 投影 + base.pptx 路径。
+        const userPacks = listUserPacks()
+        const userPack = userPacks.find(item => item.id === key || item.name.toLowerCase() === lowered) ?? null
+        if (userPack !== null) {
+          const pack = userPackPackInfo(userPack.id)
+          return {
+            ok: true,
+            message: `自定义模板包「${userPack.name}」（用户模板包；生成走宿主 vi_build 槽位路径，不需要 ppts_contract）`,
+            template: {
+              id: userPack.id,
+              name: userPack.name,
+              description: userPack.description,
+              source: 'user',
+              kind: 'custom-pack',
+              scenario: userPack.scenario,
+              tags: userPack.tags,
+              accent: userPack.accent,
+              darkMode: userPack.darkMode,
+              layouts: userPack.layoutCount,
+            },
+            pack,
+            userPack,
+            path: pack === null ? null : pack.directory + '/base.pptx',
+          }
+        }
+        return { ok: false, message: `模板不存在：${key}（用 action=list 查看全部）` }
+      }
       // SKILL.md §5 让 Agent 用 action=detail 取「模板路径与偏好」；prefs 必须随 detail
       // 一并返回，否则风格备注只藏在 list 里，照技能文案行事的 Agent 会漏掉全局风格约束。
       return {
@@ -317,13 +388,15 @@ export function runTemplates(params: PptsTemplatesParams = {}):
       }
     }
     const templates = registry.templates.map(item => toToolEntry(item, registry.defaultTemplate, registry.prefs.styleNotes))
-    const result: { ok: true; message: string; count: number; defaultTemplate?: TemplateToolEntry; prefs: PptsPrefs; templates: TemplateToolEntry[]; builtinTemplates: readonly BuiltinTemplate[]; hint?: string } = {
+    const userPacks = listUserPacks()
+    const result: { ok: true; message: string; count: number; defaultTemplate?: TemplateToolEntry; prefs: PptsPrefs; templates: TemplateToolEntry[]; builtinTemplates: readonly BuiltinTemplate[]; userPacks: UserPackSummary[]; hint?: string } = {
       ok: true,
       message: templates.length === 0 ? '模板库为空' : `共 ${templates.length} 个模板`,
       count: templates.length,
       prefs: registry.prefs,
       templates,
-      builtinTemplates: BUILTIN_TEMPLATES,
+      builtinTemplates: loadBuiltinTemplates(),
+      userPacks,
     }
     // 未设置默认模板时字段整体缺省（dsh-tools schema 子集不支持 type 数组，
     // defaultTemplate 声明为 object，不能落 null；isDefault 标志始终可判断）。
@@ -355,7 +428,9 @@ export const pptsTemplatesTool: DshToolDefinition = {
     + '先用 template_spec.py 读出这些文字规则，不要只看缩略图。'
     + '每个模板条目还带 contract 摘要（status/path/hash）：status=parsed 才可用；生成前用 ppts_contract 读取层级规则。'
     + '返回中的 builtinTemplates 为插件内置模板（source=builtin，随插件版本提供，不可删除）；'
-    + 'templates 为用户上传模板（source=user 口径，见各自 isDefault）。',
+    + 'templates 为用户上传模板（source=user 口径，见各自 isDefault）；'
+    + 'userPacks 为用户模板包（自定义模板包：内置包副本或上传模板转换而来）——'
+    + 'detail 命中时返回 pack（frameworkSlots/headerSlots/layouts）与 base.pptx path，生成时 Brief 用 templateSource=custom 走宿主 vi_build 槽位路径。',
   parameters: {
     type: 'object',
     properties: {
@@ -376,6 +451,7 @@ export const pptsTemplatesTool: DshToolDefinition = {
         prefs: { type: 'object' },
         templates: { type: 'array', items: { type: 'object' } },
         builtinTemplates: { type: 'array', items: { type: 'object' }, description: '插件内置模板（source=builtin，无 .pptx 基底，由技能线按大纲生成）' },
+        userPacks: { type: 'array', items: { type: 'object' }, description: '用户模板包（source=user，自定义模板包；生成走宿主 vi_build 槽位路径）' },
         template: { type: 'object' },
         history: { type: 'object', description: 'action=history：生成画像（总量/成败、形态与模板分布、风格取值、大纲返工率、最近主题）' },
         hint: { type: 'string' },

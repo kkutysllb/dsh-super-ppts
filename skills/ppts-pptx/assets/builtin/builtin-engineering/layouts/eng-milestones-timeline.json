@@ -1,0 +1,14 @@
+{
+  "schema": "ppts-layout/1.0", "id": "eng-milestones-timeline", "family": "timeline", "variant_id": "eng-milestones-timeline",
+  "title": "关键里程碑时间线",
+  "goals": ["milestone", "node", "acceptance", "里程碑", "节点", "验收", "工期"],
+  "density": "medium", "header": true, "valign": "middle",
+  "slots": {"items": {"type": "array", "min": 4, "max": 5, "desc": "里程碑",
+    "item": {"date": {"type": "string", "max_chars": 10}, "label": {"type": "string", "max_chars": 12}, "body": {"type": "string", "max_chars": 20, "optional": true}}},
+  "notes": {"type": "array", "min": 1, "max": 2, "optional": true, "desc": "工期提示", "item": {"type": "string", "max_chars": 26}}},
+  "atoms": [
+    {"id": "items", "macro": "timeline_item", "bind": "slots.items", "line_y": 3.5,
+     "grid": {"box": [0.8, 2.3, 11.73, 3.3], "cols": "auto", "max_cols": 5, "gap": 0.2}},
+    {"id": "notes", "macro": "bullet", "bind": "slots.notes", "optional": true,
+     "grid": {"box": [0.8, 5.9, 11.73, 1.0], "cols": 2, "gap": 0.2}, "max_row": 0.6}],
+  "fixed_base": "chrome"}

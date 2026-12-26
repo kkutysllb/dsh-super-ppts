@@ -41,6 +41,56 @@ export interface BuiltinTemplate {
   thumbSvg: string
   /** 样例 deck 页数（assets/builtin-decks/<id>.pptx；面板「预览样例」的翻页上限）。 */
   samplePages: number
+  /**
+   * 模板包（2.0）：assets/builtin/<id>/ 目录的运行时投影。来自 index.json +
+   * pack 目录（base.pptx / context.json / thumbs / layouts）。缺失（回落硬编码
+   * 兜底）时为 undefined——此时该模板仅供展示，不能走 vi_build 生成路径。
+   */
+  pack?: BuiltinPack
+  /** 真缩略图路由路径（thumbs/framework-cover.jpg；缺失时不出现，client 回落 thumbSvg）。 */
+  thumb?: string
+}
+
+/* ── 模板包（ppts-builtin/2.0） ── */
+
+/** 单个版式的投影（供 Agent 选版式与面板出缩略图）。 */
+export interface BuiltinPackLayout {
+  id: string
+  family: string
+  variantId: string
+  title: string
+  /** page_goal 路由关键词（layout JSON 的 goals；缺失为空数组）。 */
+  goals: string[]
+  /** 缩略图路由路径（/super-ppts/templates/builtin-thumb/<pack>/thumbs/<id>.jpg）。 */
+  thumb: string
+}
+
+/** 槽位 schema 投影：slot 名 → 上限字数 / 是否可选。 */
+export interface BuiltinPackSlotSchema {
+  maxChars?: number
+  optional?: boolean
+}
+
+/** 模板包运行时投影（index.json meta + pack 目录派生信息）。 */
+export interface BuiltinPack {
+  /** base.pptx / context.json / thumbs/ 所在目录（绝对路径）。 */
+  directory: string
+  layouts: BuiltinPackLayout[]
+  frameworkRoles: readonly string[]
+  /** 框架页槽位 schema：page_role → slot → {maxChars, optional}（context.json content_slots 推导）。 */
+  frameworkSlots: Record<string, Record<string, BuiltinPackSlotSchema>>
+  /** 内容页页眉槽位 schema（context.json layout_variant.header.slots）。 */
+  headerSlots: Record<string, BuiltinPackSlotSchema>
+  darkMode: boolean
+  /** 引擎最低版本（pptx_designer）。 */
+  engineMin: string
+  narratives: Record<string, { title: string; pages: readonly string[] }>
+  /** 上限样例 JSON 路径（Agent few-shot）。 */
+  samplesPath: string
+  /** 变体包：所属基模板 id（模型/颜色变体复用基包版式；缺缩略图时路由回退基包）。 */
+  variantOf?: string
+  /** 变体类型：color（颜色变体）/ industry（行业变体）。 */
+  variantKind?: string
 }
 
 /** 公共字体栈（SVG text 统一使用；data URI 内引号经 encodeURIComponent 转义）。 */
@@ -525,3 +575,222 @@ export const BUILTIN_TEMPLATES: readonly BuiltinTemplate[] = [
     thumbSvg: THUMB_ENGINEERING,
   },
 ]
+
+/* ── 模板包运行时加载（启动读一次；缺失/损坏回落上面的硬编码兜底） ──
+ * index.json 是构建产物（P0 管线生成），随包分发；但磁盘可能被裁剪/回滚——
+ * 读不到或 schema 不对时绝不能崩：回落硬编码 16 条（无 pack，仅供展示与
+ * 旧技能线路径），pack 相关消费方（vi_build 管线）按 pack 缺失显式报错。 */
+
+import { existsSync, readFileSync } from 'node:fs'
+import { join } from 'node:path'
+import { packageRoot } from './paths.js'
+
+const BUILTIN_INDEX_FILE = join(packageRoot, 'skills', 'ppts-pptx', 'assets', 'builtin', 'index.json')
+const BUILTIN_PACK_ROOT = join(packageRoot, 'skills', 'ppts-pptx', 'assets', 'builtin')
+const CORE_LAYOUTS_DIR = join(packageRoot, 'skills', 'ppts-pptx', 'assets', 'layouts', 'core')
+const SAMPLES_FILE = join(packageRoot, 'skills', 'ppts-pptx', 'assets', 'layouts', 'samples.json')
+
+interface RawIndexPack {
+  id?: unknown
+  layouts?: unknown
+  families?: unknown
+  framework_roles?: unknown
+  narratives?: unknown
+  dark_mode?: unknown
+  engine?: unknown
+  variantOf?: unknown
+  variantKind?: unknown
+}
+
+function asString(value: unknown): string {
+  return typeof value === 'string' ? value : ''
+}
+
+function asStringArray(value: unknown): string[] {
+  return Array.isArray(value) ? value.filter((item): item is string => typeof item === 'string') : []
+}
+
+/** 槽位 schema 投影（context.json content_slots 条目 / header.slots 条目共用；userpacks 复用）。 */
+export function slotSchemaOf(raw: unknown): BuiltinPackSlotSchema {
+  if (raw === null || typeof raw !== 'object') return {}
+  const record = raw as Record<string, unknown>
+  const schema: BuiltinPackSlotSchema = {}
+  if (typeof record.max_chars === 'number') schema.maxChars = record.max_chars
+  if (record.optional === true || record.required === false) schema.optional = true
+  return schema
+}
+
+/** 框架页槽位 schema：content_slots[] 按 page_role 分组（内置包与用户包共用）。 */
+export function frameworkSlotsOf(context: Record<string, unknown>): Record<string, Record<string, BuiltinPackSlotSchema>> {
+  const out: Record<string, Record<string, BuiltinPackSlotSchema>> = {}
+  const slots = Array.isArray(context.content_slots) ? context.content_slots : []
+  for (const raw of slots) {
+    if (raw === null || typeof raw !== 'object') continue
+    const record = raw as Record<string, unknown>
+    const role = asString(record.page_role)
+    const name = asString(record.name)
+    if (role === '' || name === '') continue
+    ;(out[role] ??= {})[name] = slotSchemaOf(record)
+  }
+  return out
+}
+
+/** 内容页页眉槽位 schema（layout_variant.header.slots；内置包与用户包共用）。 */
+export function headerSlotsOf(context: Record<string, unknown>): Record<string, BuiltinPackSlotSchema> {
+  const variant = context.layout_variant
+  const header = variant !== null && typeof variant === 'object' ? (variant as Record<string, unknown>).header : null
+  const slots = header !== null && typeof header === 'object' ? (header as Record<string, unknown>).slots : null
+  const out: Record<string, BuiltinPackSlotSchema> = {}
+  if (slots !== null && typeof slots === 'object') {
+    for (const [name, raw] of Object.entries(slots as Record<string, unknown>)) out[name] = slotSchemaOf(raw)
+  }
+  return out
+}
+
+/** 版式 family 解析：优先 layout JSON 的 family 字段，回落 id 前缀 ∩ meta.families（导出供 userpacks 复用）。 */
+export function layoutFamilyOf(layoutId: string, layoutJson: Record<string, unknown> | null, families: readonly string[]): string {
+  const declared = layoutJson === null ? '' : asString(layoutJson.family)
+  if (declared !== '') return declared
+  const prefix = layoutId.split('-')[0] ?? ''
+  return families.includes(prefix) ? prefix : (families[0] ?? '')
+}
+
+/** 版式 JSON 读取：包内 layouts/ 优先，缺失回落核心版式库（内置包与用户包共用）。 */
+export function readLayoutJson(packDirectory: string, layoutId: string): Record<string, unknown> | null {
+  // 包内 layouts/ 优先（模板特化版式）；缺失回落核心版式库 assets/layouts/core/
+  if (!/^[a-z0-9-]+$/.test(layoutId)) return null
+  for (const candidate of [join(packDirectory, 'layouts', layoutId + '.json'), join(CORE_LAYOUTS_DIR, layoutId + '.json')]) {
+    try {
+      if (!existsSync(candidate)) continue
+      const parsed: unknown = JSON.parse(readFileSync(candidate, 'utf8'))
+      if (parsed !== null && typeof parsed === 'object') return parsed as Record<string, unknown>
+    } catch { /* 坏 JSON 当缺失处理 */ }
+  }
+  return null
+}
+
+function readPackContext(packDirectory: string): Record<string, unknown> {
+  try {
+    const parsed: unknown = JSON.parse(readFileSync(join(packDirectory, 'context.json'), 'utf8'))
+    if (parsed !== null && typeof parsed === 'object') return parsed as Record<string, unknown>
+  } catch { /* context 缺失/损坏：槽位 schema 落空 */ }
+  return {}
+}
+
+/** index.json 一条 meta → BuiltinPack（目录不存在时返回 null，即无 pack）。 */
+function packOf(raw: RawIndexPack): BuiltinPack | null {
+  const id = asString(raw.id)
+  if (!/^[a-z0-9-]+$/.test(id)) return null
+  const directory = join(BUILTIN_PACK_ROOT, id)
+  if (!existsSync(join(directory, 'base.pptx'))) return null
+  const families = asStringArray(raw.families)
+  const variantOf = asString(raw.variantOf)
+  const baseDir = /^[a-z0-9-]+$/.test(variantOf) ? join(BUILTIN_PACK_ROOT, variantOf) : null
+  const layouts = asStringArray(raw.layouts).map(layoutId => {
+    const layoutJson = readLayoutJson(directory, layoutId) ?? (baseDir === null ? null : readLayoutJson(baseDir, layoutId))
+    const record = layoutJson === null ? {} : layoutJson as Record<string, unknown>
+    return {
+      id: layoutId,
+      family: layoutFamilyOf(layoutId, layoutJson, families),
+      variantId: asString(record.variant_id) || layoutId,
+      title: asString(record.title) || layoutId,
+      goals: Array.isArray(record.goals) ? record.goals.filter((item): item is string => typeof item === 'string') : [],
+      thumb: '/super-ppts/templates/builtin-thumb/' + id + '/thumbs/' + layoutId + '.jpg',
+    }
+  })
+  const narratives: Record<string, { title: string; pages: readonly string[] }> = {}
+  if (raw.narratives !== null && typeof raw.narratives === 'object') {
+    for (const [key, value] of Object.entries(raw.narratives as Record<string, unknown>)) {
+      if (value === null || typeof value !== 'object') continue
+      const record = value as Record<string, unknown>
+      narratives[key] = { title: asString(record.title) || key, pages: asStringArray(record.pages) }
+    }
+  }
+  const engine = raw.engine !== null && typeof raw.engine === 'object' ? (raw.engine as Record<string, unknown>) : {}
+  const context = readPackContext(directory)
+  return {
+    directory,
+    layouts,
+    frameworkRoles: asStringArray(raw.framework_roles),
+    frameworkSlots: frameworkSlotsOf(context),
+    headerSlots: headerSlotsOf(context),
+    darkMode: raw.dark_mode === true,
+    engineMin: asString(engine.min) || asString(engine.version),
+    narratives,
+    samplesPath: SAMPLES_FILE,
+    ...(asString(raw.variantOf) !== '' ? { variantOf: asString(raw.variantOf) } : {}),
+    ...(asString(raw.variantKind) !== '' ? { variantKind: asString(raw.variantKind) } : {}),
+  }
+}
+
+/** 把 index.json 的 packs 合并进硬编码兜底：命中的 id 补 pack + thumb，index 独有的 id 追加。 */
+export function builtinTemplatesFromIndex(indexText: string | null): readonly BuiltinTemplate[] {
+  let packs: RawIndexPack[] = []
+  if (typeof indexText === 'string' && indexText !== '') {
+    try {
+      const parsed: unknown = JSON.parse(indexText)
+      const record = parsed !== null && typeof parsed === 'object' ? parsed as Record<string, unknown> : null
+      if (record !== null && record.schema === 'ppts-builtin/2.0' && Array.isArray(record.packs)) {
+        packs = record.packs.filter((item): item is RawIndexPack => item !== null && typeof item === 'object')
+      }
+    } catch { /* 损坏 → 回落硬编码 */ }
+  }
+  const packById = new Map<string, BuiltinPack>()
+  for (const raw of packs) {
+    const pack = packOf(raw)
+    if (pack !== null) packById.set(asString(raw.id), pack)
+  }
+  const merged = BUILTIN_TEMPLATES.map(template => {
+    const pack = packById.get(template.id)
+    if (pack === undefined) return template
+    const thumbPath = join(pack.directory, 'thumbs', 'framework-cover.jpg')
+    return {
+      ...template,
+      pack,
+      ...(existsSync(thumbPath) ? { thumb: '/super-ppts/templates/builtin-thumb/' + template.id + '/thumbs/framework-cover.jpg' } : {}),
+    }
+  })
+  // index 独有的新模板包（硬编码兜底还没跟上时也能被工具面发现）
+  for (const [id, pack] of packById) {
+    if (BUILTIN_TEMPLATES.some(template => template.id === id)) continue
+    const meta = packs.find(raw => asString(raw.id) === id) as Record<string, unknown>
+    const thumbPath = join(pack.directory, 'thumbs', 'framework-cover.jpg')
+    merged.push({
+      id,
+      source: 'builtin',
+      name: asString(meta.name) || id,
+      description: asString(meta.description),
+      scenario: asString(meta.scenario),
+      tags: asStringArray(meta.tags),
+      ratio: '16:9',
+      accent: asString(meta.accent) || '#2F6FEB',
+      samplePages: typeof meta.sample_pages === 'number' ? meta.sample_pages : 0,
+      thumbSvg: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 180"><rect width="320" height="180" fill="#1b2f57"/></svg>',
+      pack,
+      ...(existsSync(thumbPath) ? { thumb: '/super-ppts/templates/builtin-thumb/' + id + '/thumbs/framework-cover.jpg' } : {}),
+    })
+  }
+  return merged
+}
+
+let cachedTemplates: readonly BuiltinTemplate[] | null = null
+
+/** 启动读一次 index.json 并缓存；缺失/损坏回落硬编码兜底（绝不抛错）。 */
+export function loadBuiltinTemplates(): readonly BuiltinTemplate[] {
+  if (cachedTemplates === null) {
+    let text: string | null = null
+    try { text = readFileSync(BUILTIN_INDEX_FILE, 'utf8') } catch { text = null }
+    cachedTemplates = builtinTemplatesFromIndex(text)
+  }
+  return cachedTemplates
+}
+
+/** 按 id 查内置模板（含 pack 投影）；查不到返回 null。 */
+export function findBuiltinTemplate(id: string): BuiltinTemplate | null {
+  return loadBuiltinTemplates().find(template => template.id === id) ?? null
+}
+
+/** 内置模板包目录（base.pptx 所在绝对路径）；无包（兜底条目）返回 null。 */
+export function findBuiltinPackDirectory(id: string): string | null {
+  return findBuiltinTemplate(id)?.pack?.directory ?? null
+}

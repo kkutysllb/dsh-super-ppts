@@ -309,6 +309,43 @@ window.__ModuleLoader__.load({
 			sampleBack: "返回",
 			samplePageOf: "第 {n} / {total} 页",
 			tplGroupEmpty: "这一组还没有模板",
+			// ── 内置模板包 2.0：四维筛选（行业×风格×颜色×场景）/ 版式预览 / 深浅色与引擎标记 ──
+			tplFilterIndustry: "行业",
+			tplFilterStyle: "风格",
+			tplFilterColor: "颜色",
+			tplFilterScenario: "场景",
+			tplFilterAny: "全部",
+			tplFilterEmpty: "没有匹配的内置模板——换个条件或清除筛选试试",
+			tplFilterClear: "清除筛选",
+			tplDark: "深色",
+			tplLight: "浅色",
+			tplEngineMin: "引擎 ≥ {v}",
+			tplLayoutCount: "{n} 版式",
+			previewLayouts: "预览版式",
+			layoutBack: "返回",
+			layoutPageOf: "版式 {n} / {total}",
+			layoutFamilyFramework: "框架页",
+			tplColorBlue: "蓝",
+			tplColorRed: "红",
+			tplColorGreen: "绿",
+			tplColorOrange: "橙",
+			tplColorPurple: "紫",
+			tplColorNeutral: "中性",
+			// ── 快速模式（Brief.fastMode）──
+			fastModeLabel: "快速模式",
+			fastModeHint: "大纲确认后全自动交付，机器门全 PASS 才会自动过 G4，否则仍回到人工验收",
+			// ── Job 详情：vi_build 生成报告（报告 JSON 按契约形状逐块降级渲染）──
+			jobReportTitle: "生成报告（vi_build）",
+			jobReportStatus: "状态",
+			jobReportPages: "逐页版式",
+			jobReportBudget: "版面预算问题",
+			jobReportStructural: "结构体检",
+			jobReportFatal: "致命",
+			jobReportWarnings: "警告",
+			jobReportSlideCount: "页数",
+			jobReportEditable: "可编辑率",
+			jobReportFix: "建议",
+			jobReportEmpty: "还没有生成报告——生成完成后此处展示逐页版式与结构体检结论",
 			audienceLabel: "受众",
 			audiencePlaceholder: "例如：高管 / 客户 / 学员",
 			scenarioLabel: "场景",
@@ -413,6 +450,47 @@ window.__ModuleLoader__.load({
 			// ── 壳层接线（Plan 2b Task 6）：待办提示行 + 打开任务失败横幅 ──
 			attentionHint: "有 {count} 个任务等你处理，点击打开最近更新的",
 			taskOpenFailed: "打开任务失败：任务不存在或已被删除",
+			// ── 用户模板包（v2.3.1）：选择器「我的模板」组 + 设置页分组与审校 ──
+			packSourceCustom: "自定义模板包",
+			packCopyBtn: "复制为自定义",
+			packCopied: "模板包已复制：{name}",
+			packConvert: "转为模板包",
+			packConverted: "已转为模板包：{name}",
+			packsGroup: "自定义模板包",
+			packsGroupHint: "自定义模板包可在对话里直接使用；审校可调整调色板、字体、锁定项与框架页槽位。",
+			packsEmpty: "还没有自定义模板包——从内置模板复制一条，或把上传模板转换为模板包。",
+			packsCopyFrom: "从内置模板复制",
+			packsCopyGo: "复制",
+			packReview: "审校",
+			packKindCopy: "复制自内置",
+			packKindConverted: "上传转换",
+			packReviewTitle: "模板包审校",
+			packNameLabel: "名称",
+			packDescLabel: "描述",
+			packPalette: "调色板",
+			packContrast: "对比度",
+			packPass: "PASS",
+			packWarn: "WARN",
+			packTypography: "字体",
+			packFontHeading: "标题字体",
+			packFontBody: "正文字体",
+			packFontCjk: "中文回退",
+			packLocks: "锁定项",
+			packLockHint: "勾选 = 生成时锁定该项，Agent 不得更改",
+			packFramework: "框架页",
+			packSlotName: "槽位名",
+			packSlotMaxChars: "字符上限",
+			packSlotRequired: "必填",
+			packSlotFontSize: "字号",
+			packSlotPlaceholder: "占位文字",
+			packHeaderSlots: "页头槽位",
+			packContentSlots: "内容槽位数",
+			packVerifyBtn: "校验",
+			packClose: "关闭",
+			packVerifyFormat: "{status} · 致命 {f} · 警告 {w}",
+			packSaved: "模板包已保存",
+			packDeleteConfirm: "删除自定义模板包「{name}」？此操作不可撤销。",
+			packDeleted: "模板包已删除",
 		};
 
 		var en = {
@@ -684,6 +762,43 @@ window.__ModuleLoader__.load({
 			sampleBack: "Back",
 			samplePageOf: "Page {n} / {total}",
 			tplGroupEmpty: "No template in this group yet",
+			// ── Builtin template packs 2.0: 4-dim filters / layout preview / dark & engine badges ──
+			tplFilterIndustry: "Industry",
+			tplFilterStyle: "Style",
+			tplFilterColor: "Color",
+			tplFilterScenario: "Scenario",
+			tplFilterAny: "Any",
+			tplFilterEmpty: "No built-in template matches — try other filters or clear them",
+			tplFilterClear: "Clear filters",
+			tplDark: "Dark",
+			tplLight: "Light",
+			tplEngineMin: "Engine ≥ {v}",
+			tplLayoutCount: "{n} layouts",
+			previewLayouts: "Preview layouts",
+			layoutBack: "Back",
+			layoutPageOf: "Layout {n} / {total}",
+			layoutFamilyFramework: "Framework page",
+			tplColorBlue: "Blue",
+			tplColorRed: "Red",
+			tplColorGreen: "Green",
+			tplColorOrange: "Orange",
+			tplColorPurple: "Purple",
+			tplColorNeutral: "Neutral",
+			// ── Fast mode (Brief.fastMode) ──
+			fastModeLabel: "Fast mode",
+			fastModeHint: "Fully automatic delivery after outline confirmation; auto-passes G4 only when every machine gate PASSes, otherwise falls back to manual review",
+			// ── Job detail: vi_build report (rendered per contract shape with graceful degradation) ──
+			jobReportTitle: "Build report (vi_build)",
+			jobReportStatus: "Status",
+			jobReportPages: "Page layouts",
+			jobReportBudget: "Budget issues",
+			jobReportStructural: "Structural check",
+			jobReportFatal: "Fatal",
+			jobReportWarnings: "Warnings",
+			jobReportSlideCount: "Slides",
+			jobReportEditable: "Editable ratio",
+			jobReportFix: "Fix",
+			jobReportEmpty: "No build report yet — per-page layouts and structural results appear here after generation",
 			audienceLabel: "Audience",
 			audiencePlaceholder: "e.g. executives / customers / students",
 			scenarioLabel: "Scenario",
@@ -787,6 +902,47 @@ window.__ModuleLoader__.load({
 			// Shell wiring (Plan 2b Task 6): attention hint line + open-task failure banner
 			attentionHint: "{count} task(s) need your attention — click to open the most recently updated",
 			taskOpenFailed: "Failed to open the task: it no longer exists or was deleted",
+			// ── User template packs (v2.3.1): picker group + settings group & review ──
+			packSourceCustom: "Custom pack",
+			packCopyBtn: "Copy as custom",
+			packCopied: "Pack copied: {name}",
+			packConvert: "Convert to pack",
+			packConverted: "Converted to pack: {name}",
+			packsGroup: "Custom template packs",
+			packsGroupHint: "Custom packs are usable directly in chat; review adjusts palette, fonts, locks and framework slots.",
+			packsEmpty: "No custom packs yet — copy one from the built-in templates, or convert an uploaded template.",
+			packsCopyFrom: "Copy from built-in template",
+			packsCopyGo: "Copy",
+			packReview: "Review",
+			packKindCopy: "Copied from built-in",
+			packKindConverted: "Converted from upload",
+			packReviewTitle: "Pack review",
+			packNameLabel: "Name",
+			packDescLabel: "Description",
+			packPalette: "Palette",
+			packContrast: "Contrast",
+			packPass: "PASS",
+			packWarn: "WARN",
+			packTypography: "Typography",
+			packFontHeading: "Heading font",
+			packFontBody: "Body font",
+			packFontCjk: "CJK fallback",
+			packLocks: "Locks",
+			packLockHint: "Checked = locked at generation time; the Agent must not change it",
+			packFramework: "Framework pages",
+			packSlotName: "Slot name",
+			packSlotMaxChars: "Max chars",
+			packSlotRequired: "Required",
+			packSlotFontSize: "Font size",
+			packSlotPlaceholder: "Placeholder",
+			packHeaderSlots: "Header slots",
+			packContentSlots: "Content slots",
+			packVerifyBtn: "Verify",
+			packClose: "Close",
+			packVerifyFormat: "{status} · fatal {f} · warnings {w}",
+			packSaved: "Pack saved",
+			packDeleteConfirm: "Delete custom pack \"{name}\"? This cannot be undone.",
+			packDeleted: "Pack deleted",
 		};
 
 		/** 极简插值："删除模板「{name}」" → fill(tpl, { name: x }) */
@@ -1564,6 +1720,24 @@ window.__ModuleLoader__.load({
 			".sp-result-quick-chip{border:0;height:28px;padding:0 10px;border-radius:14px;background:transparent;color:var(--dsw-alias-label-tertiary,#888);font-size:13px;line-height:21px;cursor:pointer;}",
 			".sp-result-quick-chip:hover,.sp-result-quick-chip[disabled]{background:var(--dsw-alias-interactive-bg-hover,rgba(38,49,72,.06));color:var(--dsw-alias-label-primary,#1a1a1a);}",
 			".sp-result-continue-text[disabled],.sp-result-submit[disabled],.sp-result-quick-chip[disabled]{opacity:.4;cursor:not-allowed;}",
+			// 内置模板包 2.0：四维筛选 / 徽标 / 快速模式 / 版式预览脚注 / 生成报告
+			".sp-tpl-dims{display:flex;gap:8px;flex-wrap:wrap;align-items:center;padding:8px 0;}",
+			".sp-tpl-dim{display:flex;align-items:center;gap:4px;font-size:12px;color:var(--dsw-alias-label-secondary,#666);}",
+			".sp-tpl-dim .sp-select{max-width:150px;}",
+			".sp-tpl-dims-clear{font-size:12px;}",
+			".sp-tpl-filter-empty{display:flex;flex-direction:column;gap:8px;align-items:flex-start;padding:16px;border:0.5px dashed var(--dsw-alias-border-l2,#ddd);border-radius:12px;}",
+			".sp-tpl-badges{display:flex;gap:6px;flex-wrap:wrap;}",
+			".sp-tpl-badge{font-size:11px;line-height:16px;color:var(--dsw-alias-label-secondary,#666);background:var(--dsw-alias-interactive-bg-active,rgba(38,49,72,.1));border-radius:6px;padding:1px 6px;}",
+			".sp-tpl-badge-engine{color:var(--dsw-alias-state-business-primary,#4176e6);}",
+			".sp-fast-mode{display:flex;flex-direction:column;gap:2px;padding:10px 14px;border:1px solid var(--dsw-alias-border-l3,#c9c9c9);border-radius:12px;background:transparent;color:inherit;font:inherit;text-align:left;cursor:pointer;}",
+			".sp-fast-mode:hover{background:var(--dsw-alias-interactive-bg-hover,rgba(38,49,72,.06));}",
+			".sp-fast-mode-active{border-color:var(--dsw-alias-state-business-primary,#4176e6);background:var(--dsw-alias-interactive-bg-active,rgba(38,49,72,.1));}",
+			".sp-fast-mode .sp-fmt-hint{color:var(--dsw-alias-label-tertiary,#888);font-size:12px;}",
+			".sp-layout-caption{display:flex;justify-content:center;padding:6px 0;font-size:12px;color:var(--dsw-alias-label-secondary,#666);}",
+			".sp-job-report{margin:4px 0 8px;}",
+			".sp-report-group{display:flex;flex-direction:column;gap:6px;}",
+			".sp-report-issues div,.sp-report-fatal div,.sp-report-warnings div{overflow-wrap:anywhere;}",
+			".sp-report-fatal{color:var(--dsw-alias-state-error-primary,#e5484d);}",
 			// 窄窗口：交付形态卡片与模板卡片改单列，条目按钮回到行首（保持单列可读）
 			"@media (max-width:640px){.sp-formats{grid-template-columns:1fr;}.sp-tpl-picker .sp-tpl-grid{grid-template-columns:1fr;}"
 				+ ".sp-task-item{align-items:flex-start;}.sp-task-open{margin-left:0;align-self:flex-start;}.sp-tabs{margin-left:0;}}",
@@ -1584,6 +1758,37 @@ window.__ModuleLoader__.load({
 			"[" + NAV_MARKER + "]::before{content:'';flex:none;width:16px;height:16px;background:currentColor;"
 				+ "-webkit-mask:url(\"" + NAV_ICON_SVG + "\") center / contain no-repeat;"
 				+ "mask:url(\"" + NAV_ICON_SVG + "\") center / contain no-repeat;}",
+			// ── 用户模板包（v2.3.1）：复制/转换按钮、设置页分组、审校视图 ──
+			".sp-tpl-copy{height:28px;align-self:flex-start;}",
+			".sp-tpl-copy-error{color:var(--dsw-alias-state-error-primary,#e5484d);font-size:12px;line-height:18px;margin:0;}",
+			".sp-pack-kind{font-size:12px;line-height:18px;font-weight:500;color:var(--dsw-alias-state-business-primary,#4176e6);}",
+			".sp-pack-meta{font-size:12px;line-height:18px;color:var(--dsw-alias-label-tertiary,#888);}",
+			".sp-pack-review{border:0.5px solid var(--dsw-alias-border-l3,#c9c9c9);border-radius:16px;padding:16px;display:flex;flex-direction:column;gap:14px;margin-top:14px;}",
+			".sp-pack-review-head{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;}",
+			".sp-pack-review-title{font-size:14px;line-height:22px;font-weight:500;color:var(--dsw-alias-label-primary,#1a1a1a);}",
+			".sp-pack-badge{font-size:11px;line-height:16px;color:var(--dsw-alias-label-secondary,#666);background:var(--dsw-alias-interactive-bg-active,rgba(38,49,72,.1));border-radius:6px;padding:1px 6px;}",
+			".sp-pack-section{display:flex;flex-direction:column;gap:6px;}",
+			".sp-pack-section-title{font-size:13px;line-height:20px;font-weight:500;color:var(--dsw-alias-label-primary,#1a1a1a);}",
+			".sp-pack-palette-row{display:flex;align-items:center;gap:8px;font-size:12px;line-height:18px;color:var(--dsw-alias-label-secondary,#666);}",
+			".sp-pack-color{width:28px;height:28px;padding:0;border:0.5px solid var(--dsw-alias-border-l3,#c9c9c9);border-radius:6px;background:transparent;}",
+			".sp-pack-hex{width:90px;height:28px;padding:0 8px;font-size:12px;}",
+			".sp-pack-contrast-row{display:flex;justify-content:space-between;gap:8px;font-size:12px;line-height:18px;color:var(--dsw-alias-label-secondary,#666);}",
+			".sp-pack-contrast-pass{color:var(--dsw-alias-state-success-primary,#2f9e6e);}",
+			".sp-pack-contrast-warn{color:var(--dsw-alias-state-error-primary,#e5484d);}",
+			".sp-pack-font-row{display:flex;align-items:center;gap:8px;font-size:12px;line-height:18px;color:var(--dsw-alias-label-secondary,#666);}",
+			".sp-pack-font-row input{flex:1;height:28px;padding:0 8px;font-size:12px;}",
+			".sp-pack-lock{display:flex;align-items:center;gap:6px;font-size:12px;line-height:18px;color:var(--dsw-alias-label-secondary,#666);}",
+			".sp-pack-frame{display:flex;flex-direction:column;gap:8px;border:0.5px dashed var(--dsw-alias-border-l2,#ddd);border-radius:12px;padding:10px;}",
+			".sp-pack-frame-head{display:flex;align-items:center;gap:8px;flex-wrap:wrap;}",
+			".sp-pack-frame-img{width:160px;aspect-ratio:16/9;border-radius:8px;object-fit:cover;background:var(--dsw-alias-interactive-bg-hover,rgba(38,49,72,.06));}",
+			".sp-pack-slot-row{display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:12px;line-height:18px;color:var(--dsw-alias-label-secondary,#666);}",
+			".sp-pack-slot-row input[type=text],.sp-pack-slot-row input[type=number]{height:28px;padding:0 8px;font-size:12px;}",
+			".sp-pack-slot-name{width:120px;}",
+			".sp-pack-slot-max{width:64px;}",
+			".sp-pack-slot-readonly{color:var(--dsw-alias-label-tertiary,#888);}",
+			".sp-pack-review-foot{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding-top:10px;border-top:0.5px solid var(--dsw-alias-border-l3,#c9c9c9);}",
+			".sp-pack-review-msg-ok{color:var(--dsw-alias-state-success-primary,#2f9e6e);font-size:12px;line-height:18px;margin:0;}",
+			".sp-pack-review-msg-err{color:var(--dsw-alias-state-error-primary,#e5484d);font-size:12px;line-height:18px;margin:0;}",
 		].join("\n");
 		__SP_CLIENT_CSS__ = CSS;
 
@@ -2530,6 +2735,93 @@ window.__ModuleLoader__.load({
 					)
 					: null;
 
+				// ── vi_build 生成报告（内置模板包 2.0）：形状按契约报告 JSON，字段
+				// 缺失逐块降级（不报错）：report 缺失只给空态提示；pages /
+				// budget_issues / structural 三块各自可缺席。报告数据由宿主随
+				// job 落盘（p1-host 侧），客户端只读不写。 ──
+				var buildReport = job && job.report && typeof job.report === "object" ? job.report : null;
+				var reportPages = buildReport && Array.isArray(buildReport.pages) ? buildReport.pages : [];
+				var reportBudget = buildReport && Array.isArray(buildReport.budget_issues) ? buildReport.budget_issues : [];
+				var reportStructural = buildReport && buildReport.structural && typeof buildReport.structural === "object"
+					? buildReport.structural : null;
+				var reportBlock = React.createElement("div", { className: "sp-job-report sp-job-plan" },
+					React.createElement("div", { className: "sp-job-section-title" }, t("jobReportTitle")
+						+ (buildReport && buildReport.status ? " · " + String(buildReport.status) : "")),
+					buildReport === null
+						? React.createElement("div", { className: "sp-job-meta" }, t("jobReportEmpty"))
+						: null,
+					reportPages.length > 0
+						? React.createElement("div", { className: "sp-report-group" },
+							React.createElement("div", { className: "sp-job-meta" }, t("jobReportPages")),
+							React.createElement("div", { className: "sp-job-plan-pages" }, reportPages.map(function (page, index) {
+								var row = page && typeof page === "object" ? page : {};
+								var issues = Array.isArray(row.issues) ? row.issues : [];
+								return React.createElement("div", { className: "sp-job-plan-page sp-report-page", key: "rp" + index },
+									React.createElement("div", { className: "sp-job-plan-title" },
+										String(index + 1) + ". " + String(row.page_role || "")
+											+ (row.layout_id ? " · " + String(row.layout_id) : "")
+											+ (row.variant_id ? " · " + String(row.variant_id) : "")),
+									row.reason ? React.createElement("div", { className: "sp-job-meta" }, String(row.reason)) : null,
+									issues.length > 0 ? React.createElement("div", { className: "sp-job-meta sp-report-issues" },
+										issues.map(function (issue, i) {
+											var data = issue && typeof issue === "object" ? issue : { message: String(issue) };
+											return React.createElement("div", { key: "ri" + i },
+												"[" + String(data.code || "") + "] " + String(data.slot || "") + " "
+													+ String(data.message || "") + (data.fix ? "（" + t("jobReportFix") + "：" + String(data.fix) + "）" : ""));
+										}),
+									) : null,
+								);
+							})),
+						)
+						: null,
+					reportBudget.length > 0
+						? React.createElement("div", { className: "sp-report-group" },
+							React.createElement("div", { className: "sp-job-meta" }, t("jobReportBudget")),
+							React.createElement("div", { className: "sp-job-plan-pages" }, reportBudget.map(function (issue, index) {
+								var data = issue && typeof issue === "object" ? issue : { message: String(issue) };
+								return React.createElement("div", { className: "sp-job-plan-page sp-report-budget-row", key: "rb" + index },
+									React.createElement("div", { className: "sp-job-plan-title" },
+										"[" + String(data.code || "") + "] " + String(data.slot || "")),
+									data.page !== undefined ? React.createElement("div", { className: "sp-job-meta" }, String(data.page)) : null,
+									data.message ? React.createElement("div", { className: "sp-job-meta" }, String(data.message)) : null,
+									data.fix ? React.createElement("div", { className: "sp-job-meta" }, t("jobReportFix") + "：" + String(data.fix)) : null,
+								);
+							})),
+						)
+						: null,
+					reportStructural
+						? React.createElement("div", { className: "sp-report-group" },
+							React.createElement("div", { className: "sp-job-meta" }, t("jobReportStructural")
+								+ (reportStructural.status ? " · " + String(reportStructural.status) : "")),
+							React.createElement("div", { className: "sp-job-meta" },
+								t("jobReportSlideCount") + "：" + String(reportStructural.slide_count !== undefined ? reportStructural.slide_count : "—")
+								+ " · " + t("jobReportEditable") + "：" + String(reportStructural.editable_ratio !== undefined ? reportStructural.editable_ratio : "—")),
+							Array.isArray(reportStructural.fatal) && reportStructural.fatal.length > 0
+								? React.createElement("div", { className: "sp-job-meta sp-report-fatal" },
+									t("jobReportFatal") + "：" + reportStructural.fatal.length,
+									reportStructural.fatal.map(function (item, i) {
+										var data = item && typeof item === "object" ? item : { message: String(item) };
+										return React.createElement("div", { key: "rf" + i },
+											"[" + String(data.slide !== undefined ? data.slide : "") + "/" + String(data.kind || "") + "] "
+												+ String(data.message || "") + (data.fix ? "（" + t("jobReportFix") + "：" + String(data.fix) + "）" : ""));
+									}),
+								)
+								: null,
+							Array.isArray(reportStructural.warnings) && reportStructural.warnings.length > 0
+								? React.createElement("div", { className: "sp-job-meta sp-report-warnings" },
+									t("jobReportWarnings") + "：" + reportStructural.warnings.length,
+									reportStructural.warnings.map(function (item, i) {
+										var data = item && typeof item === "object" ? item : { message: String(item) };
+										return React.createElement("div", { key: "rw" + i },
+											"[" + String(data.slide !== undefined ? data.slide : "") + "/" + String(data.kind || "") + "] "
+												+ String(data.message || ""));
+									}),
+								)
+								: null,
+						)
+						: null,
+				);
+
 				var contractActions = [];
 				if (templateId && !builtinTemplate) {
 					contractActions.push(jobBtn(t("jobContractReload"), reloadContract, busy !== ""));
@@ -2612,6 +2904,7 @@ window.__ModuleLoader__.load({
 						busy !== "" ? React.createElement("span", { className: "sp-job-meta" }, busy) : null,
 					),
 					planBlock,
+					reportBlock,
 					React.createElement("div", { className: "sp-job-section-title" }, t("jobWorkorders")),
 					React.createElement("div", { className: "sp-wo-list" }, workorders),
 					React.createElement("div", { className: "sp-job-section-title" }, t("jobArtifacts")),
@@ -3011,6 +3304,8 @@ window.__ModuleLoader__.load({
 			if (src.pageCount) brief.pageCount = src.pageCount;
 			if (src.style) brief.style = src.style;
 			if (src.styleNotes) brief.styleNotes = src.styleNotes;
+			// 快速模式（内置模板包 2.0）：只在显式打开时写键，缺省不带 fastMode。
+			if (src.fastMode) brief.fastMode = true;
 			if (src.templateChoice === "none") brief.templateId = null;
 			else if (src.templateChoice) {
 				brief.templateId = src.templateChoice.id;
@@ -3111,6 +3406,7 @@ window.__ModuleLoader__.load({
 			if (brief.scenario) lines.push("使用场景：" + brief.scenario);
 			if (brief.pageCount) lines.push("预计页数：" + brief.pageCount);
 			lines.push("交付形态：" + (brief.format === "html" ? "HTML 在线演示" : "可编辑 PPTX"));
+			if (brief.fastMode) lines.push("交付模式：快速模式——大纲确认后全自动交付，机器门全 PASS 才会自动过 G4，否则仍回到人工验收");
 			if (brief.templateId === null) lines.push("模板：不使用模板，按内容自由设计");
 			else if (brief.templateId) lines.push("模板：" + brief.templateName + "（" + brief.templateSource + "）");
 			if (brief.styleNotes) lines.push("风格要求：" + brief.styleNotes);
@@ -3270,6 +3566,9 @@ window.__ModuleLoader__.load({
 				var styleDraft = styleState[0], setStyleDraft = styleState[1];
 				var notesState = React.useState("");
 				var styleNotesDraft = notesState[0], setStyleNotesDraft = notesState[1];
+				// ── 快速模式（内置模板包 2.0）：开 → brief.fastMode = true ──
+				var fastModeState = React.useState(false);
+				var fastMode = fastModeState[0], setFastMode = fastModeState[1];
 				// ── 模板（"" 跟随默认 / "none" 不使用 / 模板对象；Task 4 已接真实选择器）──
 				var tplState = React.useState("");
 				var templateChoice = tplState[0], setTemplateChoice = tplState[1];
@@ -3354,6 +3653,7 @@ window.__ModuleLoader__.load({
 						pageCount: String(pageCountDraft || "").trim(),
 						style: String(styleDraft || "").trim(),
 						styleNotes: String(styleNotesDraft || "").trim(),
+						fastMode: fastMode,
 						templateChoice: templateChoice,
 					});
 				};
@@ -3483,6 +3783,7 @@ window.__ModuleLoader__.load({
 					? React.createElement(makeTemplatePicker(t, {
 						builtin: tplBuiltinTemplates,
 						user: tplUserItems,
+						userPacks: (tplData && tplData.userPacks) || [],
 						onPick: onPickTemplate,
 						onClose: function () { setTplOpen(false); },
 					}), null)
@@ -3652,6 +3953,15 @@ window.__ModuleLoader__.load({
 						),
 						React.createElement("div", { className: "sp-quick-row" }, quickChips),
 						React.createElement("div", { className: "sp-formats" }, formatCards),
+						React.createElement("button", {
+							type: "button",
+							className: "sp-fast-mode" + (fastMode ? " sp-fast-mode-active" : ""),
+							"aria-pressed": fastMode,
+							onClick: function () { setFastMode(!fastMode); },
+						},
+							React.createElement("span", { className: "sp-fmt-title" }, t("fastModeLabel")),
+							React.createElement("span", { className: "sp-fmt-hint" }, t("fastModeHint")),
+						),
 						React.createElement("div", { className: "sp-create-grid" }, wsField, tplRow, modelField),
 						tplPicker,
 						advancedToggle,
@@ -4611,6 +4921,111 @@ window.__ModuleLoader__.load({
 		/** 用户模板缩略占位已移除：无图时由 .sp-tpl-thumb 的主题变量出底
 		 *  （2026-09-25 真机反馈：写死的浅色渐变在暗色主题下是一块「白板」）。 */
 
+		/* ── 内置模板包 2.0：四维筛选原语（纯函数，冒烟/浏览器测试直测）──
+		 * 维度：行业（tags 里的行业词）× 风格（tags 里的风格词）× 颜色（accent
+		 * 色相桶：blue/red/green/orange/purple/neutral）× 场景（scenario 子串）。
+		 * 行业/风格的切分没有硬规范（host 侧 tags 是自由词表），这里用风格词表
+		 * SP_STYLE_TAG_WORDS 判定：命中词表 → 风格词，否则 → 行业词。字段名若
+		 * 与宿主最终落地不一致，由 lead 对齐后只改这三处纯函数与 cardOf。 */
+
+		/** 风格词表（子串命中即视为风格 tag；其余 tag 归入行业维度）。 */
+		var SP_STYLE_TAG_WORDS = ["暗", "黑", "深", "浅", "简约", "极简", "科技", "商务", "清爽", "暖",
+			"手绘", "手写", "期刊", "报纸", "渐变", "学术", "复古", "清新", "活力", "国风", "水墨", "手账"];
+
+		/** 四维筛选的会话内记忆：选择器重挂（每次打开）后由它带回上次的筛选态；
+		 *  生命周期 = 面板模块实例（整面板会话），不落盘。 */
+		var SP_TPL_FILTER_MEMORY = null;
+
+		/** tag → 风格 / 行业归类（不进词表的归行业，双向兜底）。 */
+		function isStyleTag(tag) {
+			var text = String(tag || "");
+			for (var i = 0; i < SP_STYLE_TAG_WORDS.length; i += 1) {
+				if (text.indexOf(SP_STYLE_TAG_WORDS[i]) !== -1) return true;
+			}
+			return false;
+		}
+
+		/** accent（#rgb/#rrggbb/#rrggbbaa）→ 色相桶；解析失败/灰阶 → "neutral"。 */
+		function builtinAccentBucket(accent) {
+			var hex = String(accent || "").replace("#", "").trim();
+			if (hex.length === 3) hex = hex.charAt(0) + hex.charAt(0) + hex.charAt(1) + hex.charAt(1) + hex.charAt(2) + hex.charAt(2);
+			if (hex.length < 6 || /[^0-9a-fA-F]/.test(hex.slice(0, 6))) return "neutral";
+			var r = parseInt(hex.slice(0, 2), 16) / 255;
+			var g = parseInt(hex.slice(2, 4), 16) / 255;
+			var b = parseInt(hex.slice(4, 6), 16) / 255;
+			var max = Math.max(r, g, b);
+			var min = Math.min(r, g, b);
+			if (max <= 0) return "neutral";
+			var saturation = (max - min) / max;
+			if (saturation < 0.15 || max < 0.08) return "neutral";
+			var hue = 0;
+			var delta = max - min;
+			if (max === r) hue = 60 * (((g - b) / delta) % 6);
+			else if (max === g) hue = 60 * ((b - r) / delta + 2);
+			else hue = 60 * ((r - g) / delta + 4);
+			if (hue < 0) hue += 360;
+			if (hue < 20 || hue >= 330) return "red";
+			if (hue < 65) return "orange";
+			if (hue < 170) return "green";
+			if (hue < 260) return "blue";
+			return "purple";
+		}
+
+		/** 色相桶 → 文案键（tplColor*）。 */
+		var SP_COLOR_KEYS = { blue: "tplColorBlue", red: "tplColorRed", green: "tplColorGreen",
+			orange: "tplColorOrange", purple: "tplColorPurple", neutral: "tplColorNeutral" };
+
+		/** 单个内置 pack 是否命中四维筛选（全空 = 命中全部）。 */
+		function builtinFilterMatches(item, dims) {
+			var filter = dims && typeof dims === "object" ? dims : {};
+			if (!item || typeof item !== "object") return false;
+			var tags = Array.isArray(item.tags) ? item.tags.map(String) : [];
+			if (filter.industry && !tags.some(function (tag) { return !isStyleTag(tag) && tag === filter.industry; })) return false;
+			if (filter.style && !tags.some(function (tag) { return isStyleTag(tag) && tag === filter.style; })) return false;
+			if (filter.color && builtinAccentBucket(item.accent) !== filter.color) return false;
+			if (filter.scenario && String(item.scenario || "").indexOf(String(filter.scenario)) === -1) return false;
+			return true;
+		}
+
+		/** 从内置 pack 集合推导四维筛选选项（保序去重；colors 用固定桶序）。 */
+		function builtinFilterOptions(builtin) {
+			var packs = Array.isArray(builtin) ? builtin : [];
+			var industries = [];
+			var styles = [];
+			var scenarios = [];
+			var colors = [];
+			var push = function (list, value) {
+				var text = String(value || "");
+				if (text !== "" && list.indexOf(text) === -1) list.push(text);
+			};
+			packs.forEach(function (item) {
+				var tags = Array.isArray(item && item.tags) ? item.tags : [];
+				tags.forEach(function (tag) { push(isStyleTag(tag) ? styles : industries, tag); });
+				push(scenarios, item && item.scenario);
+				var bucket = builtinAccentBucket(item && item.accent);
+				if (bucket !== "" && colors.indexOf(bucket) === -1) colors.push(bucket);
+			});
+			return { industries: industries, styles: styles, scenarios: scenarios, colors: colors };
+		}
+
+		/** 内置 pack → 版式预览页序列：3 张框架页 + 每个版式的 <layout-id>。 */
+		function builtinLayoutSheets(item) {
+			var framework = [
+				{ id: "framework-cover", family: "framework" },
+				{ id: "framework-section", family: "framework" },
+				{ id: "framework-closing", family: "framework" },
+			];
+			// 字段形状兼容：宿主最终把版式放在 item.pack.layouts（p1-host 接线），
+			// 旧的 item.layouts（无 pack 包裹）作为回落，字段名差异由 lead 对齐。
+			var pack = item && item.pack && typeof item.pack === "object" ? item.pack : {};
+			var layouts = Array.isArray(pack.layouts) && pack.layouts.length > 0
+				? pack.layouts : (item && Array.isArray(item.layouts) ? item.layouts : []);
+			return framework.concat(layouts.map(function (layout) {
+				var row = layout && typeof layout === "object" ? layout : {};
+				return { id: String(row.id || ""), family: String(row.family || "layout"), title: String(row.title || "") };
+			})).filter(function (sheet) { return sheet.id !== ""; });
+		}
+
 		/** 样例 deck 翻页浏览器（点开看完整样例，2026-10-04）。
 		 * options = {item, page, total, onBack, onPage}——onPage 收目标页码；
 		 * 图源 = 内置真缩略图路由 ?page=N（build-builtin-decks.py 渲染的全页截图）。 */
@@ -4645,23 +5060,69 @@ window.__ModuleLoader__.load({
 			};
 		}
 
+		/** 版式翻页浏览器（内置模板包 2.0）：翻阅 thumbs 下的框架页与每个版式
+		 *  （framework-cover/section/closing.jpg + <layout-id>.jpg，640 宽 jpg）。
+		 * options = {item, index, total, onBack, onIndex}；页脚显示版式 title/family。 */
+		function makeLayoutView(t, options) {
+			return function LayoutView() {
+				var item = options.item || {};
+				var sheets = builtinLayoutSheets(item);
+				var index = Math.min(Math.max(0, Number(options.index) || 0), Math.max(0, sheets.length - 1));
+				var total = Math.max(1, sheets.length);
+				var sheet = sheets[index] || {};
+				var src = BUILTIN_THUMB_BASE + "/" + encodeURIComponent(String(item.id || ""))
+					+ "/thumbs/" + encodeURIComponent(String(sheet.id)) + ".jpg";
+				var label = sheet.family === "framework"
+					? t("layoutFamilyFramework") + " · " + sheet.id
+					: (sheet.title || sheet.id) + (sheet.family ? " · " + sheet.family : "");
+				return React.createElement("div", { className: "sp-sample-view sp-layout-view" },
+				React.createElement("div", { className: "sp-sample-head" },
+					React.createElement("button", {
+						type: "button", className: "sp-layout-back",
+						onClick: function () { if (typeof options.onBack === "function") options.onBack(); },
+					}, t("layoutBack")),
+					React.createElement("span", { className: "sp-sample-title" }, String(item.name || "")),
+					React.createElement("span", { className: "sp-sample-pager" },
+						String(t("layoutPageOf")).replace("{n}", String(index + 1)).replace("{total}", String(total))),
+					React.createElement("button", {
+						type: "button", className: "sp-layout-prev", disabled: index <= 0,
+						onClick: function () { if (index > 0 && typeof options.onIndex === "function") options.onIndex(index - 1); },
+					}, "\u2039"),
+					React.createElement("button", {
+						type: "button", className: "sp-layout-next", disabled: index >= total - 1,
+						onClick: function () { if (index < total - 1 && typeof options.onIndex === "function") options.onIndex(index + 1); },
+					}, "\u203a"),
+				),
+				React.createElement("div", { className: "sp-sample-stage" },
+					React.createElement("img", { className: "sp-sample-img", src: src, alt: label }),
+				),
+				React.createElement("div", { className: "sp-layout-caption" },
+					React.createElement("span", { className: "sp-layout-family" }, label),
+				),
+				);
+			};
+		}
+
 		function makeTemplatePicker(t, options) {
 			var opts = options || {};
 			var builtin = Array.isArray(opts.builtin) ? opts.builtin : [];
 			var user = Array.isArray(opts.user) ? opts.user : [];
+			var userPacksOpt = Array.isArray(opts.userPacks) ? opts.userPacks : [];
 			var onPick = typeof opts.onPick === "function" ? opts.onPick : function () {};
 			var onClose = typeof opts.onClose === "function" ? opts.onClose : function () {};
 
-			/** 搜索匹配：名称 / 描述 / 场景（大小写不敏感）。 */
+			/** 搜索匹配：名称 / 描述 / 场景 / 标签（大小写不敏感）。 */
 			var matches = function (item, needle) {
 				if (needle === "") return true;
-				var haystack = [item.name, item.description, item.scenario].join(" ").toLowerCase();
+				var haystack = [item.name, item.description, item.scenario,
+					Array.isArray(item.tags) ? item.tags.join(" ") : ""].join(" ").toLowerCase();
 				return haystack.indexOf(needle) !== -1;
 			};
 
 			/** 一张模板卡片（className 是断言契约：sp-tpl-card / sp-tpl-thumb / sp-tpl-source / sp-tpl-use）。 */
-			var cardOf = function (item, source, onPreview) {
+			var cardOf = function (item, source, onPreview, copyId, onCopy) {
 				var isBuiltin = source === "builtin";
+				var isPack = source === "custom";
 				var tags = isBuiltin && Array.isArray(item.tags) ? item.tags : [];
 				// 真实缩略图双层（2026-10-04：内置模板升级为「真 deck 首页截图」）：
 				// 底层 = 内置 thumbSvg（16:9 设计示意，data URI，零网络）；
@@ -4673,7 +5134,9 @@ window.__ModuleLoader__.load({
 					? item.thumbSvg : null;
 				var builtinThumbUrl = isBuiltin
 					? BUILTIN_THUMB_BASE + "/" + encodeURIComponent(String(item.id)) : null;
-				var thumbUrl = !isBuiltin && item.thumb
+				var packThumbUrl = isPack
+					? "/super-ppts/user-packs/thumb/" + encodeURIComponent(String(item.id)) + "/framework-cover.jpg" : null;
+				var thumbUrl = !isBuiltin && !isPack && item.thumb
 					? THUMB_BASE + "/" + encodeURIComponent(String(item.id)) : null;
 				var hideOnError = function (event) {
 					var img = event && event.currentTarget;
@@ -4695,22 +5158,48 @@ window.__ModuleLoader__.load({
 							src: builtinThumbUrl,
 							alt: "",
 							onError: hideOnError,
+						}) : (packThumbUrl ? React.createElement("img", {
+							className: "sp-tpl-thumb-img",
+							src: packThumbUrl,
+							alt: "",
+							onError: hideOnError,
 						}) : (thumbUrl ? React.createElement("img", {
 							className: "sp-tpl-thumb-img",
 							src: thumbUrl,
 							alt: "",
 							onError: hideOnError,
-						}) : null),
+						}) : null)),
 					),
 					React.createElement("div", { className: "sp-tpl-body" },
 						React.createElement("div", { className: "sp-tpl-head" },
 							React.createElement("span", { className: "sp-tpl-name" }, String(item.name || item.id || "")),
-							!isBuiltin && item.isDefault
+							!isBuiltin && !isPack && item.isDefault
 								? React.createElement("span", { className: "sp-tpl-default" }, t("defaultBadge"))
 								: null,
 						),
 						// 来源标签：文本可辨（内置 / 我的模板），不依赖颜色
-						React.createElement("span", { className: "sp-tpl-source" }, isBuiltin ? t("tplBuiltin") : t("tplUser")),
+						React.createElement("span", { className: "sp-tpl-source" },
+							isBuiltin ? t("tplBuiltin") : (isPack ? t("packSourceCustom") : t("tplUser"))),
+						(isBuiltin || isPack) ? (function () {
+							// 宿主形状 pack.{darkMode,engineMin,layouts}；简形 item.{dark_mode,engine.min,layouts} 回落
+							var pack = item.pack && typeof item.pack === "object" ? item.pack : {};
+							var darkMode = item.dark_mode !== undefined ? item.dark_mode
+								: (pack.darkMode !== undefined ? pack.darkMode : item.darkMode);
+							var engineMin = item.engine && item.engine.min !== undefined && item.engine.min !== null && item.engine.min !== ""
+								? item.engine.min : pack.engineMin;
+							var layoutCount = Array.isArray(pack.layouts) ? pack.layouts.length
+								: (Array.isArray(item.layouts) ? item.layouts.length : (Number(item.layoutCount) || 0));
+							return React.createElement("div", { className: "sp-tpl-badges" },
+								// 深浅色 / 引擎版本要求 / 版式数量：文本徽标（不依赖颜色）
+								React.createElement("span", { className: "sp-tpl-badge" }, t(darkMode ? "tplDark" : "tplLight")),
+								isBuiltin && engineMin !== undefined && engineMin !== null && engineMin !== ""
+									? React.createElement("span", { className: "sp-tpl-badge sp-tpl-badge-engine" }, t("tplEngineMin", { v: engineMin }))
+									: null,
+								layoutCount > 0
+									? React.createElement("span", { className: "sp-tpl-badge" }, t("tplLayoutCount", { n: layoutCount }))
+									: null,
+							);
+						})() : null,
 						item.description ? React.createElement("p", { className: "sp-tpl-desc" }, String(item.description)) : null,
 						isBuiltin && item.scenario ? React.createElement("p", { className: "sp-tpl-scenario" }, String(item.scenario)) : null,
 						tags.length > 0
@@ -4724,7 +5213,12 @@ window.__ModuleLoader__.load({
 						isBuiltin ? React.createElement("button", {
 							type: "button", className: "sp-tpl-preview",
 							onClick: function () { if (typeof onPreview === "function") onPreview(item); },
-						}, t("previewSample")) : null,
+						}, t("previewLayouts")) : null,
+						isBuiltin ? React.createElement("button", {
+							type: "button", className: "sp-btn sp-tpl-copy",
+							disabled: copyId === String(item.id),
+							onClick: function () { if (typeof onCopy === "function") onCopy(item); },
+						}, copyId === String(item.id) ? t("loading") : t("packCopyBtn")) : null,
 						React.createElement("button", {
 							type: "button", className: "sp-btn sp-tpl-use",
 							onClick: function () { onPick({ id: item.id, name: item.name, source: source }); },
@@ -4734,15 +5228,18 @@ window.__ModuleLoader__.load({
 			};
 
 			/** 一个来源分组：组头带来源标签与数量；空组给提示（筛选后语义仍完整）。 */
-			var groupOf = function (source, items, onPreview) {
+			var groupOf = function (source, items, onPreview, extraCards, copyId, onCopy) {
+				var cards = items.map(function (item) { return cardOf(item, source, onPreview, copyId, onCopy); });
+				if (Array.isArray(extraCards) && extraCards.length > 0) cards = cards.concat(extraCards);
+				var total = cards.length;
 				return React.createElement("div", { className: "sp-tpl-group sp-tpl-group-" + source, key: source },
 					React.createElement("div", { className: "sp-tpl-group-head" },
 						React.createElement("span", { className: "sp-tpl-source" }, source === "builtin" ? t("tplBuiltin") : t("tplUser")),
-						React.createElement("span", { className: "sp-tpl-count" }, String(items.length)),
+						React.createElement("span", { className: "sp-tpl-count" }, String(total)),
 					),
-					items.length === 0
+					total === 0
 						? React.createElement("p", { className: "sp-hint" }, t("tplGroupEmpty"))
-						: React.createElement("div", { className: "sp-tpl-grid" }, items.map(function (item) { return cardOf(item, source, onPreview); })),
+						: React.createElement("div", { className: "sp-tpl-grid" }, cards),
 				);
 			};
 
@@ -4756,10 +5253,80 @@ window.__ModuleLoader__.load({
 				// 面板红线禁 fixed/全屏容器），返回即回到列表且筛选/搜索态保留。
 				var previewState = React.useState(null);
 				var preview = previewState[0], setPreview = previewState[1];
+				// 用户模板包（v2.3.1）：初始来自 opts.userPacks；内置卡片「复制为自定义」
+				// 成功后把新包并入本地列表即时可见；复制错误/成功消息显示在工具栏下。
+				var packsState = React.useState(userPacksOpt.slice());
+				var packs = packsState[0], setPacks = packsState[1];
+				var copyState = React.useState({ id: null, error: "", msg: "" });
+				var copyInfo = copyState[0], setCopyInfo = copyState[1];
+				var onCopyBuiltin = function (item) {
+					setCopyInfo({ id: String(item.id), error: "", msg: "" });
+					api("packs.copyBuiltin", { builtinId: item.id })
+						.then(function (value) {
+							var review = value && value.review;
+							var summary = review && review.pack
+								? Object.assign({}, review.pack, { source: "custom" })
+								: { id: item.id, name: item.name, source: "custom" };
+							setPacks(function (prev) { return prev.concat([summary]); });
+							setCopyInfo({
+								id: null, error: "",
+								msg: t("packCopied", { name: (review && review.pack && review.pack.name) || item.name }),
+							});
+							if (typeof opts.onCopied === "function") opts.onCopied(review);
+						})
+						.catch(function (error) {
+							setCopyInfo({ id: null, error: String((error && error.message) || error), msg: "" });
+						});
+				};
+				// 四维筛选（内置模板包 2.0）：行业 × 风格 × 颜色 × 场景。状态在面板
+				// 会话内保留（SP_TPL_FILTER_MEMORY 是模块级快照——选择器每次打开都
+				// 重新挂载，靠它带回上次筛选；整面板会话结束即随模块消亡）。
+				var savedDims = SP_TPL_FILTER_MEMORY && typeof SP_TPL_FILTER_MEMORY === "object" ? SP_TPL_FILTER_MEMORY : {};
+				var dimsState = React.useState({
+					industry: String(savedDims.industry || ""),
+					style: String(savedDims.style || ""),
+					color: String(savedDims.color || ""),
+					scenario: String(savedDims.scenario || ""),
+				});
+				var dims = dimsState[0], setDims = dimsState[1];
+				var updateDims = function (dim, value) {
+					var next = Object.assign({}, dims);
+					next[dim] = String(value || "");
+					SP_TPL_FILTER_MEMORY = next;
+					setDims(next);
+				};
+				var clearDims = function () {
+					var next = { industry: "", style: "", color: "", scenario: "" };
+					SP_TPL_FILTER_MEMORY = next;
+					setDims(next);
+				};
 
 				var needle = String(query || "").trim().toLowerCase();
-				var builtinItems = (filter === "user" ? [] : builtin).filter(function (item) { return matches(item, needle); });
+				var hasDims = Boolean(dims.industry || dims.style || dims.color || dims.scenario);
+				var builtinItems = (filter === "user" ? [] : builtin)
+					.filter(function (item) { return matches(item, needle); })
+					.filter(function (item) { return builtinFilterMatches(item, dims); });
 				var userItems = (filter === "builtin" ? [] : user).filter(function (item) { return matches(item, needle); });
+				var userPackItems = (filter === "builtin" ? [] : packs).filter(function (item) { return matches(item, needle); });
+				var dimOptions = builtinFilterOptions(builtin);
+
+				/** 一个维度下拉：空值 = t("tplFilterAny")；data-dim 供测试锚定。 */
+				var dimSelect = function (dim, label, options) {
+					if (!options || options.length === 0) return null;
+					return React.createElement("label", { className: "sp-tpl-dim", key: dim },
+						React.createElement("span", { className: "sp-tpl-dim-label" }, label),
+						React.createElement("select", {
+							className: "sp-select sp-tpl-dim-select", "data-dim": dim, value: String(dims[dim] || ""),
+							onChange: function (event) { updateDims(dim, String((event.target && event.target.value) || "")); },
+						},
+							React.createElement("option", { value: "" }, t("tplFilterAny")),
+							options.map(function (value) {
+								var text = dim === "color" ? t(SP_COLOR_KEYS[value] || "tplColorNeutral") : String(value);
+								return React.createElement("option", { key: value, value: value }, text);
+							}),
+						),
+					);
+				};
 
 				var filterButton = function (value, label) {
 					return React.createElement("button", {
@@ -4772,11 +5339,18 @@ window.__ModuleLoader__.load({
 				};
 
 				if (preview) {
-					var previewTotal = Math.max(1, Number(preview.item && preview.item.samplePages) || 1);
-					return makeSampleView(t, {
-						item: preview.item, page: preview.page, total: previewTotal,
+					if (preview.mode === "sample") {
+						var previewTotal = Math.max(1, Number(preview.item && preview.item.samplePages) || 1);
+						return makeSampleView(t, {
+							item: preview.item, page: preview.page, total: previewTotal,
+							onBack: function () { setPreview(null); },
+							onPage: function (p) { setPreview({ mode: "sample", item: preview.item, page: p }); },
+						})({});
+					}
+					return makeLayoutView(t, {
+						item: preview.item, index: preview.index, total: builtinLayoutSheets(preview.item).length,
 						onBack: function () { setPreview(null); },
-						onPage: function (p) { setPreview({ item: preview.item, page: p }); },
+						onIndex: function (i) { setPreview({ mode: "layouts", item: preview.item, index: i }); },
 					})({});
 				}
 				return React.createElement("div", { className: "sp-tpl-picker" },
@@ -4799,8 +5373,34 @@ window.__ModuleLoader__.load({
 							onChange: function (event) { setQuery(event.target.value); },
 						}),
 					),
-					groupOf("builtin", builtinItems, function (item) { setPreview({ item: item, page: 1 }); }),
-					groupOf("user", userItems),
+					React.createElement("div", { className: "sp-tpl-dims" },
+						dimSelect("industry", t("tplFilterIndustry"), dimOptions.industries),
+						dimSelect("style", t("tplFilterStyle"), dimOptions.styles),
+						dimSelect("color", t("tplFilterColor"), dimOptions.colors),
+						dimSelect("scenario", t("tplFilterScenario"), dimOptions.scenarios),
+						hasDims ? React.createElement("button", {
+							type: "button", className: "sp-btn sp-tpl-dims-clear",
+							onClick: clearDims,
+						}, t("tplFilterClear")) : null,
+					),
+					// 四维筛选空态：内置组有数据但被筛光 → 显式文案 + 清除入口
+					(filter !== "user" && builtin.length > 0 && builtinItems.length === 0 && !(hasDims === false && needle !== ""))
+						? React.createElement("div", { className: "sp-tpl-filter-empty" },
+							React.createElement("p", { className: "sp-hint" }, t("tplFilterEmpty")),
+							React.createElement("button", {
+								type: "button", className: "sp-btn sp-tpl-filter-clear",
+								onClick: function () { clearDims(); },
+							}, t("tplFilterClear")),
+						)
+						: null,
+					groupOf("builtin", builtinItems, function (item) { setPreview({ mode: "layouts", item: item, index: 0 }); }, null, copyInfo.id, onCopyBuiltin),
+					groupOf("user", userItems, null,
+						userPackItems.map(function (item) { return cardOf(item, "custom", null, copyInfo.id, onCopyBuiltin); })),
+					(copyInfo.error !== "" || copyInfo.msg !== "")
+						? React.createElement("p", {
+							className: copyInfo.error !== "" ? "sp-tpl-copy-error" : "sp-hint",
+						}, copyInfo.error !== "" ? copyInfo.error : copyInfo.msg)
+						: null,
 					// 四态之三/之四：明确「不使用模板」与「跟随默认模板」是**两个**选项
 					React.createElement("div", { className: "sp-tpl-foot" },
 						React.createElement("button", {
@@ -4853,6 +5453,10 @@ window.__ModuleLoader__.load({
 							React.createElement("button", { className: "sp-set-btn", disabled: props.busy, onClick: function () { props.onSetDefault(isDefault ? null : item.id); } },
 								isDefault ? t("unsetDefault") : t("setDefault")),
 							React.createElement("button", { className: "sp-set-btn", disabled: props.busy, onClick: function () { props.onEditStart(item); } }, t("rename")),
+							typeof props.onConvert === "function" ? React.createElement("button", {
+								className: "sp-set-btn sp-tpl-convert", disabled: props.busy,
+								onClick: function () { props.onConvert(item); },
+							}, t("packConvert")) : null,
 							React.createElement("button", { className: "sp-set-btn sp-set-btn-danger", disabled: props.busy, onClick: function () { props.onDelete(item); } }, t("delete")),
 						),
 					),
@@ -5028,6 +5632,398 @@ window.__ModuleLoader__.load({
 			);
 		}
 
+		/* ── 用户模板包（v2.3.1）：审校纯函数 / 审校视图 / 设置页分组 ── */
+
+		/**
+		 * 审校草稿 → packs.patch 负载（纯函数，测试直测）。
+		 * 只带相对 review 有变化的字段：palette/typography 只带变更键；locks 全量
+		 * 替换（按 editable.lockFields 顺序）；slots 只带变更槽位的变更字段。
+		 */
+		function buildPackPatchFromReviewDraft(review, draft) {
+			var base = review || {};
+			var d = draft || {};
+			var patch = {};
+			var pack = base.pack || {};
+			if (typeof d.name === "string" && d.name !== pack.name) patch.name = d.name;
+			if (typeof d.description === "string" && d.description !== pack.description) patch.description = d.description;
+			var paletteEdits = {};
+			var paletteKeys = (base.editable && base.editable.paletteKeys) || Object.keys(base.palette || {});
+			paletteKeys.forEach(function (key) {
+				var next = d.palette && d.palette[key];
+				if (typeof next === "string" && next !== "" && next !== (base.palette || {})[key]) paletteEdits[key] = next;
+			});
+			if (Object.keys(paletteEdits).length > 0) patch.palette = paletteEdits;
+			var typographyEdits = {};
+			["heading", "body", "cjkFallback"].forEach(function (key) {
+				var next = d.typography && d.typography[key];
+				if (typeof next === "string" && next !== "" && next !== (base.typography || {})[key]) typographyEdits[key] = next;
+			});
+			if (Object.keys(typographyEdits).length > 0) patch.typography = typographyEdits;
+			var lockFields = (base.editable && base.editable.lockFields) || [];
+			var checkedLocks = Array.isArray(d.locks) ? d.locks : [];
+			patch.locks = lockFields.filter(function (field) { return checkedLocks.indexOf(field) !== -1; });
+			var slotEdits = [];
+			(base.framework || []).forEach(function (frame) {
+				(frame.slots || []).forEach(function (slot) {
+					var edit = d.slots && d.slots[slot.id];
+					if (!edit) return;
+					var entry = { id: slot.id };
+					var changed = false;
+					if (typeof edit.name === "string" && edit.name !== slot.name) { entry.name = edit.name; changed = true; }
+					if (edit.maxChars !== undefined && edit.maxChars !== null && String(edit.maxChars) !== ""
+						&& Number(edit.maxChars) !== Number(slot.maxChars)) { entry.maxChars = Number(edit.maxChars); changed = true; }
+					if (Boolean(edit.required) !== Boolean(slot.required)) { entry.required = Boolean(edit.required); changed = true; }
+					if (changed) slotEdits.push(entry);
+				});
+			});
+			if (slotEdits.length > 0) patch.slots = slotEdits;
+			return patch;
+		}
+
+		/**
+		 * 审校视图（设置页覆盖层）：名称/描述、调色板、对比度、字体、锁定项、
+		 * 框架页逐槽位编辑；保存（packs.patch）/ 校验（packs.verify）/ 关闭。
+		 * api 可注入（测试记录调用）；busy 禁用全部操作，错误显式显示。
+		 */
+		function makePackReviewView(t, options) {
+			var opts = options || {};
+			var apiFn = typeof opts.api === "function" ? opts.api : api;
+			var onClose = typeof opts.onClose === "function" ? opts.onClose : function () {};
+			var onSaved = typeof opts.onSaved === "function" ? opts.onSaved : null;
+
+			function PackReviewView(props) {
+				var initial = (props && props.review) || opts.review || { pack: {}, palette: {}, typography: {}, locks: [], framework: [], editable: {} };
+				var reviewState = React.useState(initial);
+				var review = reviewState[0], setReview = reviewState[1];
+				var nameState = React.useState(String((review.pack && review.pack.name) || ""));
+				var name = nameState[0], setName = nameState[1];
+				var descState = React.useState(String((review.pack && review.pack.description) || ""));
+				var description = descState[0], setDescription = descState[1];
+				var paletteEditsState = React.useState({});
+				var paletteEdits = paletteEditsState[0], setPaletteEdits = paletteEditsState[1];
+				var typoEditsState = React.useState({});
+				var typoEdits = typoEditsState[0], setTypoEdits = typoEditsState[1];
+				var locksState = React.useState(Array.isArray(review.locks) ? review.locks.slice() : []);
+				var locks = locksState[0], setLocks = locksState[1];
+				var slotsEditsState = React.useState({});
+				var slotsEdits = slotsEditsState[0], setSlotsEdits = slotsEditsState[1];
+				var busyState = React.useState(false);
+				var busy = busyState[0], setBusy = busyState[1];
+				var msgState = React.useState({ ok: "", err: "" });
+				var msg = msgState[0], setMsg = msgState[1];
+				var verifyState = React.useState(null);
+				var verify = verifyState[0], setVerify = verifyState[1];
+
+				var resetToBaseline = function (next) {
+					setName(String((next.pack && next.pack.name) || ""));
+					setDescription(String((next.pack && next.pack.description) || ""));
+					setPaletteEdits({});
+					setTypoEdits({});
+					setLocks(Array.isArray(next.locks) ? next.locks.slice() : []);
+					setSlotsEdits({});
+				};
+
+				var draft = {
+					name: name,
+					description: description,
+					palette: paletteEdits,
+					typography: typoEdits,
+					locks: locks,
+					slots: slotsEdits,
+				};
+
+				var onSave = function () {
+					var patch = buildPackPatchFromReviewDraft(review, draft);
+					setBusy(true); setMsg({ ok: "", err: "" }); setVerify(null);
+					apiFn("packs.patch", { id: (review.pack && review.pack.id) || "", patch: patch })
+						.then(function (value) {
+							var next = value && value.review ? value.review : review;
+							setReview(next);
+							resetToBaseline(next);
+							setMsg({ ok: t("packSaved"), err: "" });
+							if (onSaved) onSaved(next);
+						})
+						.catch(function (error) { setMsg({ ok: "", err: String((error && error.message) || error) }); })
+						.then(function () { setBusy(false); });
+				};
+
+				var onVerify = function () {
+					setBusy(true); setMsg({ ok: "", err: "" }); setVerify(null);
+					apiFn("packs.verify", { id: (review.pack && review.pack.id) || "" })
+						.then(function (value) { setVerify(value && value.verify ? value.verify : null); })
+						.catch(function (error) { setMsg({ ok: "", err: String((error && error.message) || error) }); })
+						.then(function () { setBusy(false); });
+				};
+
+				var pack = review.pack || {};
+				var paletteKeys = (review.editable && review.editable.paletteKeys) || Object.keys(review.palette || {});
+				var lockFields = (review.editable && review.editable.lockFields) || [];
+				var ratios = (review.contrast && review.contrast.ratios) || {};
+				var typography = review.typography || {};
+				var editSlotOf = function (slot) {
+					var edit = slotsEdits[slot.id] || {};
+					return {
+						name: edit.name !== undefined ? edit.name : String(slot.name || ""),
+						maxChars: edit.maxChars !== undefined ? edit.maxChars : String(slot.maxChars === undefined ? "" : slot.maxChars),
+						required: edit.required !== undefined ? Boolean(edit.required) : Boolean(slot.required),
+					};
+				};
+				var updateSlot = function (slot, patchSlot) {
+					setSlotsEdits(Object.assign({}, slotsEdits, (function () {
+						var next = {}; next[slot.id] = Object.assign({}, editSlotOf(slot), patchSlot); return next;
+					})()));
+				};
+
+				return React.createElement("div", { className: "sp-pack-review" },
+					React.createElement("div", { className: "sp-pack-review-head" },
+						React.createElement("span", { className: "sp-pack-review-title" }, t("packReviewTitle")),
+						React.createElement("span", { className: "sp-pack-badge" },
+							t(pack.kind === "converted" ? "packKindConverted" : "packKindCopy")),
+						React.createElement("span", { className: "sp-pack-badge" }, t(pack.darkMode ? "tplDark" : "tplLight")),
+						React.createElement("span", { className: "sp-pack-badge" }, t("tplLayoutCount", { n: Number(pack.layouts) || 0 })),
+						React.createElement("span", { className: "sp-pack-slot-readonly" }, String(pack.id || "")),
+					),
+					msg.err !== "" ? React.createElement("p", { className: "sp-pack-review-msg-err" }, msg.err) : null,
+					msg.ok !== "" ? React.createElement("p", { className: "sp-pack-review-msg-ok" }, msg.ok) : null,
+					// 名称 / 描述
+					React.createElement("div", { className: "sp-pack-section" },
+						React.createElement("label", { className: "sp-pack-section-title" }, t("packNameLabel")),
+						React.createElement("input", {
+							className: "sp-input sp-pack-name-input", type: "text", value: name, disabled: busy,
+							onChange: function (event) { setName(event.target.value); },
+						}),
+						React.createElement("label", { className: "sp-pack-section-title" }, t("packDescLabel")),
+						React.createElement("input", {
+							className: "sp-input sp-pack-desc-input", type: "text", value: description, disabled: busy,
+							onChange: function (event) { setDescription(event.target.value); },
+						}),
+					),
+					// 调色板：色块 + hex + 键名
+					React.createElement("div", { className: "sp-pack-section" },
+						React.createElement("span", { className: "sp-pack-section-title" }, t("packPalette")),
+						paletteKeys.map(function (key) {
+							var value = paletteEdits[key] !== undefined ? paletteEdits[key] : String((review.palette || {})[key] || "#000000");
+							return React.createElement("div", { className: "sp-pack-palette-row", key: key },
+								React.createElement("input", {
+									className: "sp-pack-color", type: "color", value: value, disabled: busy,
+									"data-palette-key": key,
+									onChange: function (event) {
+										var nextEdits = Object.assign({}, paletteEdits);
+										nextEdits[key] = event.target.value; setPaletteEdits(nextEdits);
+									},
+								}),
+								React.createElement("input", {
+									className: "sp-input sp-pack-hex", type: "text", value: value, disabled: busy,
+									"data-palette-hex": key,
+									onChange: function (event) {
+										var nextEdits = Object.assign({}, paletteEdits);
+										nextEdits[key] = event.target.value; setPaletteEdits(nextEdits);
+									},
+								}),
+								React.createElement("span", null, key),
+							);
+						}),
+					),
+					// 对比度：逐项比率 + PASS/WARN（≥4.5）
+					React.createElement("div", { className: "sp-pack-section" },
+						React.createElement("span", { className: "sp-pack-section-title" }, t("packContrast")),
+						Object.keys(ratios).map(function (key) {
+							var ratio = Number(ratios[key]);
+							var pass = ratio >= 4.5;
+							return React.createElement("div", { className: "sp-pack-contrast-row", key: key },
+								React.createElement("span", null, key + " = " + String(ratios[key])),
+								React.createElement("span", { className: pass ? "sp-pack-contrast-pass" : "sp-pack-contrast-warn" },
+									pass ? t("packPass") : t("packWarn")),
+							);
+						}),
+					),
+					// 字体
+					React.createElement("div", { className: "sp-pack-section" },
+						React.createElement("span", { className: "sp-pack-section-title" }, t("packTypography")),
+						[["heading", "packFontHeading"], ["body", "packFontBody"], ["cjkFallback", "packFontCjk"]].map(function (pair) {
+							var key = pair[0];
+							var value = typoEdits[key] !== undefined ? typoEdits[key] : String(typography[key] || "");
+							return React.createElement("div", { className: "sp-pack-font-row", key: key },
+								React.createElement("span", null, t(pair[1])),
+								React.createElement("input", {
+									className: "sp-input", type: "text", value: value, disabled: busy,
+									"data-font": key,
+									onChange: function (event) {
+										var nextEdits = Object.assign({}, typoEdits);
+										nextEdits[key] = event.target.value; setTypoEdits(nextEdits);
+									},
+								}),
+							);
+						}),
+					),
+					// 锁定项：勾选 = 在 locks 数组
+					React.createElement("div", { className: "sp-pack-section" },
+						React.createElement("span", { className: "sp-pack-section-title" }, t("packLocks")),
+						React.createElement("span", { className: "sp-pack-slot-readonly" }, t("packLockHint")),
+						lockFields.map(function (field) {
+							var checked = locks.indexOf(field) !== -1;
+							return React.createElement("label", { className: "sp-pack-lock", key: field },
+								React.createElement("input", {
+									type: "checkbox", className: "sp-pack-lock-check", checked: checked, disabled: busy,
+									"data-lock": field,
+									onChange: function (event) {
+										setLocks(event.target.checked
+											? locks.concat([field])
+											: locks.filter(function (item) { return item !== field; }));
+									},
+								}),
+								field,
+							);
+						}),
+					),
+					// 页头槽位（只读）+ 内容槽位数
+					React.createElement("div", { className: "sp-pack-section" },
+						React.createElement("span", { className: "sp-pack-section-title" }, t("packHeaderSlots")),
+						(review.header || []).map(function (slot) {
+							return React.createElement("div", { className: "sp-pack-slot-row", key: slot.name },
+								React.createElement("span", null, String(slot.name || "")),
+								React.createElement("span", { className: "sp-pack-slot-readonly" },
+									t("packSlotMaxChars") + " " + String(slot.maxChars === undefined ? "—" : slot.maxChars)
+									+ (slot.optional ? " · optional" : "")),
+							);
+						}),
+						React.createElement("span", { className: "sp-pack-slot-readonly" },
+							t("packContentSlots") + "：" + String(review.contentSlotsTotal === undefined ? 0 : review.contentSlotsTotal)),
+					),
+					// 框架页：缩略图 + 逐槽位编辑（fontSize/placeholder 只读）
+					React.createElement("div", { className: "sp-pack-section" },
+						React.createElement("span", { className: "sp-pack-section-title" }, t("packFramework")),
+						(review.framework || []).map(function (frame) {
+							return React.createElement("div", { className: "sp-pack-frame", key: frame.role },
+								React.createElement("div", { className: "sp-pack-frame-head" },
+									frame.thumb ? React.createElement("img", {
+										className: "sp-pack-frame-img", src: String(frame.thumb), alt: "",
+										onError: function (event) {
+											var img = event && event.currentTarget;
+											if (img && img.style) img.style.display = "none";
+										},
+									}) : null,
+									React.createElement("span", { className: "sp-tpl-source" }, String(frame.role || "")),
+								),
+								(frame.slots || []).map(function (slot) {
+									var edit = editSlotOf(slot);
+									return React.createElement("div", { className: "sp-pack-slot-row", key: slot.id },
+										React.createElement("span", null, t("packSlotName")),
+										React.createElement("input", {
+											className: "sp-pack-slot-name", type: "text", value: edit.name, disabled: busy,
+											"data-slot-id": slot.id, "data-slot-field": "name",
+											onChange: function (event) { updateSlot(slot, { name: event.target.value }); },
+										}),
+										React.createElement("span", null, t("packSlotMaxChars")),
+										React.createElement("input", {
+											className: "sp-pack-slot-max", type: "number", value: edit.maxChars, disabled: busy,
+											"data-slot-id": slot.id, "data-slot-field": "maxChars",
+											onChange: function (event) { updateSlot(slot, { maxChars: event.target.value }); },
+										}),
+										React.createElement("label", { className: "sp-pack-lock" },
+											React.createElement("input", {
+												type: "checkbox", checked: edit.required, disabled: busy,
+												"data-slot-id": slot.id, "data-slot-field": "required",
+												onChange: function (event) { updateSlot(slot, { required: event.target.checked }); },
+											}),
+											t("packSlotRequired"),
+										),
+										React.createElement("span", { className: "sp-pack-slot-readonly" },
+											t("packSlotFontSize") + " " + String(slot.fontSize === undefined ? "—" : slot.fontSize)
+											+ " · " + t("packSlotPlaceholder") + " " + String(slot.placeholder || "—")),
+									);
+								}),
+							);
+						}),
+					),
+					verify ? React.createElement("p", { className: "sp-pack-review-msg-ok" },
+						t("packVerifyFormat", {
+							status: String(verify.status || "—"),
+							f: Number(verify.fatalCount) || 0,
+							w: Number(verify.warningCount) || 0,
+						})) : null,
+					React.createElement("div", { className: "sp-pack-review-foot" },
+						React.createElement("button", {
+							type: "button", className: "sp-set-btn sp-set-btn-primary sp-pack-save",
+							disabled: busy, onClick: onSave,
+						}, busy ? t("packSaving") : t("save")),
+						React.createElement("button", {
+							type: "button", className: "sp-set-btn sp-pack-verify",
+							disabled: busy, onClick: onVerify,
+						}, t("packVerifyBtn")),
+						React.createElement("button", {
+							type: "button", className: "sp-set-btn sp-pack-close",
+							disabled: busy, onClick: onClose,
+						}, t("packClose")),
+					),
+				);
+			}
+			return PackReviewView;
+		}
+
+		/**
+		 * 设置页「自定义模板包」分组：上方从内置模板复制（select + 复制），下方
+		 * 逐包行（kind 徽标 / 描述 / 版式数 / 深浅色）+ 审校/删除行操作；空态提示。
+		 */
+		function UserPacksGroup(props) {
+			var t = props.t;
+			var packs = props.packs || [];
+			var builtin = props.builtin || [];
+			return React.createElement("div", { className: "sp-set-group" },
+				React.createElement("div", { className: "sp-set-group-head" },
+					t("packsGroup"),
+					React.createElement("span", { className: "sp-set-group-count" }, String(packs.length)),
+				),
+				React.createElement("p", { className: "sp-set-group-hint" }, t("packsGroupHint")),
+				React.createElement("div", { className: "sp-set-row" },
+					React.createElement("div", { className: "sp-set-row-text" },
+						React.createElement("div", { className: "sp-set-row-title" }, t("packsCopyFrom")),
+					),
+					React.createElement("div", { className: "sp-set-row-control" },
+						React.createElement("select", {
+							className: "sp-set-select sp-packs-copy-select",
+							ref: props.selectRef, disabled: props.busy || builtin.length === 0,
+						},
+							builtin.map(function (item) {
+								return React.createElement("option", { key: item.id, value: item.id }, String(item.name || item.id));
+							}),
+						),
+						React.createElement("button", {
+							className: "sp-set-btn sp-set-btn-primary sp-packs-copy",
+							disabled: props.busy || builtin.length === 0, onClick: props.onCopy,
+						}, t("packsCopyGo")),
+					),
+				),
+				packs.length === 0
+					? React.createElement("p", { className: "sp-set-group-hint", style: { padding: "8px 2px" } }, t("packsEmpty"))
+					: packs.map(function (item) {
+						return React.createElement("div", { className: "sp-set-row", key: item.id },
+							React.createElement("div", { className: "sp-set-row-text" },
+								React.createElement("div", { className: "sp-set-row-title" },
+									String(item.name || item.id),
+									React.createElement("span", { className: "sp-pack-kind", style: { marginLeft: 8 } },
+										t(item.kind === "converted" ? "packKindConverted" : "packKindCopy")),
+								),
+								item.description ? React.createElement("div", { className: "sp-set-row-desc" }, String(item.description)) : null,
+								React.createElement("div", { className: "sp-pack-meta" },
+									t("tplLayoutCount", { n: Number(item.layoutCount) || 0 })
+									+ " · " + t(item.darkMode ? "tplDark" : "tplLight")),
+							),
+							React.createElement("div", { className: "sp-set-row-control" },
+								React.createElement("button", {
+									className: "sp-set-btn sp-pack-review-btn", disabled: props.busy,
+									onClick: function () { props.onReview(item); },
+								}, t("packReview")),
+								React.createElement("button", {
+									className: "sp-set-btn sp-set-btn-danger sp-pack-delete-btn", disabled: props.busy,
+									onClick: function () { props.onDelete(item); },
+								}, t("delete")),
+							),
+						);
+					}),
+			);
+		}
+
 		/* ── 设置页主组件（无状态渲染 + 有状态容器）────────── */
 
 		function PptsSectionView(props) {
@@ -5051,12 +6047,13 @@ window.__ModuleLoader__.load({
 					),
 					React.createElement("div", { className: "sp-set-group-hint" },
 						t("defaultTemplateLabel") + ": " + (props.defaultName || t("none"))),
-					React.createElement(TemplateList, {
-						t: t, data: data, busy: props.busy,
-						editingId: props.editingId, editDraft: props.editDraft, setEditDraft: props.setEditDraft,
-						onEditStart: props.onEditStart, onEditSave: props.onEditSave, onEditCancel: props.onEditCancel,
-						onSetDefault: props.onSetDefault, onDelete: props.onDelete,
-					}),
+				React.createElement(TemplateList, {
+					t: t, data: data, busy: props.busy,
+					editingId: props.editingId, editDraft: props.editDraft, setEditDraft: props.setEditDraft,
+					onEditStart: props.onEditStart, onEditSave: props.onEditSave, onEditCancel: props.onEditCancel,
+					onSetDefault: props.onSetDefault, onDelete: props.onDelete,
+					onConvert: props.onConvert,
+				}),
 				),
 				// 分组卡片2：上传模板（菜单式行）
 				React.createElement(UploadForm, {
@@ -5069,6 +6066,19 @@ window.__ModuleLoader__.load({
 					t: t, busy: props.busy,
 					draft: props.prefsDraft, setDraft: props.setPrefsDraft, onSave: props.onSavePrefs,
 				}),
+				// 分组卡片4：自定义模板包（v2.3.1）
+				React.createElement(UserPacksGroup, {
+					t: t, busy: props.busy,
+					packs: props.userPacks || [], builtin: props.builtinTemplates || [],
+					selectRef: props.packSelectRef,
+					onCopy: props.onCopyPack, onReview: props.onReviewPack, onDelete: props.onDeletePack,
+				}),
+				// 审校覆盖层：state review → 设置页内全宽卡片（面板红线禁 fixed 容器）
+				props.review ? React.createElement(makePackReviewView(t, {
+					review: props.review,
+					onClose: props.onReviewClose,
+					onSaved: props.onReviewSaved,
+				}), { review: props.review }) : null,
 			);
 		}
 
@@ -5095,6 +6105,9 @@ window.__ModuleLoader__.load({
 				var prefsState = React.useState(defaults);
 				var prefsDraft = prefsState[0], setPrefsDraft = prefsState[1];
 				var fileRef = React.useRef(null);
+				var packSelectRef = React.useRef(null);
+				var reviewState = React.useState(null);
+				var review = reviewState[0], setReview = reviewState[1];
 
 				var flash = function (ok, err) { setMsg({ ok: ok || "", err: err || "" }); };
 
@@ -5165,6 +6178,41 @@ window.__ModuleLoader__.load({
 					run(api("templates.setDefault", { id: id }), id ? t("defaultSet") : t("defaultCleared"));
 				};
 
+				// ── 用户模板包（v2.3.1）──
+				var onReviewPack = function (item) {
+					setBusy(true);
+					api("packs.get", { id: item.id })
+						.then(function (value) {
+							if (value && value.review) setReview(value.review);
+							else flash("", t("loadFailed"));
+						})
+						.catch(function (e) { flash("", String(e.message || e)); })
+						.then(function () { setBusy(false); });
+				};
+				var onDeletePack = function (item) {
+					var text = t("packDeleteConfirm", { name: item.name || item.id });
+					if (typeof window !== "undefined" && typeof window.confirm === "function" && !window.confirm(text)) return;
+					run(api("packs.delete", { id: item.id }), t("packDeleted"));
+				};
+				var onCopyPack = function () {
+					var select = packSelectRef.current;
+					var builtinId = select && select.value ? select.value : "";
+					if (!builtinId) return;
+					run(api("packs.copyBuiltin", { builtinId: builtinId }), t("packCopied", { name: builtinId }));
+				};
+				var onConvert = function (item) {
+					setBusy(true);
+					api("packs.fromTemplate", { templateId: item.id })
+						.then(function (value) {
+							flash(t("packConverted", { name: (value && value.review && value.review.pack && value.review.pack.name) || item.name }));
+							if (value && value.review) setReview(value.review);
+						})
+						.catch(function (e) { flash("", String(e.message || e)); })
+						.then(function () { return refresh(); })
+						.then(function () { setBusy(false); })
+						.catch(function () { setBusy(false); });
+				};
+
 				var onSavePrefs = function () {
 					run(api("prefs.update", { patch: {
 						defaultFormat: prefsDraft.defaultFormat,
@@ -5199,6 +6247,17 @@ window.__ModuleLoader__.load({
 					uploadForm: uploadForm, setUploadForm: setUploadForm,
 					fileRef: fileRef, onUpload: onUpload,
 					prefsDraft: prefsDraft, setPrefsDraft: setPrefsDraft, onSavePrefs: onSavePrefs,
+					// 用户模板包（v2.3.1）
+					userPacks: (data && data.userPacks) || [],
+					builtinTemplates: (data && data.builtinTemplates) || [],
+					packSelectRef: packSelectRef,
+					onCopyPack: onCopyPack,
+					onReviewPack: onReviewPack,
+					onDeletePack: onDeletePack,
+					onConvert: onConvert,
+					review: review,
+					onReviewClose: function () { setReview(null); },
+					onReviewSaved: function () { refresh().catch(function () {}); },
 				});
 			}
 			return Stateful;
@@ -5389,8 +6448,19 @@ window.__ModuleLoader__.load({
 			makeNewTaskView: makeNewTaskView,
 			makeRecentView: makeRecentView,
 			makeTemplatePicker: makeTemplatePicker,
+			// 用户模板包（v2.3.1）：审校视图工厂 / patch 负载纯函数 / 设置页有状态容器
+			makePackReviewView: makePackReviewView,
+			buildPackPatchFromReviewDraft: buildPackPatchFromReviewDraft,
+			makeStatefulComponent: makeStatefulComponent,
 			makeSampleView: makeSampleView,
+			makeLayoutView: makeLayoutView,
 			buildBriefFrom: buildBriefFrom,
+			// 内置模板包 2.0：四维筛选与版式预览原语（纯函数，测试直测）
+			builtinFilterMatches: builtinFilterMatches,
+			builtinFilterOptions: builtinFilterOptions,
+			builtinAccentBucket: builtinAccentBucket,
+			builtinLayoutSheets: builtinLayoutSheets,
+			isStyleTag: isStyleTag,
 			// createTask 现为编排的**第 1 步**（落盘，恒 waiting-launch）——注入给视图的
 			// 是绑定 ctx 的 createTaskAndStart（见 apply），这里保留它供冒烟断言落盘步骤。
 			createTask: createTask,

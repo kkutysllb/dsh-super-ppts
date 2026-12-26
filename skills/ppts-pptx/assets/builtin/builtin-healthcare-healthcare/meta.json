@@ -1,0 +1,93 @@
+{
+  "id": "builtin-healthcare-healthcare",
+  "name": "医疗健康 · 医疗行业",
+  "description": "浅青绿柔和配色，圆角卡片，适合健康科普与医疗行业汇报。（医疗行业）",
+  "scenario": "医疗 · 健康科普 / 医疗行业",
+  "tags": [
+    "医疗",
+    "柔和",
+    "科普"
+  ],
+  "accent": "#0E7C72",
+  "dark_mode": false,
+  "framework_roles": [
+    "cover",
+    "section",
+    "closing"
+  ],
+  "layouts": [
+    "agenda-2col",
+    "agenda-rows",
+    "bullets-1col",
+    "bullets-2col",
+    "cards-3",
+    "cards-4",
+    "chart-takeaway",
+    "compare-2",
+    "hc-advice-clauses",
+    "hc-vitals-3",
+    "hc-vitals-trend",
+    "image-right",
+    "kpi-hero-2",
+    "kpi-row-3",
+    "matrix-2x2",
+    "process-h-4",
+    "process-h-5",
+    "quote-center",
+    "statement-center",
+    "table-4x3",
+    "team-3",
+    "timeline-h"
+  ],
+  "families": [
+    "agenda",
+    "bullets",
+    "cards",
+    "chart",
+    "compare",
+    "image-text",
+    "matrix",
+    "metrics",
+    "process",
+    "quote",
+    "statement",
+    "table",
+    "team",
+    "timeline"
+  ],
+  "narratives": {
+    "health-monthly": {
+      "title": "个人健康月报",
+      "pages": [
+        "cover",
+        "metrics",
+        "chart",
+        "bullets",
+        "process",
+        "cards",
+        "statement",
+        "closing"
+      ]
+    },
+    "health-education": {
+      "title": "健康科普讲座",
+      "pages": [
+        "cover",
+        "agenda",
+        "statement",
+        "compare",
+        "process",
+        "table",
+        "quote",
+        "closing"
+      ]
+    }
+  },
+  "sample_pages": 25,
+  "engine": {
+    "version": "1.0.0b11",
+    "min": "1.0.0b11"
+  },
+  "variantOf": "builtin-healthcare",
+  "variantKind": "industry"
+}

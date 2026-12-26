@@ -1,0 +1,18 @@
+{
+  "schema": "ppts-layout/1.0",
+  "id": "timeline-h",
+  "family": "timeline",
+  "variant_id": "timeline-h",
+  "title": "横向时间线",
+  "goals": ["timeline", "history", "milestones", "roadmap", "plan", "时间线", "里程碑", "历程", "规划", "计划"],
+  "density": "medium",
+  "header": true,
+  "slots": {
+    "items": {"type": "array", "min": 3, "max": 5, "desc": "节点",
+      "item": {"date": {"type": "string", "max_chars": 10}, "label": {"type": "string", "max_chars": 12}, "body": {"type": "string", "max_chars": 20, "optional": true}}}
+  },
+  "atoms": [
+    {"id": "items", "macro": "timeline_item", "bind": "slots.items", "line_y": 3.75, "grid": {"box": [0.8, 2.3, 11.73, 3.9], "cols": "auto", "max_cols": 5, "gap": 0.2}}
+  ],
+  "fixed_base": "chrome"
+}

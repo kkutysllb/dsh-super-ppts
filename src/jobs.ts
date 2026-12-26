@@ -68,6 +68,11 @@ export interface PlanPage {
   purpose?: string
   bullets: string[]
   pageType?: string
+  /** 框架页角色 / 模板包版式 id（内置模板包 outline：cover/section/closing/content）。 */
+  pageRole?: string
+  layout?: string
+  /** vi_build outline 的 slots（内置模板包路径；对象，深度上限 40，序列化 ≤ 20KB）。 */
+  slots?: Record<string, unknown>
 }
 
 export interface JobPlan {
@@ -166,6 +171,8 @@ export interface Job {
   materials: JobMaterial[]
   workorders: WorkOrder[]
   plan?: JobPlan
+  /** 内置模板包 vi_build 生成记录（宿主产物的证据回链）。 */
+  viBuild?: { outlinePath: string; reportPath: string; status: string; revision: number }
   delivery?: JobDelivery
   repairCycles: number
   nextAction: NextAction
@@ -272,7 +279,29 @@ function isUserTemplateJob(job: Job): boolean {
   return typeof templateId === 'string'
     && templateId !== ''
     && job.brief.templateSource !== 'builtin'
+    && job.brief.templateSource !== 'custom'
     && !templateId.startsWith('builtin-')
+}
+
+/** 内置模板包 Job：templateId 是 builtin-*（或显式 templateSource=builtin）。 */
+export function isBuiltinPackJob(job: Job): boolean {
+  const templateId = job.brief.templateId
+  return typeof templateId === 'string'
+    && templateId !== ''
+    && (job.brief.templateSource === 'builtin' || templateId.startsWith('builtin-'))
+}
+
+/** 用户模板包 Job：brief.templateSource='custom'（vi_build 宿主生成路径）。 */
+export function isUserPackJob(job: Job): boolean {
+  return job.format === 'pptx'
+    && job.brief.templateSource === 'custom'
+    && typeof job.brief.templateId === 'string'
+    && job.brief.templateId !== ''
+}
+
+/** 模板包快速模式（内置或用户包）：G3 通过后宿主代批 G4/G5（用户经 Brief.fastMode 授权）。 */
+export function isFastModeJob(job: Job): boolean {
+  return (isBuiltinPackJob(job) || isUserPackJob(job)) && job.brief.fastMode === true
 }
 
 function isPathInside(file: string, root: string): boolean {
@@ -510,7 +539,19 @@ export function setJobPlan(jobId: string, input: { pages?: unknown; outline?: un
     const page: PlanPage = { title: title.slice(0, 200), bullets }
     if (typeof item.id === 'string' && item.id.trim() !== '') page.id = item.id.trim().slice(0, 80)
     if (typeof item.purpose === 'string' && item.purpose.trim() !== '') page.purpose = item.purpose.trim().slice(0, 500)
-    if (typeof item.pageType === 'string' && item.pageType.trim() !== '') page.pageType = item.pageType.trim().slice(0, 80)
+    // pageType 为主字段；SKILL.md 的 outline 示例写 page_goal，这里一并接受（别名归一，防 Agent 写错字段丢 goal）
+    const rawGoal = typeof item.pageType === 'string' ? item.pageType : (typeof item.page_goal === 'string' ? item.page_goal : undefined)
+    if (typeof rawGoal === 'string' && rawGoal.trim() !== '') page.pageType = rawGoal.trim().slice(0, 80)
+    // 内置模板包 outline 扩展（不破坏旧契约：字段可选，旧 plan 照常工作）
+    const FRAMEWORK_ROLES = ['cover', 'section', 'closing']
+    const rawRole = typeof item.page_role === 'string' ? item.page_role : (typeof item.pageRole === 'string' ? item.pageRole : undefined)
+    if (typeof rawRole === 'string' && FRAMEWORK_ROLES.includes(rawRole)) page.pageRole = rawRole
+    if (page.pageRole === undefined && typeof rawGoal === 'string' && FRAMEWORK_ROLES.includes(rawGoal)) page.pageRole = rawGoal
+    if (typeof item.layout === 'string' && item.layout.trim() !== '') page.layout = item.layout.trim().slice(0, 80)
+    if (item.slots !== undefined && item.slots !== null && typeof item.slots === 'object' && !Array.isArray(item.slots)) {
+      const serialized = JSON.stringify(item.slots)
+      if (serialized !== undefined && serialized.length <= 20_000) page.slots = item.slots as Record<string, unknown>
+    }
     return page
   })
   const visualDirection = typeof input.visualDirection === 'string' ? input.visualDirection.trim().slice(0, 2000) : ''
@@ -670,6 +711,9 @@ function templateInstruction(job: Job): string {
   if (job.brief.templateSource === 'builtin' || (typeof templateId === 'string' && templateId.startsWith('builtin-'))) {
     return '使用内置模板「' + templateName + '」的视觉风格生成；内置模板没有用户 .pptx 排版契约，不要调用 ppts_contract。'
   }
+  if (job.brief.templateSource === 'custom') {
+    return '使用自定义模板包（用户模板包）「' + templateName + '」的槽位 schema 生成（宿主 vi_build 路径）；不要调用 ppts_contract。'
+  }
   if (typeof templateId === 'string' && templateId !== '') {
     return '先调用 ppts_contract 读取用户模板「' + templateName + '」的契约，按 levelRules 的字体/字号生成，并给每个文本 shape 打 sp:<role> 标签。'
   }
@@ -693,12 +737,22 @@ function ensureStageWorkOrder(job: Job, gateId: GateId): WorkOrder | null {
   if (gateId === 'G1') {
     const existing = job.workorders.find(item => item.stage === 'build' && item.role === 'builder' && reuse(item))
     if (existing !== undefined) return existing
+    // 模板包（内置 / 用户自定义）：宿主用 vi_build 生成，Agent 的交接物是「带 slots 的逐页 outline」。
+    const builtinPack = isBuiltinPackJob(job)
+    const userPack = isUserPackJob(job)
+    const packLabel = builtinPack ? '内置模板包' : (userPack ? '自定义模板包（用户模板包）' : null)
     return createWorkOrderInternal(job, {
       role: 'builder',
       stage: 'build',
       title: '按大纲生成演示文稿',
-      prompt: '【流水线工单】按已确认的页面规划（见 job.plan 与 Brief）生成演示文稿。' + templateInstruction(job) + ' 产物用 ppts_job action=artifact 登记，然后用 action=complete 回执。机器闸门由宿主判定。',
-      acceptance: ['产物已登记', '结构/排版/模板一致性门由宿主执行'],
+      prompt: packLabel !== null
+        ? '【流水线工单】本 Job 使用' + packLabel + '（vi_build 宿主生成路径）：宿主会用你提交的逐页 outline 直接生成 PPTX 并跑机器门。' +
+          '请先用 ppts_job action=plan 重新提交带生成槽位的逐页 outline：每页 {title, page_role(cover/section/closing/content), layout(版式 id，内容页必填，从模板包 layouts 选), slots(按该版式/框架页槽位 schema 填写，见 ppts_templates action=detail 返回的 pack.frameworkSlots / pack.headerSlots / pack.layouts[].goals)}，' +
+          '其中 page_goal（版式路由关键词）可写进 slots 之外的 pageType 字段。提交后再 action=complete 回执；不要自己生成 PPTX。'
+        : '【流水线工单】按已确认的页面规划（见 job.plan 与 Brief）生成演示文稿。' + templateInstruction(job) + ' 产物用 ppts_job action=artifact 登记，然后用 action=complete 回执。机器闸门由宿主判定。',
+      acceptance: packLabel !== null
+        ? ['带 slots 的逐页 outline 已经 ppts_job action=plan 提交', '框架页/内容页槽位符合模板包 schema']
+        : ['产物已登记', '结构/排版/模板一致性门由宿主执行'],
     })
   }
   return null

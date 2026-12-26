@@ -1,0 +1,94 @@
+{
+  "schema": "ppts-layout/1.0",
+  "id": "tech-perf-wall",
+  "family": "metrics",
+  "variant_id": "tech-perf-wall",
+  "title": "性能基线指标墙（六宫格 KPI）",
+  "goals": [
+    "benchmark",
+    "performance",
+    "latency",
+    "qps",
+    "指标",
+    "性能",
+    "基线",
+    "压测",
+    "延迟",
+    "吞吐"
+  ],
+  "density": "high",
+  "header": true,
+  "slots": {
+    "metrics": {
+      "type": "array",
+      "min": 3,
+      "max": 6,
+      "desc": "性能指标",
+      "item": {
+        "number": {
+          "type": "string",
+          "max_chars": 9
+        },
+        "label": {
+          "type": "string",
+          "max_chars": 10
+        },
+        "trend": {
+          "type": "string",
+          "max_chars": 8,
+          "optional": true
+        },
+        "trend_up": {
+          "type": "boolean",
+          "optional": true
+        }
+      }
+    },
+    "points": {
+      "type": "array",
+      "min": 2,
+      "max": 2,
+      "optional": true,
+      "desc": "补充结论",
+      "item": {
+        "type": "string",
+        "max_chars": 24
+      }
+    }
+  },
+  "atoms": [
+    {
+      "id": "kpis",
+      "macro": "kpi_card",
+      "bind": "slots.metrics",
+      "grid": {
+        "box": [
+          0.8,
+          2.3,
+          11.73,
+          3.9
+        ],
+        "cols": 3,
+        "gap": 0.3
+      }
+    },
+    {
+      "id": "points",
+      "macro": "bullet",
+      "bind": "slots.points",
+      "optional": true,
+      "grid": {
+        "box": [
+          0.8,
+          6.35,
+          11.73,
+          0.5
+        ],
+        "cols": 2,
+        "gap": 0.3,
+        "max_row": 0.5
+      }
+    }
+  ],
+  "fixed_base": "chrome"
+}

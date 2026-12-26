@@ -1,0 +1,78 @@
+{
+  "id": "builtin-bp-roadshow",
+  "name": "融资路演",
+  "description": "深紫底金字，数据冲击力强，适合融资路演与商业计划展示。",
+  "scenario": "融资路演 / 商业计划",
+  "tags": [
+    "商务",
+    "增长",
+    "深色"
+  ],
+  "accent": "#D4A24E",
+  "dark_mode": true,
+  "framework_roles": [
+    "cover",
+    "section",
+    "closing"
+  ],
+  "layouts": [
+    "agenda-2col",
+    "agenda-rows",
+    "bp-growth-curve",
+    "bp-market-hero",
+    "bp-milestone-road",
+    "bullets-1col",
+    "bullets-2col",
+    "cards-3",
+    "cards-4",
+    "chart-takeaway",
+    "compare-2",
+    "image-right",
+    "kpi-hero-2",
+    "kpi-row-3",
+    "matrix-2x2",
+    "process-h-4",
+    "process-h-5",
+    "quote-center",
+    "statement-center",
+    "table-4x3",
+    "team-3",
+    "timeline-h"
+  ],
+  "families": [
+    "agenda",
+    "bullets",
+    "cards",
+    "chart",
+    "compare",
+    "image-text",
+    "matrix",
+    "metrics",
+    "process",
+    "quote",
+    "statement",
+    "table",
+    "team",
+    "timeline"
+  ],
+  "narratives": {
+    "bp-roadshow": {
+      "title": "融资路演",
+      "pages": [
+        "cover",
+        "agenda",
+        "metrics",
+        "chart",
+        "compare",
+        "timeline",
+        "team",
+        "closing"
+      ]
+    }
+  },
+  "sample_pages": 25,
+  "engine": {
+    "version": "1.0.0b11",
+    "min": "1.0.0b11"
+  }
+}

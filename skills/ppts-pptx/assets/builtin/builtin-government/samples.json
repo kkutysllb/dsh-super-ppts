@@ -1,0 +1,15 @@
+{"layouts": {
+  "gov-priority-cards": {"kicker": "重点工作部署", "title": "明年四项重点工程一体推进", "items": [
+    {"number": "01", "heading": "数字底座攻坚", "body": "政务云扩容升级，一网协同平台 3 月上线"},
+    {"number": "02", "heading": "惠企政策直达", "body": "免申即享事项再扩 30 项，覆盖企业 15 万家"},
+    {"number": "03", "heading": "基层减负增效", "body": "报表精简 40%，网格事项一口归集"},
+    {"number": "04", "heading": "数据安全固本", "body": "完成关键系统等保测评与灾备演练"}]},
+  "gov-livelihood-kpi": {"kicker": "民生实事", "title": "十件民生实事整体进度 86%", "items": [
+    {"number": "86%", "label": "实事整体进度", "trend": "+12pt", "trend_up": true},
+    {"number": "32所", "label": "新改扩建学校", "trend": "+6所", "trend_up": true},
+    {"number": "1.8万", "label": "新增养老床位", "trend": "+0.3万", "trend_up": true},
+    {"number": "96%", "label": "老旧小区完工", "trend": "+9pt", "trend_up": true}],
+  "points": ["民生实事项目资金拨付率 94%", "群众满意度测评连续三年上升", "「一老一小」服务清单全部落地"]},
+  "gov-measure-effect": {"kicker": "举措与成效", "title": "三项举措对应三项可检验成效",
+  "left": {"heading": "工作举措", "points": ["推行「一网通办」事项标准化", "建立惠企政策免申即享机制", "开展基层报表专项清理"]},
+  "right": {"heading": "实际成效", "points": ["网办率升至 92%，平均提速 40%", "12 万家企业免申报直达兑现", "基层报表数量压减 40%"]}}}}

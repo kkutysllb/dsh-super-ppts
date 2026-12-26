@@ -1,0 +1,13 @@
+{
+  "schema": "ppts-layout/1.0", "id": "eng-progress-table", "family": "table", "variant_id": "eng-progress-table",
+  "title": "分项工程进度表",
+  "goals": ["progress", "schedule", "site", "进度", "分项", "形象", "施工"],
+  "density": "high", "header": true, "valign": "top",
+  "slots": {"table": {"type": "object", "desc": "进度表", "fields": {
+    "columns": {"type": "array", "min": 4, "max": 6, "item": {"type": "string", "max_chars": 8}},
+    "rows": {"type": "array", "min": 3, "max": 5, "item": {"type": "array", "min": 4, "max": 6, "item": {"type": "string", "max_chars": 10}}}}},
+  "note": {"type": "string", "max_chars": 30, "optional": true, "desc": "表下备注"}},
+  "atoms": [
+    {"id": "table", "macro": "table", "bind": "slots.table", "box": [0.8, 2.3, 11.73, 3.6]},
+    {"id": "note", "kind": "text", "bind": "slots.note", "style_ref": "caption", "box": [0.8, 6.1, 11.73, 0.6], "z": 1, "optional": true}],
+  "fixed_base": "chrome"}

@@ -1,0 +1,102 @@
+{
+  "schema": "ppts-layout/1.0",
+  "id": "tech-arch-cols",
+  "family": "cards",
+  "variant_id": "tech-arch-cols",
+  "title": "三层架构框图（三列组件 + 流向箭头）",
+  "goals": [
+    "architecture",
+    "layers",
+    "stack",
+    "modules",
+    "架构",
+    "架构图",
+    "分层",
+    "系统设计",
+    "技术栈",
+    "模块"
+  ],
+  "density": "medium",
+  "header": true,
+  "valign": "middle",
+  "slots": {
+    "layers": {
+      "type": "array",
+      "min": 3,
+      "max": 3,
+      "desc": "三个架构层（从左到右）",
+      "item": {
+        "name": {
+          "type": "string",
+          "max_chars": 6
+        },
+        "body": {
+          "type": "string",
+          "max_chars": 36
+        }
+      }
+    },
+    "note": {
+      "type": "string",
+      "max_chars": 30,
+      "optional": true,
+      "desc": "架构说明（一句话）"
+    }
+  },
+  "atoms": [
+    {
+      "id": "cols",
+      "macro": "card",
+      "bind": "slots.layers",
+      "panel_style": "panel.outlined",
+      "grid": {
+        "box": [
+          0.8,
+          2.35,
+          11.73,
+          3.9
+        ],
+        "cols": 3,
+        "gap": 0.6
+      }
+    },
+    {
+      "id": "arrow.1",
+      "kind": "shape",
+      "style_ref": "flow.arrow",
+      "box": [
+        4.43,
+        4.18,
+        0.36,
+        0.24
+      ],
+      "z": 2
+    },
+    {
+      "id": "arrow.2",
+      "kind": "shape",
+      "style_ref": "flow.arrow",
+      "box": [
+        8.53,
+        4.18,
+        0.36,
+        0.24
+      ],
+      "z": 2
+    },
+    {
+      "id": "note",
+      "kind": "text",
+      "bind": "slots.note",
+      "optional": true,
+      "style_ref": "caption",
+      "box": [
+        0.8,
+        6.4,
+        11.73,
+        0.4
+      ]
+    }
+  ],
+  "fixed_base": "chrome"
+}

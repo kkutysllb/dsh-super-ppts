@@ -1,0 +1,449 @@
+{
+  "id": "builtin-marketing",
+  "name": "市场营销方案",
+  "description": "白底品红，活力醒目，适合营销提案与活动策划。",
+  "scenario": "营销提案 / 活动策划",
+  "tags": [
+    "品牌",
+    "活力",
+    "渐变"
+  ],
+  "accent": "#C42A45",
+  "dark_mode": false,
+  "palette": {
+    "primary": "#C42A45",
+    "accent": "#C42A45",
+    "accent_text": "#A81F38",
+    "on_primary": "#FFFFFF",
+    "bg": "#FFFFFF",
+    "surface": "#FFF5F6",
+    "ink": "#111827",
+    "muted": "#6B7280",
+    "border": "#F1C7CE"
+  },
+  "semantic_roles": {
+    "data-series-2": "#B45309",
+    "data-series-3": "#1D4ED8",
+    "data-series-4": "#0F766E",
+    "data-series-5": "#7C3AED",
+    "data-series-6": "#DB2777",
+    "success": "#1E7A46",
+    "warning": "#B45309",
+    "danger": "#B3261E"
+  },
+  "typography": {
+    "platform_font": true
+  },
+  "type_scale": {
+    "display": 40,
+    "title": 28,
+    "subtitle": 18,
+    "heading": 16,
+    "body": 14,
+    "caption": 12,
+    "micro": 11
+  },
+  "decoration": {
+    "top_bar": true,
+    "top_bar_height": 0.06,
+    "cover_ghost": true,
+    "card_radius": true,
+    "panel_fill": "surface",
+    "card_outline": false
+  },
+  "layout_variant": {
+    "name": "marketing",
+    "safe_area": {
+      "left": 0.7,
+      "top": 0.45,
+      "width": 11.93,
+      "height": 6.55
+    },
+    "content_top": 2.2,
+    "header": {
+      "atoms": [
+        {
+          "id": "kicker",
+          "kind": "text",
+          "bind": "slots.kicker",
+          "style_ref": "kicker",
+          "box": [
+            0.8,
+            0.55,
+            11.7,
+            0.4
+          ],
+          "optional": true
+        },
+        {
+          "id": "title",
+          "kind": "text",
+          "bind": "slots.title",
+          "style_ref": "title",
+          "box": [
+            0.8,
+            0.95,
+            11.7,
+            0.85
+          ]
+        },
+        {
+          "id": "title.rule",
+          "kind": "rect",
+          "style_ref": "rule.accent",
+          "box": [
+            0.8,
+            1.84,
+            0.6,
+            0.05
+          ]
+        }
+      ],
+      "slots": {
+        "kicker": {
+          "type": "string",
+          "max_chars": 30,
+          "optional": true,
+          "desc": "页眉小标签"
+        },
+        "title": {
+          "type": "string",
+          "max_chars": 28,
+          "desc": "结论式标题（一句话说清本页主张）"
+        }
+      }
+    }
+  },
+  "framework": {
+    "pages": [
+      {
+        "role": "cover",
+        "slots": [
+          {
+            "id": "kicker",
+            "box": [
+              0.8,
+              1.55,
+              9.5,
+              0.45
+            ],
+            "size": 12,
+            "cap": 30,
+            "optional": true
+          },
+          {
+            "id": "title",
+            "box": [
+              0.8,
+              2.05,
+              11.7,
+              1.7
+            ],
+            "size": 40,
+            "lines": 2,
+            "cap": 32
+          },
+          {
+            "id": "subtitle",
+            "box": [
+              0.8,
+              4.15,
+              10.5,
+              0.8
+            ],
+            "size": 18,
+            "lines": 2,
+            "cap": 40
+          },
+          {
+            "id": "meta",
+            "box": [
+              0.8,
+              6.55,
+              11.7,
+              0.4
+            ],
+            "size": 12,
+            "cap": 40,
+            "optional": true
+          }
+        ]
+      },
+      {
+        "role": "section",
+        "slots": [
+          {
+            "id": "number",
+            "box": [
+              0.8,
+              1.75,
+              4.5,
+              1.8
+            ],
+            "size": 96,
+            "cap": 3
+          },
+          {
+            "id": "title",
+            "box": [
+              0.8,
+              3.7,
+              11.7,
+              1.3
+            ],
+            "size": 36,
+            "lines": 1,
+            "cap": 22
+          }
+        ]
+      },
+      {
+        "role": "closing",
+        "slots": [
+          {
+            "id": "title",
+            "box": [
+              0.8,
+              2.7,
+              11.73,
+              1.3
+            ],
+            "size": 44,
+            "cap": 16
+          },
+          {
+            "id": "subtitle",
+            "box": [
+              0.8,
+              4.35,
+              11.73,
+              0.7
+            ],
+            "size": 18,
+            "cap": 40,
+            "optional": true
+          }
+        ]
+      }
+    ]
+  },
+  "visual_grammar": {
+    "allowed_atom_kinds": [
+      "text",
+      "multiline_text",
+      "rect",
+      "shape",
+      "native_chart",
+      "code_block",
+      "photo_panel",
+      "image"
+    ],
+    "forbidden_zones": [],
+    "min_font_size": 11
+  },
+  "locks": [
+    {
+      "field": "colors.background",
+      "mode": "template-locked"
+    }
+  ],
+  "narratives": {
+    "marketing": {
+      "title": "整合营销方案",
+      "pages": [
+        "cover",
+        "agenda",
+        "metrics",
+        "chart",
+        "process",
+        "timeline",
+        "compare",
+        "closing"
+      ]
+    }
+  },
+  "samples": {
+    "framework": {
+      "cover": {
+        "kicker": "整合营销提案",
+        "title": "618 大促整合营销方案",
+        "subtitle": "曝光 2.4 亿 → 转化率 ×1.8 的完整链路",
+        "meta": "品牌市场部 · 2027 年 4 月"
+      },
+      "section": {
+        "number": "02",
+        "title": "传播节奏与渠道打法"
+      },
+      "closing": {
+        "title": "一起把声量变成销量",
+        "subtitle": "预算明细与排期见附件"
+      }
+    },
+    "layouts": {
+      "kpi-row-3": {
+        "kicker": "目标拆解",
+        "title": "大促三大核心目标",
+        "items": [
+          {
+            "number": "2.4 亿",
+            "label": "总曝光",
+            "trend": "全渠道合计",
+            "trend_up": true
+          },
+          {
+            "number": "×1.8",
+            "label": "转化率",
+            "trend": "对比日常",
+            "trend_up": true
+          },
+          {
+            "number": "38%",
+            "label": "新客占比",
+            "trend": "拉新为主",
+            "trend_up": true
+          }
+        ],
+        "points": [
+          "种草到转化链路 ≤3 跳",
+          "老带新裂变预算占 15%"
+        ]
+      },
+      "chart-takeaway": {
+        "kicker": "流量规划",
+        "title": "三波段投放节奏",
+        "chart": {
+          "chart_type": "bar",
+          "categories": [
+            "预热期",
+            "爆发期",
+            "返场期"
+          ],
+          "series": [
+            {
+              "name": "预算 (百万)",
+              "values": [
+                6,
+                14,
+                4
+              ]
+            },
+            {
+              "name": "预期曝光 (千万)",
+              "values": [
+                7,
+                14,
+                3
+              ]
+            }
+          ]
+        },
+        "takeaway": "爆发期吃掉 60% 预算",
+        "points": [
+          "直播专场定档爆发期首日",
+          "返场期收割犹豫人群"
+        ]
+      },
+      "table-4x3": {
+        "kicker": "渠道组合",
+        "title": "核心渠道投放明细",
+        "table": {
+          "columns": [
+            "渠道",
+            "预算占比",
+            "核心动作"
+          ],
+          "rows": [
+            [
+              "短视频",
+              "45%",
+              "达人种草 ×30"
+            ],
+            [
+              "直播",
+              "30%",
+              "头部专场 ×2"
+            ],
+            [
+              "私域",
+              "25%",
+              "社群裂变 + 会员唤醒"
+            ]
+          ]
+        }
+      },
+      "timeline-h": {
+        "kicker": "排期",
+        "title": "四周打满全程",
+        "items": [
+          {
+            "date": "W1",
+            "label": "预热蓄水",
+            "body": "悬念话题 + 定金锁单"
+          },
+          {
+            "date": "W2-W3",
+            "label": "爆发冲刺",
+            "body": "直播专场 + 达人矩阵"
+          },
+          {
+            "date": "W4",
+            "label": "返场收尾",
+            "body": "犹豫人群二次触达"
+          }
+        ]
+      },
+      "bullets-1col": {
+        "kicker": "策略主张",
+        "title": "三个抓手打透大促",
+        "items": [
+          "以爆品带全场：单品打透，首页转化承接",
+          "种草即转化：内容挂链，缩短决策路径",
+          "私域做增量：会员唤醒贡献 20% GMV"
+        ]
+      },
+      "agenda-2col": {
+        "kicker": "目录",
+        "title": "提案四个部分",
+        "items": [
+          {
+            "heading": "目标与人群",
+            "body": "打谁、打多少"
+          },
+          {
+            "heading": "创意主张",
+            "body": "一句话打动人"
+          },
+          {
+            "heading": "渠道打法",
+            "body": "三波段节奏"
+          },
+          {
+            "heading": "预算与效果",
+            "body": "投入产出测算"
+          }
+        ]
+      },
+      "cards-3": {
+        "kicker": "创意主张",
+        "title": "一个大主题三个表达",
+        "items": [
+          {
+            "number": "01",
+            "heading": "悬念",
+            "body": "预热期话题造势"
+          },
+          {
+            "number": "02",
+            "heading": "狂欢",
+            "body": "爆发期限时让利"
+          },
+          {
+            "number": "03",
+            "heading": "回味",
+            "body": "返场期口碑扩散"
+          }
+        ]
+      }
+    }
+  }
+}

@@ -1,0 +1,80 @@
+{
+  "id": "builtin-marketing-vivid",
+  "name": "市场营销方案 · 强调色版",
+  "description": "白底品红，活力醒目，适合营销提案与活动策划。（强调色版）",
+  "scenario": "营销提案 / 活动策划",
+  "tags": [
+    "品牌",
+    "活力",
+    "渐变"
+  ],
+  "accent": "#2AC45C",
+  "dark_mode": false,
+  "framework_roles": [
+    "cover",
+    "section",
+    "closing"
+  ],
+  "layouts": [
+    "agenda-2col",
+    "agenda-rows",
+    "bullets-1col",
+    "bullets-2col",
+    "cards-3",
+    "cards-4",
+    "chart-takeaway",
+    "compare-2",
+    "image-right",
+    "kpi-hero-2",
+    "kpi-row-3",
+    "matrix-2x2",
+    "mkt-budget-table",
+    "mkt-campaign-rhythm",
+    "mkt-funnel-kpis",
+    "process-h-4",
+    "process-h-5",
+    "quote-center",
+    "statement-center",
+    "table-4x3",
+    "team-3",
+    "timeline-h"
+  ],
+  "families": [
+    "agenda",
+    "bullets",
+    "cards",
+    "chart",
+    "compare",
+    "image-text",
+    "matrix",
+    "metrics",
+    "process",
+    "quote",
+    "statement",
+    "table",
+    "team",
+    "timeline"
+  ],
+  "narratives": {
+    "marketing": {
+      "title": "整合营销方案",
+      "pages": [
+        "cover",
+        "agenda",
+        "metrics",
+        "chart",
+        "process",
+        "timeline",
+        "compare",
+        "closing"
+      ]
+    }
+  },
+  "sample_pages": 25,
+  "engine": {
+    "version": "1.0.0b11",
+    "min": "1.0.0b11"
+  },
+  "variantOf": "builtin-marketing",
+  "variantKind": "color"
+}

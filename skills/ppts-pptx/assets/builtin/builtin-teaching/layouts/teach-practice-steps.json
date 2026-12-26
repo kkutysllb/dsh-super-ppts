@@ -1,0 +1,77 @@
+{
+  "schema": "ppts-layout/1.0",
+  "id": "teach-practice-steps",
+  "family": "process",
+  "variant_id": "teach-practice-steps",
+  "title": "课堂练习三步走（带箭头与提示）",
+  "goals": [
+    "exercise",
+    "practice",
+    "activity",
+    "steps",
+    "练习",
+    "课堂",
+    "任务",
+    "动手",
+    "步骤",
+    "环节"
+  ],
+  "density": "medium",
+  "header": true,
+  "slots": {
+    "steps": {
+      "type": "array",
+      "min": 3,
+      "max": 3,
+      "desc": "三个练习步骤",
+      "item": {
+        "title": {
+          "type": "string",
+          "max_chars": 10
+        },
+        "body": {
+          "type": "string",
+          "max_chars": 30
+        }
+      }
+    },
+    "hint": {
+      "type": "string",
+      "max_chars": 30,
+      "optional": true,
+      "desc": "课堂提示（时间/分组等）"
+    }
+  },
+  "atoms": [
+    {
+      "id": "steps",
+      "macro": "step",
+      "bind": "slots.steps",
+      "arrows": true,
+      "grid": {
+        "box": [
+          0.8,
+          2.5,
+          11.73,
+          3.4
+        ],
+        "cols": 3,
+        "gap": 0.7
+      }
+    },
+    {
+      "id": "hint",
+      "kind": "text",
+      "bind": "slots.hint",
+      "optional": true,
+      "style_ref": "kicker",
+      "box": [
+        0.8,
+        6.2,
+        11.73,
+        0.4
+      ]
+    }
+  ],
+  "fixed_base": "chrome"
+}

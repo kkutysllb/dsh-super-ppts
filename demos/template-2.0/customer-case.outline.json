@@ -1,0 +1,100 @@
+{
+  "title": "华东标杆客户案例",
+  "pages": [
+    {
+      "page_role": "cover",
+      "slots": {
+        "kicker": "客户成功 · 案例复盘",
+        "title": "两周接入，三个月续约",
+        "subtitle": "华东制造龙头落地本产品的全过程",
+        "meta": "2026 年 11 月 · 客户成功部"
+      }
+    },
+    {
+      "page_role": "content",
+      "page_goal": "background",
+      "slots": {
+        "kicker": "市场回顾",
+        "title": "四个值得关注的信号",
+        "items": [
+          "华东区域收入领跑全国",
+          "毛利率承压但现金流转正",
+          "应收周转环比改善",
+          "渠道库存回到健康线"
+        ]
+      },
+      "source_refs": [
+        "interview-notes.md"
+      ]
+    },
+    {
+      "page_role": "content",
+      "page_goal": "timeline",
+      "slots": {
+        "kicker": "规划",
+        "title": "三个季度走到盈亏平衡",
+        "items": [
+          {
+            "date": "2026 Q4",
+            "label": "华北修复",
+            "body": "渠道重建"
+          },
+          {
+            "date": "2027 Q1",
+            "label": "毛利回正",
+            "body": "成本下行"
+          },
+          {
+            "date": "2027 Q2",
+            "label": "盈亏平衡",
+            "body": "经营现金流为正"
+          }
+        ]
+      }
+    },
+    {
+      "page_role": "content",
+      "page_goal": "features",
+      "slots": {
+        "kicker": "经营结果",
+        "title": "三个信号，一个结论",
+        "items": [
+          {
+            "number": "01",
+            "heading": "增长质量",
+            "body": "收入 +18%，华东领跑"
+          },
+          {
+            "number": "02",
+            "heading": "利润承压",
+            "body": "毛利率 -2.4pt 需关注"
+          },
+          {
+            "number": "03",
+            "heading": "现金健康",
+            "body": "应收周转环比改善"
+          }
+        ]
+      }
+    },
+    {
+      "page_role": "content",
+      "page_goal": "quote",
+      "slots": {
+        "kicker": "观点",
+        "title": "一句话",
+        "quote": {
+          "text": "少即是多：删到不能再删，才是设计。",
+          "attr": "设计原则"
+        }
+      }
+    },
+    {
+      "page_role": "closing",
+      "slots": {
+        "title": "谢谢 · 欢迎讨论",
+        "subtitle": "数据口径与明细见附录"
+      }
+    }
+  ]
+}

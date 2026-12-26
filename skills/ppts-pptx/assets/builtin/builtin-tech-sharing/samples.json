@@ -1,0 +1,108 @@
+{
+  "layouts": {
+    "tech-arch-cols": {
+      "kicker": "系统架构",
+      "title": "三层架构：接入收敛、服务复用、数据统一",
+      "layers": [
+        {
+          "name": "接入层",
+          "body": "统一网关 · BFF 聚合 · 鉴权限流"
+        },
+        {
+          "name": "服务层",
+          "body": "领域服务 · 消息队列 · 任务调度"
+        },
+        {
+          "name": "数据层",
+          "body": "主从库 · 缓存集群 · 对象存储"
+        }
+      ],
+      "note": "层间走 RPC + 异步事件，故障可降级"
+    },
+    "tech-perf-wall": {
+      "kicker": "压测基线",
+      "title": "核心性能指标全部达标",
+      "metrics": [
+        {
+          "number": "86ms",
+          "label": "P99 延迟",
+          "trend": "目标 150ms",
+          "trend_up": true
+        },
+        {
+          "number": "12k",
+          "label": "QPS 峰值",
+          "trend": "+35%",
+          "trend_up": true
+        },
+        {
+          "number": "99.99%",
+          "label": "可用性",
+          "trend": "全年 4 个 9",
+          "trend_up": true
+        },
+        {
+          "number": "1.2s",
+          "label": "冷启动",
+          "trend": "-40%",
+          "trend_up": true
+        },
+        {
+          "number": "0.3%",
+          "label": "错误率",
+          "trend": "低于阈值",
+          "trend_up": true
+        },
+        {
+          "number": "62%",
+          "label": "缓存命中",
+          "trend": "+9pt",
+          "trend_up": true
+        }
+      ],
+      "points": [
+        "峰值流量下无降级触发",
+        "慢查询已全部治理"
+      ]
+    },
+    "tech-bench-table": {
+      "kicker": "方案对比",
+      "title": "三套压测方案横向对比",
+      "table": {
+        "columns": [
+          "指标",
+          "方案 A",
+          "方案 B",
+          "方案 C"
+        ],
+        "rows": [
+          [
+            "P99 延迟",
+            "86ms",
+            "102ms",
+            "120ms"
+          ],
+          [
+            "吞吐 QPS",
+            "12k",
+            "9.5k",
+            "8k"
+          ],
+          [
+            "部署成本",
+            "中",
+            "低",
+            "高"
+          ],
+          [
+            "改造周期",
+            "6 周",
+            "3 周",
+            "10 周"
+          ]
+        ]
+      },
+      "takeaway": "方案 B 在成本与性能间平衡最优"
+    }
+  }
+}

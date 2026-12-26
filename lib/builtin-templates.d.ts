@@ -39,5 +39,71 @@ export interface BuiltinTemplate {
     thumbSvg: string;
     /** 样例 deck 页数（assets/builtin-decks/<id>.pptx；面板「预览样例」的翻页上限）。 */
     samplePages: number;
+    /**
+     * 模板包（2.0）：assets/builtin/<id>/ 目录的运行时投影。来自 index.json +
+     * pack 目录（base.pptx / context.json / thumbs / layouts）。缺失（回落硬编码
+     * 兜底）时为 undefined——此时该模板仅供展示，不能走 vi_build 生成路径。
+     */
+    pack?: BuiltinPack;
+    /** 真缩略图路由路径（thumbs/framework-cover.jpg；缺失时不出现，client 回落 thumbSvg）。 */
+    thumb?: string;
+}
+/** 单个版式的投影（供 Agent 选版式与面板出缩略图）。 */
+export interface BuiltinPackLayout {
+    id: string;
+    family: string;
+    variantId: string;
+    title: string;
+    /** page_goal 路由关键词（layout JSON 的 goals；缺失为空数组）。 */
+    goals: string[];
+    /** 缩略图路由路径（/super-ppts/templates/builtin-thumb/<pack>/thumbs/<id>.jpg）。 */
+    thumb: string;
+}
+/** 槽位 schema 投影：slot 名 → 上限字数 / 是否可选。 */
+export interface BuiltinPackSlotSchema {
+    maxChars?: number;
+    optional?: boolean;
+}
+/** 模板包运行时投影（index.json meta + pack 目录派生信息）。 */
+export interface BuiltinPack {
+    /** base.pptx / context.json / thumbs/ 所在目录（绝对路径）。 */
+    directory: string;
+    layouts: BuiltinPackLayout[];
+    frameworkRoles: readonly string[];
+    /** 框架页槽位 schema：page_role → slot → {maxChars, optional}（context.json content_slots 推导）。 */
+    frameworkSlots: Record<string, Record<string, BuiltinPackSlotSchema>>;
+    /** 内容页页眉槽位 schema（context.json layout_variant.header.slots）。 */
+    headerSlots: Record<string, BuiltinPackSlotSchema>;
+    darkMode: boolean;
+    /** 引擎最低版本（pptx_designer）。 */
+    engineMin: string;
+    narratives: Record<string, {
+        title: string;
+        pages: readonly string[];
+    }>;
+    /** 上限样例 JSON 路径（Agent few-shot）。 */
+    samplesPath: string;
+    /** 变体包：所属基模板 id（模型/颜色变体复用基包版式；缺缩略图时路由回退基包）。 */
+    variantOf?: string;
+    /** 变体类型：color（颜色变体）/ industry（行业变体）。 */
+    variantKind?: string;
 }
 export declare const BUILTIN_TEMPLATES: readonly BuiltinTemplate[];
+/** 槽位 schema 投影（context.json content_slots 条目 / header.slots 条目共用；userpacks 复用）。 */
+export declare function slotSchemaOf(raw: unknown): BuiltinPackSlotSchema;
+/** 框架页槽位 schema：content_slots[] 按 page_role 分组（内置包与用户包共用）。 */
+export declare function frameworkSlotsOf(context: Record<string, unknown>): Record<string, Record<string, BuiltinPackSlotSchema>>;
+/** 内容页页眉槽位 schema（layout_variant.header.slots；内置包与用户包共用）。 */
+export declare function headerSlotsOf(context: Record<string, unknown>): Record<string, BuiltinPackSlotSchema>;
+/** 版式 family 解析：优先 layout JSON 的 family 字段，回落 id 前缀 ∩ meta.families（导出供 userpacks 复用）。 */
+export declare function layoutFamilyOf(layoutId: string, layoutJson: Record<string, unknown> | null, families: readonly string[]): string;
+/** 版式 JSON 读取：包内 layouts/ 优先，缺失回落核心版式库（内置包与用户包共用）。 */
+export declare function readLayoutJson(packDirectory: string, layoutId: string): Record<string, unknown> | null;
+/** 把 index.json 的 packs 合并进硬编码兜底：命中的 id 补 pack + thumb，index 独有的 id 追加。 */
+export declare function builtinTemplatesFromIndex(indexText: string | null): readonly BuiltinTemplate[];
+/** 启动读一次 index.json 并缓存；缺失/损坏回落硬编码兜底（绝不抛错）。 */
+export declare function loadBuiltinTemplates(): readonly BuiltinTemplate[];
+/** 按 id 查内置模板（含 pack 投影）；查不到返回 null。 */
+export declare function findBuiltinTemplate(id: string): BuiltinTemplate | null;
+/** 内置模板包目录（base.pptx 所在绝对路径）；无包（兜底条目）返回 null。 */
+export declare function findBuiltinPackDirectory(id: string): string | null;

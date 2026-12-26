@@ -1,0 +1,22 @@
+{
+  "schema": "ppts-layout/1.0",
+  "id": "image-right",
+  "family": "image-text",
+  "variant_id": "image-right",
+  "title": "左文右图",
+  "goals": ["image", "photo", "case", "story", "product", "scene", "图文", "案例", "产品", "场景", "配图"],
+  "density": "medium",
+  "header": true,
+  "requires": ["image"],
+  "slots": {
+    "image": {"type": "string", "desc": "图片路径（用户素材优先）"},
+    "points": {"type": "array", "min": 2, "max": 4, "desc": "要点", "item": {"type": "string", "max_chars": 28}},
+    "caption": {"type": "string", "max_chars": 30, "optional": true, "desc": "图注"}
+  },
+  "atoms": [
+    {"id": "points", "macro": "bullet", "bind": "slots.points", "grid": {"box": [0.8, 2.3, 5.73, 4.0], "cols": 1, "gap": 0.3}},
+    {"id": "caption", "kind": "text", "bind": "slots.caption", "style_ref": "caption", "optional": true, "box": [0.8, 6.3, 5.73, 0.4]},
+    {"id": "image", "kind": "photo_panel", "bind": "slots.image", "box": [6.9, 2.2, 5.63, 4.5], "z": 0}
+  ],
+  "fixed_base": "chrome"
+}

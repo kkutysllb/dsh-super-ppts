@@ -1,0 +1,87 @@
+{
+  "schema": "ppts-layout/1.0",
+  "id": "teach-knowledge-list",
+  "family": "bullets",
+  "variant_id": "teach-knowledge-list",
+  "title": "本讲知识点清单 + 学习目标侧栏",
+  "goals": [
+    "knowledge",
+    "syllabus",
+    "outline",
+    "objectives",
+    "知识点",
+    "清单",
+    "本讲",
+    "学习目标",
+    "要点"
+  ],
+  "density": "medium",
+  "header": true,
+  "slots": {
+    "points": {
+      "type": "array",
+      "min": 3,
+      "max": 5,
+      "desc": "知识点",
+      "item": {
+        "heading": {
+          "type": "string",
+          "max_chars": 10
+        },
+        "body": {
+          "type": "string",
+          "max_chars": 26
+        }
+      }
+    },
+    "objective": {
+      "type": "object",
+      "desc": "学习目标面板",
+      "fields": {
+        "heading": {
+          "type": "string",
+          "max_chars": 8
+        },
+        "points": {
+          "type": "array",
+          "min": 2,
+          "max": 4,
+          "item": {
+            "type": "string",
+            "max_chars": 18
+          }
+        }
+      }
+    }
+  },
+  "atoms": [
+    {
+      "id": "points",
+      "macro": "bullet",
+      "bind": "slots.points",
+      "grid": {
+        "box": [
+          0.8,
+          2.3,
+          7.3,
+          4.4
+        ],
+        "cols": 1,
+        "gap": 0.2,
+        "max_row": 1.05
+      }
+    },
+    {
+      "id": "objective",
+      "macro": "panel_list",
+      "bind": "slots.objective",
+      "box": [
+        8.4,
+        2.3,
+        4.2,
+        4.4
+      ]
+    }
+  ],
+  "fixed_base": "chrome"
+}

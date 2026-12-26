@@ -1,0 +1,84 @@
+{
+  "schema": "ppts-layout/1.0",
+  "id": "mkt-campaign-rhythm",
+  "family": "timeline",
+  "variant_id": "mkt-campaign-rhythm",
+  "title": "活动节奏排期（蓄水—预热—爆发—返场）",
+  "goals": [
+    "campaign",
+    "schedule",
+    "rhythm",
+    "phases",
+    "活动",
+    "排期",
+    "节奏",
+    "蓄水",
+    "爆发",
+    "返场",
+    "档期"
+  ],
+  "density": "medium",
+  "header": true,
+  "valign": "middle",
+  "slots": {
+    "phases": {
+      "type": "array",
+      "min": 4,
+      "max": 5,
+      "desc": "活动阶段",
+      "item": {
+        "date": {
+          "type": "string",
+          "max_chars": 12
+        },
+        "label": {
+          "type": "string",
+          "max_chars": 12
+        },
+        "body": {
+          "type": "string",
+          "max_chars": 26
+        }
+      }
+    },
+    "note": {
+      "type": "string",
+      "max_chars": 30,
+      "optional": true,
+      "desc": "节奏说明"
+    }
+  },
+  "atoms": [
+    {
+      "id": "phases",
+      "macro": "timeline_item",
+      "bind": "slots.phases",
+      "line_y": 4.0,
+      "grid": {
+        "box": [
+          0.8,
+          2.4,
+          11.73,
+          3.6
+        ],
+        "cols": "auto",
+        "max_cols": 5,
+        "gap": 0.2
+      }
+    },
+    {
+      "id": "note",
+      "kind": "text",
+      "bind": "slots.note",
+      "optional": true,
+      "style_ref": "caption",
+      "box": [
+        0.8,
+        6.35,
+        11.73,
+        0.4
+      ]
+    }
+  ],
+  "fixed_base": "chrome"
+}

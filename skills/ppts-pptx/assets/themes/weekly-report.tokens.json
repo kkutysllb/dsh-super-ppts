@@ -1,0 +1,395 @@
+{
+  "id": "builtin-weekly-report",
+  "name": "工作周报",
+  "description": "清爽克制的浅色列表风，适合周报月报与述职汇报。",
+  "scenario": "周报月报 / 述职",
+  "tags": [
+    "职场",
+    "克制",
+    "列表"
+  ],
+  "accent": "#3B82F6",
+  "dark_mode": false,
+  "palette": {
+    "primary": "#3B82F6",
+    "accent": "#3B82F6",
+    "accent_text": "#2563EB",
+    "on_primary": "#06122E",
+    "bg": "#F5F7FA",
+    "surface": "#FFFFFF",
+    "ink": "#1F2937",
+    "muted": "#6B7280",
+    "border": "#D7DEE8"
+  },
+  "semantic_roles": {
+    "data-series-2": "#0EA5E9",
+    "data-series-3": "#F59E0B",
+    "data-series-4": "#10B981",
+    "data-series-5": "#8B5CF6",
+    "data-series-6": "#EC4899",
+    "success": "#15803D",
+    "warning": "#B45309",
+    "danger": "#C81E1E"
+  },
+  "typography": {
+    "platform_font": true
+  },
+  "type_scale": {
+    "display": 40,
+    "title": 28,
+    "subtitle": 18,
+    "heading": 16,
+    "body": 14,
+    "caption": 12,
+    "micro": 11
+  },
+  "decoration": {
+    "top_bar": true,
+    "top_bar_height": 0.05,
+    "cover_ghost": false,
+    "card_radius": true,
+    "panel_fill": "surface",
+    "card_outline": true
+  },
+  "layout_variant": {
+    "name": "weekly-report",
+    "safe_area": {
+      "left": 0.7,
+      "top": 0.45,
+      "width": 11.93,
+      "height": 6.55
+    },
+    "content_top": 2.2,
+    "header": {
+      "atoms": [
+        {
+          "id": "kicker",
+          "kind": "text",
+          "bind": "slots.kicker",
+          "style_ref": "kicker",
+          "box": [
+            0.92,
+            0.55,
+            11.6,
+            0.4
+          ],
+          "optional": true
+        },
+        {
+          "id": "title.side",
+          "kind": "rect",
+          "style_ref": "rule.accent",
+          "box": [
+            0.8,
+            0.95,
+            0.07,
+            0.85
+          ]
+        },
+        {
+          "id": "title",
+          "kind": "text",
+          "bind": "slots.title",
+          "style_ref": "title",
+          "box": [
+            1.02,
+            0.95,
+            11.5,
+            0.85
+          ]
+        },
+        {
+          "id": "title.rule",
+          "kind": "rect",
+          "style_ref": "rule.line",
+          "box": [
+            0.8,
+            1.86,
+            11.7,
+            0.025
+          ]
+        }
+      ],
+      "slots": {
+        "kicker": {
+          "type": "string",
+          "max_chars": 30,
+          "optional": true,
+          "desc": "页眉小标签（部门 · 周次）"
+        },
+        "title": {
+          "type": "string",
+          "max_chars": 28,
+          "desc": "结论式标题（一句话说清本周主张）"
+        }
+      }
+    }
+  },
+  "framework": {
+    "pages": [
+      {
+        "role": "cover",
+        "slots": [
+          {
+            "id": "kicker",
+            "box": [
+              0.8,
+              1.55,
+              9.5,
+              0.45
+            ],
+            "size": 12,
+            "cap": 30,
+            "optional": true
+          },
+          {
+            "id": "title",
+            "box": [
+              0.8,
+              2.05,
+              11.7,
+              1.7
+            ],
+            "size": 40,
+            "lines": 2,
+            "cap": 32
+          },
+          {
+            "id": "subtitle",
+            "box": [
+              0.8,
+              4.15,
+              10.5,
+              0.8
+            ],
+            "size": 18,
+            "lines": 2,
+            "cap": 40
+          },
+          {
+            "id": "meta",
+            "box": [
+              0.8,
+              6.55,
+              11.7,
+              0.4
+            ],
+            "size": 12,
+            "cap": 40,
+            "optional": true
+          }
+        ]
+      },
+      {
+        "role": "section",
+        "slots": [
+          {
+            "id": "number",
+            "box": [
+              0.8,
+              1.75,
+              4.5,
+              1.8
+            ],
+            "size": 96,
+            "cap": 3
+          },
+          {
+            "id": "title",
+            "box": [
+              0.8,
+              3.7,
+              11.7,
+              1.3
+            ],
+            "size": 36,
+            "lines": 1,
+            "cap": 22
+          }
+        ]
+      },
+      {
+        "role": "closing",
+        "slots": [
+          {
+            "id": "title",
+            "box": [
+              0.8,
+              2.7,
+              11.73,
+              1.3
+            ],
+            "size": 44,
+            "cap": 16
+          },
+          {
+            "id": "subtitle",
+            "box": [
+              0.8,
+              4.35,
+              11.73,
+              0.7
+            ],
+            "size": 18,
+            "cap": 40,
+            "optional": true
+          }
+        ]
+      }
+    ]
+  },
+  "visual_grammar": {
+    "allowed_atom_kinds": [
+      "text",
+      "multiline_text",
+      "rect",
+      "shape",
+      "native_chart",
+      "code_block",
+      "photo_panel",
+      "image"
+    ],
+    "forbidden_zones": [],
+    "min_font_size": 11
+  },
+  "locks": [
+    {
+      "field": "colors.background",
+      "mode": "template-locked"
+    }
+  ],
+  "narratives": {
+    "weekly-report": {
+      "title": "本周进展汇报",
+      "pages": [
+        "cover",
+        "agenda",
+        "metrics",
+        "bullets",
+        "timeline",
+        "compare",
+        "statement",
+        "closing"
+      ]
+    },
+    "promotion-review": {
+      "title": "述职汇报",
+      "pages": [
+        "cover",
+        "agenda",
+        "metrics",
+        "chart",
+        "cards",
+        "quote",
+        "statement",
+        "closing"
+      ]
+    }
+  },
+  "samples": {
+    "framework": {
+      "cover": {
+        "kicker": "第 40 周 · 团队周报",
+        "title": "本周完成 14 项任务，完成率 86%",
+        "subtitle": "进展 · 数据 · 下周计划",
+        "meta": "2026 年 10 月 · 研发效能组"
+      },
+      "section": {
+        "number": "01",
+        "title": "本周进展"
+      },
+      "closing": {
+        "title": "下周计划",
+        "subtitle": "发布复盘 · 季度 OKR 对齐"
+      }
+    },
+    "layouts": {
+      "kpi-row-3": {
+        "kicker": "本周数据",
+        "title": "完成率 86%，两项任务顺延",
+        "items": [
+          {
+            "number": "86%",
+            "label": "任务完成率",
+            "trend": "+6pt",
+            "trend_up": true
+          },
+          {
+            "number": "14",
+            "label": "本周任务",
+            "trend": "+3",
+            "trend_up": true
+          },
+          {
+            "number": "2",
+            "label": "顺延下周",
+            "trend": "-1",
+            "trend_up": true
+          }
+        ],
+        "points": [
+          "发布流程 v2 已灰度",
+          "构建耗时回归已定位"
+        ]
+      },
+      "table-4x3": {
+        "kicker": "排期",
+        "title": "下周任务排期",
+        "table": {
+          "columns": [
+            "事项",
+            "负责人",
+            "状态"
+          ],
+          "rows": [
+            [
+              "发布复盘",
+              "张三",
+              "待启动"
+            ],
+            [
+              "OKR 对齐",
+              "李四",
+              "进行中"
+            ],
+            [
+              "访谈纪要",
+              "王五",
+              "已完成"
+            ]
+          ]
+        }
+      },
+      "bullets-1col": {
+        "kicker": "本周进展",
+        "title": "三件完成的事",
+        "items": [
+          "灰度发布流程 v2 已上线",
+          "完成三份客户访谈纪要",
+          "定位并修复构建耗时回归"
+        ]
+      },
+      "cards-3": {
+        "kicker": "复盘",
+        "title": "三个改进点",
+        "items": [
+          {
+            "number": "01",
+            "heading": "发布",
+            "body": "灰度流程 v2 落地"
+          },
+          {
+            "number": "02",
+            "heading": "调研",
+            "body": "三份客户访谈纪要"
+          },
+          {
+            "number": "03",
+            "heading": "排查",
+            "body": "构建耗时回归定位"
+          }
+        ]
+      }
+    }
+  }
+}

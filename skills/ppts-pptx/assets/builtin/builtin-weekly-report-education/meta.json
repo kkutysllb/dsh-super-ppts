@@ -1,0 +1,94 @@
+{
+  "id": "builtin-weekly-report-education",
+  "name": "工作周报 · 教育行业",
+  "description": "清爽克制的浅色列表风，适合周报月报与述职汇报。（教育行业）",
+  "scenario": "教育 · 周报月报 / 述职",
+  "tags": [
+    "职场",
+    "克制",
+    "列表",
+    "教育"
+  ],
+  "accent": "#B45309",
+  "dark_mode": false,
+  "framework_roles": [
+    "cover",
+    "section",
+    "closing"
+  ],
+  "layouts": [
+    "agenda-2col",
+    "agenda-rows",
+    "bullets-1col",
+    "bullets-2col",
+    "cards-3",
+    "cards-4",
+    "chart-takeaway",
+    "compare-2",
+    "image-right",
+    "kpi-hero-2",
+    "kpi-row-3",
+    "matrix-2x2",
+    "process-h-4",
+    "process-h-5",
+    "quote-center",
+    "statement-center",
+    "table-4x3",
+    "team-3",
+    "timeline-h",
+    "wrk-done-next",
+    "wrk-progress-hero",
+    "wrk-week-table"
+  ],
+  "families": [
+    "agenda",
+    "bullets",
+    "cards",
+    "chart",
+    "compare",
+    "image-text",
+    "matrix",
+    "metrics",
+    "process",
+    "quote",
+    "statement",
+    "table",
+    "team",
+    "timeline"
+  ],
+  "narratives": {
+    "weekly-report": {
+      "title": "本周进展汇报",
+      "pages": [
+        "cover",
+        "agenda",
+        "metrics",
+        "bullets",
+        "timeline",
+        "compare",
+        "statement",
+        "closing"
+      ]
+    },
+    "promotion-review": {
+      "title": "述职汇报",
+      "pages": [
+        "cover",
+        "agenda",
+        "metrics",
+        "chart",
+        "cards",
+        "quote",
+        "statement",
+        "closing"
+      ]
+    }
+  },
+  "sample_pages": 25,
+  "engine": {
+    "version": "1.0.0b11",
+    "min": "1.0.0b11"
+  },
+  "variantOf": "builtin-weekly-report",
+  "variantKind": "industry"
+}

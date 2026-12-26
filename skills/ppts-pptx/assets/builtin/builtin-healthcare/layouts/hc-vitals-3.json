@@ -1,0 +1,114 @@
+{
+  "schema": "ppts-layout/1.0",
+  "id": "hc-vitals-3",
+  "family": "metrics",
+  "variant_id": "hc-vitals-3",
+  "title": "健康指标三卡",
+  "goals": [
+    "metrics",
+    "kpi",
+    "vitals",
+    "results",
+    "指标",
+    "体征",
+    "数据卡"
+  ],
+  "density": "medium",
+  "header": true,
+  "slots": {
+    "items": {
+      "type": "array",
+      "min": 3,
+      "max": 3,
+      "desc": "指标卡",
+      "item": {
+        "number": {
+          "type": "string",
+          "max_chars": 8
+        },
+        "label": {
+          "type": "string",
+          "max_chars": 12
+        },
+        "trend": {
+          "type": "string",
+          "max_chars": 8,
+          "optional": true
+        },
+        "trend_up": {
+          "type": "boolean",
+          "optional": true
+        }
+      }
+    },
+    "ranges": {
+      "type": "array",
+      "min": 3,
+      "max": 3,
+      "optional": true,
+      "desc": "参考范围",
+      "item": {
+        "type": "string",
+        "max_chars": 16
+      }
+    }
+  },
+  "atoms": [
+    {
+      "id": "kpis",
+      "macro": "kpi_card",
+      "bind": "slots.items",
+      "grid": {
+        "box": [
+          0.8,
+          2.3,
+          11.73,
+          2.2
+        ],
+        "cols": 3,
+        "gap": 0.3
+      }
+    },
+    {
+      "id": "divider",
+      "kind": "rect",
+      "style_ref": "rule.line",
+      "box": [
+        0.8,
+        4.85,
+        11.73,
+        0.02
+      ]
+    },
+    {
+      "id": "range.kicker",
+      "kind": "text",
+      "literal": "参考范围",
+      "style_ref": "kicker",
+      "box": [
+        0.8,
+        5.15,
+        2,
+        0.35
+      ]
+    },
+    {
+      "id": "ranges",
+      "macro": "bullet",
+      "bind": "slots.ranges",
+      "optional": true,
+      "grid": {
+        "box": [
+          2.9,
+          5.1,
+          9.7,
+          1.4
+        ],
+        "cols": 3,
+        "gap": 0.25,
+        "max_row": 0.5
+      }
+    }
+  ],
+  "fixed_base": "chrome"
+}

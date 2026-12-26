@@ -1,0 +1,10 @@
+{
+  "schema": "ppts-layout/1.0", "id": "esg-pillar-matrix", "family": "matrix", "variant_id": "esg-pillar-matrix",
+  "title": "E / S / G 三维矩阵",
+  "goals": ["esg", "pillar", "governance", "三维", "治理", "社会", "责任"],
+  "density": "medium", "header": true, "valign": "middle",
+  "slots": {"items": {"type": "array", "min": 3, "max": 3, "desc": "E/S/G 三栏",
+    "item": {"heading": {"type": "string", "max_chars": 8}, "body": {"type": "string", "max_chars": 55}}}},
+  "atoms": [{"id": "cells", "macro": "matrix_cell", "bind": "slots.items", "panel_style": "panel.card",
+    "grid": {"box": [0.8, 2.3, 11.73, 4.3], "cols": 3, "gap": 0.3}}],
+  "fixed_base": "chrome"}

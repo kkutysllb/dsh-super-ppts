@@ -1,0 +1,10 @@
+{
+  "schema": "ppts-layout/1.0", "id": "ec-phase-timeline", "family": "timeline", "variant_id": "ec-phase-timeline",
+  "title": "大促阶段节奏复盘",
+  "goals": ["phase", "rhythm", "campaign", "阶段", "节奏", "复盘", "大促"],
+  "density": "medium", "header": true, "valign": "middle",
+  "slots": {"items": {"type": "array", "min": 4, "max": 5, "desc": "阶段节点",
+    "item": {"date": {"type": "string", "max_chars": 10}, "label": {"type": "string", "max_chars": 12}, "body": {"type": "string", "max_chars": 20, "optional": true}}}},
+  "atoms": [{"id": "items", "macro": "timeline_item", "bind": "slots.items", "line_y": 3.75,
+    "grid": {"box": [0.8, 2.3, 11.73, 3.9], "cols": "auto", "max_cols": 5, "gap": 0.2}}],
+  "fixed_base": "chrome"}

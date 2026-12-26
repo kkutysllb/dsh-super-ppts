@@ -1,0 +1,81 @@
+{
+  "id": "builtin-tech-sharing-healthcare",
+  "name": "技术架构分享 · 医疗行业",
+  "description": "层次分明、图示友好，适合技术方案评审与架构分享。（医疗行业）",
+  "scenario": "医疗 · 技术分享 / 方案评审",
+  "tags": [
+    "科技",
+    "架构",
+    "图示",
+    "医疗"
+  ],
+  "accent": "#0E7C72",
+  "dark_mode": false,
+  "framework_roles": [
+    "cover",
+    "section",
+    "closing"
+  ],
+  "layouts": [
+    "agenda-2col",
+    "agenda-rows",
+    "bullets-1col",
+    "bullets-2col",
+    "cards-3",
+    "cards-4",
+    "chart-takeaway",
+    "compare-2",
+    "image-right",
+    "kpi-hero-2",
+    "kpi-row-3",
+    "matrix-2x2",
+    "process-h-4",
+    "process-h-5",
+    "quote-center",
+    "statement-center",
+    "table-4x3",
+    "team-3",
+    "tech-arch-cols",
+    "tech-bench-table",
+    "tech-perf-wall",
+    "timeline-h"
+  ],
+  "families": [
+    "agenda",
+    "bullets",
+    "cards",
+    "chart",
+    "compare",
+    "image-text",
+    "matrix",
+    "metrics",
+    "process",
+    "quote",
+    "statement",
+    "table",
+    "team",
+    "timeline"
+  ],
+  "narratives": {
+    "tech-sharing": {
+      "title": "技术架构分享",
+      "pages": [
+        "cover",
+        "agenda",
+        "metrics",
+        "chart",
+        "process",
+        "compare",
+        "timeline",
+        "closing"
+      ]
+    }
+  },
+  "sample_pages": 25,
+  "engine": {
+    "version": "1.0.0b11",
+    "min": "1.0.0b11"
+  },
+  "variantOf": "builtin-tech-sharing",
+  "variantKind": "industry"
+}

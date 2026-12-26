@@ -1,0 +1,89 @@
+{
+  "schema": "ppts-layout/1.0",
+  "fixed_base": "chrome",
+  "id": "exr-verdict-signals",
+  "family": "cards",
+  "variant_id": "exr-verdict-signals",
+  "title": "结论先行 + 三信号证据带",
+  "goals": [
+    "conclusion",
+    "verdict",
+    "summary",
+    "evidence",
+    "signals",
+    "结论",
+    "判断",
+    "信号",
+    "证据"
+  ],
+  "density": "medium",
+  "header": true,
+  "slots": {
+    "verdict": {
+      "type": "string",
+      "max_chars": 20,
+      "desc": "一句话经营判断"
+    },
+    "items": {
+      "type": "array",
+      "min": 2,
+      "max": 3,
+      "desc": "支撑信号",
+      "item": {
+        "number": {
+          "type": "string",
+          "max_chars": 2,
+          "optional": true
+        },
+        "heading": {
+          "type": "string",
+          "max_chars": 8
+        },
+        "body": {
+          "type": "string",
+          "max_chars": 32
+        }
+      }
+    }
+  },
+  "atoms": [
+    {
+      "id": "verdict.rule",
+      "kind": "rect",
+      "style_ref": "rule.accent",
+      "box": [
+        0.8,
+        2.25,
+        0.9,
+        0.05
+      ]
+    },
+    {
+      "id": "verdict",
+      "kind": "text",
+      "bind": "slots.verdict",
+      "style_ref": "statement",
+      "box": [
+        0.8,
+        2.45,
+        11.73,
+        0.9
+      ]
+    },
+    {
+      "id": "signals",
+      "macro": "card",
+      "bind": "slots.items",
+      "grid": {
+        "box": [
+          0.8,
+          3.6,
+          11.73,
+          3.1
+        ],
+        "cols": 3,
+        "gap": 0.3
+      }
+    }
+  ]
+}

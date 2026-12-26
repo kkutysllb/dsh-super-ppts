@@ -1,0 +1,84 @@
+{
+  "schema": "ppts-layout/1.0",
+  "id": "tech-bench-table",
+  "family": "table",
+  "variant_id": "tech-bench-table",
+  "title": "压测对比表（多方案指标对照）",
+  "goals": [
+    "benchmark",
+    "load-test",
+    "comparison",
+    "baseline",
+    "压测",
+    "对比",
+    "基线",
+    "指标表",
+    "性能测试"
+  ],
+  "density": "high",
+  "header": true,
+  "slots": {
+    "table": {
+      "type": "object",
+      "desc": "压测对比数据",
+      "fields": {
+        "columns": {
+          "type": "array",
+          "min": 3,
+          "max": 5,
+          "item": {
+            "type": "string",
+            "max_chars": 10
+          }
+        },
+        "rows": {
+          "type": "array",
+          "min": 3,
+          "max": 5,
+          "item": {
+            "type": "array",
+            "min": 3,
+            "max": 5,
+            "item": {
+              "type": "string",
+              "max_chars": 12
+            }
+          }
+        }
+      }
+    },
+    "takeaway": {
+      "type": "string",
+      "max_chars": 30,
+      "optional": true,
+      "desc": "结论一句话"
+    }
+  },
+  "atoms": [
+    {
+      "id": "table",
+      "macro": "table",
+      "bind": "slots.table",
+      "box": [
+        0.8,
+        2.3,
+        11.73,
+        3.9
+      ]
+    },
+    {
+      "id": "takeaway",
+      "kind": "text",
+      "bind": "slots.takeaway",
+      "optional": true,
+      "style_ref": "chart.takeaway",
+      "box": [
+        0.8,
+        6.35,
+        11.73,
+        0.45
+      ]
+    }
+  ],
+  "fixed_base": "chrome"
+}

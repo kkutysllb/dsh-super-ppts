@@ -1,0 +1,443 @@
+{
+  "id": "builtin-tech-sharing",
+  "name": "技术架构分享",
+  "description": "层次分明、图示友好，适合技术方案评审与架构分享。",
+  "scenario": "技术分享 / 方案评审",
+  "tags": [
+    "科技",
+    "架构",
+    "图示"
+  ],
+  "accent": "#0B6E63",
+  "dark_mode": false,
+  "palette": {
+    "primary": "#0B6E63",
+    "accent": "#0B6E63",
+    "accent_text": "#0B6E63",
+    "on_primary": "#FFFFFF",
+    "bg": "#F2F7F5",
+    "surface": "#FFFFFF",
+    "ink": "#123B33",
+    "muted": "#4E6B62",
+    "border": "#CBDAD5"
+  },
+  "semantic_roles": {
+    "data-series-2": "#2B6C8F",
+    "data-series-3": "#8A5D12",
+    "data-series-4": "#5E4A9E",
+    "data-series-5": "#A63232",
+    "data-series-6": "#2F6B3A",
+    "success": "#1E7A46",
+    "warning": "#8A5D12",
+    "danger": "#B3261E"
+  },
+  "typography": {
+    "platform_font": true
+  },
+  "type_scale": {
+    "display": 40,
+    "title": 28,
+    "subtitle": 18,
+    "heading": 16,
+    "body": 14,
+    "caption": 12,
+    "micro": 11
+  },
+  "decoration": {
+    "top_bar": true,
+    "top_bar_height": 0.06,
+    "cover_ghost": true,
+    "card_radius": true,
+    "panel_fill": "surface",
+    "card_outline": true
+  },
+  "layout_variant": {
+    "name": "tech-sharing",
+    "safe_area": {
+      "left": 0.7,
+      "top": 0.45,
+      "width": 11.93,
+      "height": 6.55
+    },
+    "content_top": 2.2,
+    "header": {
+      "atoms": [
+        {
+          "id": "kicker",
+          "kind": "text",
+          "bind": "slots.kicker",
+          "style_ref": "kicker",
+          "box": [
+            0.8,
+            0.55,
+            11.7,
+            0.4
+          ],
+          "optional": true
+        },
+        {
+          "id": "title",
+          "kind": "text",
+          "bind": "slots.title",
+          "style_ref": "title",
+          "box": [
+            0.8,
+            0.95,
+            11.7,
+            0.85
+          ]
+        },
+        {
+          "id": "title.rule",
+          "kind": "rect",
+          "style_ref": "rule.accent",
+          "box": [
+            0.8,
+            1.84,
+            0.6,
+            0.05
+          ]
+        }
+      ],
+      "slots": {
+        "kicker": {
+          "type": "string",
+          "max_chars": 30,
+          "optional": true,
+          "desc": "页眉小标签"
+        },
+        "title": {
+          "type": "string",
+          "max_chars": 28,
+          "desc": "结论式标题（一句话说清本页主张）"
+        }
+      }
+    }
+  },
+  "framework": {
+    "pages": [
+      {
+        "role": "cover",
+        "slots": [
+          {
+            "id": "kicker",
+            "box": [
+              0.8,
+              1.55,
+              9.5,
+              0.45
+            ],
+            "size": 12,
+            "cap": 30,
+            "optional": true
+          },
+          {
+            "id": "title",
+            "box": [
+              0.8,
+              2.05,
+              11.7,
+              1.7
+            ],
+            "size": 40,
+            "lines": 2,
+            "cap": 32
+          },
+          {
+            "id": "subtitle",
+            "box": [
+              0.8,
+              4.15,
+              10.5,
+              0.8
+            ],
+            "size": 18,
+            "lines": 2,
+            "cap": 40
+          },
+          {
+            "id": "meta",
+            "box": [
+              0.8,
+              6.55,
+              11.7,
+              0.4
+            ],
+            "size": 12,
+            "cap": 40,
+            "optional": true
+          }
+        ]
+      },
+      {
+        "role": "section",
+        "slots": [
+          {
+            "id": "number",
+            "box": [
+              0.8,
+              1.75,
+              4.5,
+              1.8
+            ],
+            "size": 96,
+            "cap": 3
+          },
+          {
+            "id": "title",
+            "box": [
+              0.8,
+              3.7,
+              11.7,
+              1.3
+            ],
+            "size": 36,
+            "lines": 1,
+            "cap": 22
+          }
+        ]
+      },
+      {
+        "role": "closing",
+        "slots": [
+          {
+            "id": "title",
+            "box": [
+              0.8,
+              2.7,
+              11.73,
+              1.3
+            ],
+            "size": 44,
+            "cap": 16
+          },
+          {
+            "id": "subtitle",
+            "box": [
+              0.8,
+              4.35,
+              11.73,
+              0.7
+            ],
+            "size": 18,
+            "cap": 40,
+            "optional": true
+          }
+        ]
+      }
+    ]
+  },
+  "visual_grammar": {
+    "allowed_atom_kinds": [
+      "text",
+      "multiline_text",
+      "rect",
+      "shape",
+      "native_chart",
+      "code_block",
+      "photo_panel",
+      "image"
+    ],
+    "forbidden_zones": [],
+    "min_font_size": 11
+  },
+  "locks": [
+    {
+      "field": "colors.background",
+      "mode": "template-locked"
+    }
+  ],
+  "narratives": {
+    "tech-sharing": {
+      "title": "技术架构分享",
+      "pages": [
+        "cover",
+        "agenda",
+        "metrics",
+        "chart",
+        "process",
+        "compare",
+        "timeline",
+        "closing"
+      ]
+    }
+  },
+  "samples": {
+    "framework": {
+      "cover": {
+        "kicker": "技术分享 · 方案评审",
+        "title": "网关 2.0：分层架构与稳定性设计",
+        "subtitle": "一次全链路改造：吞吐 ×3，P99 减半",
+        "meta": "基础架构组 · 2026 年 12 月"
+      },
+      "section": {
+        "number": "01",
+        "title": "分层架构总览"
+      },
+      "closing": {
+        "title": "谢谢 · 欢迎提问",
+        "subtitle": "压测报告与设计文档见内部 Wiki"
+      }
+    },
+    "layouts": {
+      "kpi-row-3": {
+        "kicker": "压测结果",
+        "title": "核心指标全部达标",
+        "items": [
+          {
+            "number": "86ms",
+            "label": "P99 延迟",
+            "trend": "低于目标",
+            "trend_up": true
+          },
+          {
+            "number": "99.99%",
+            "label": "可用性",
+            "trend": "全年 4 个 9",
+            "trend_up": true
+          },
+          {
+            "number": "×3",
+            "label": "峰值吞吐",
+            "trend": "压测验证",
+            "trend_up": true
+          }
+        ],
+        "points": [
+          "三层网关灰度 5% 起步",
+          "回滚预案演练 2 次"
+        ]
+      },
+      "chart-takeaway": {
+        "kicker": "压测趋势",
+        "title": "扩容后 P99 稳步下降",
+        "chart": {
+          "chart_type": "bar",
+          "categories": [
+            "v1.6",
+            "v1.8",
+            "v2.0-灰度",
+            "v2.0-全量"
+          ],
+          "series": [
+            {
+              "name": "P99 (ms)",
+              "values": [
+                168,
+                132,
+                104,
+                86
+              ]
+            }
+          ]
+        },
+        "takeaway": "全量后 P99 降至 86ms",
+        "points": [
+          "缓存命中率 +18pt",
+          "慢查询归零"
+        ]
+      },
+      "table-4x3": {
+        "kicker": "依赖治理",
+        "title": "核心链路依赖现状",
+        "table": {
+          "columns": [
+            "依赖",
+            "QPS",
+            "降级方案"
+          ],
+          "rows": [
+            [
+              "鉴权服务",
+              "12k",
+              "本地缓存兜底"
+            ],
+            [
+              "配额中心",
+              "8k",
+              "静态配额"
+            ],
+            [
+              "消息队列",
+              "30k",
+              "内存缓冲重投"
+            ]
+          ]
+        }
+      },
+      "timeline-h": {
+        "kicker": "推进计划",
+        "title": "三个阶段完成迁移",
+        "items": [
+          {
+            "date": "2027 Q1",
+            "label": "双写验证",
+            "body": "新旧链路对账"
+          },
+          {
+            "date": "2027 Q2",
+            "label": "灰度切流",
+            "body": "灰度 5% 起步到全量"
+          },
+          {
+            "date": "2027 Q3",
+            "label": "旧链下线",
+            "body": "资源回收 40%"
+          }
+        ]
+      },
+      "bullets-1col": {
+        "kicker": "架构决策",
+        "title": "为什么选择分层网关",
+        "items": [
+          "接入层无状态，可水平扩容应对流量洪峰",
+          "路由层按租户隔离，故障爆炸半径可控",
+          "数据层读写分离，长尾延迟由缓存兜底"
+        ]
+      },
+      "agenda-2col": {
+        "kicker": "目录",
+        "title": "今天讲四件事",
+        "items": [
+          {
+            "heading": "背景与目标",
+            "body": "为什么改造"
+          },
+          {
+            "heading": "分层架构",
+            "body": "三层职责划分"
+          },
+          {
+            "heading": "压测结果",
+            "body": "P99 与吞吐"
+          },
+          {
+            "heading": "迁移计划",
+            "body": "灰度与回滚"
+          }
+        ]
+      },
+      "cards-3": {
+        "kicker": "架构总览",
+        "title": "三层各司其职",
+        "items": [
+          {
+            "number": "01",
+            "heading": "接入层",
+            "body": "无状态网关，水平扩容"
+          },
+          {
+            "number": "02",
+            "heading": "路由层",
+            "body": "租户隔离，灰度路由"
+          },
+          {
+            "number": "03",
+            "heading": "数据层",
+            "body": "读写分离，缓存兜底"
+          }
+        ]
+      }
+    }
+  }
+}

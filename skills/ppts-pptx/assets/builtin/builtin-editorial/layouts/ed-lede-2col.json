@@ -1,0 +1,67 @@
+{
+  "schema": "ppts-layout/1.0",
+  "id": "ed-lede-2col",
+  "family": "bullets",
+  "variant_id": "ed-lede-2col",
+  "title": "长文两栏要点",
+  "goals": [
+    "content",
+    "points",
+    "explanation",
+    "要点",
+    "说明",
+    "正文"
+  ],
+  "density": "high",
+  "header": true,
+  "slots": {
+    "lede": {
+      "type": "string",
+      "max_chars": 50,
+      "optional": true,
+      "desc": "导语一段"
+    },
+    "items": {
+      "type": "array",
+      "min": 4,
+      "max": 6,
+      "desc": "要点",
+      "item": {
+        "type": "string",
+        "max_chars": 26
+      }
+    }
+  },
+  "atoms": [
+    {
+      "id": "lede",
+      "kind": "text",
+      "bind": "slots.lede",
+      "optional": true,
+      "style_ref": "subtitle",
+      "box": [
+        0.8,
+        2.25,
+        11.7,
+        0.85
+      ]
+    },
+    {
+      "id": "items",
+      "macro": "bullet",
+      "bind": "slots.items",
+      "grid": {
+        "box": [
+          0.8,
+          3.35,
+          11.8,
+          3.4
+        ],
+        "cols": 2,
+        "gap": 0.35,
+        "max_row": 0.85
+      }
+    }
+  ],
+  "fixed_base": "chrome"
+}

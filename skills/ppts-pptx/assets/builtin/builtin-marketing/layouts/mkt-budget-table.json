@@ -1,0 +1,84 @@
+{
+  "schema": "ppts-layout/1.0",
+  "id": "mkt-budget-table",
+  "family": "table",
+  "variant_id": "mkt-budget-table",
+  "title": "预算分配表（渠道 × 金额）",
+  "goals": [
+    "budget",
+    "allocation",
+    "spend",
+    "cost",
+    "预算",
+    "分配",
+    "费用",
+    "投放预算",
+    "支出"
+  ],
+  "density": "high",
+  "header": true,
+  "slots": {
+    "table": {
+      "type": "object",
+      "desc": "预算分配数据",
+      "fields": {
+        "columns": {
+          "type": "array",
+          "min": 3,
+          "max": 4,
+          "item": {
+            "type": "string",
+            "max_chars": 8
+          }
+        },
+        "rows": {
+          "type": "array",
+          "min": 3,
+          "max": 5,
+          "item": {
+            "type": "array",
+            "min": 3,
+            "max": 4,
+            "item": {
+              "type": "string",
+              "max_chars": 12
+            }
+          }
+        }
+      }
+    },
+    "total": {
+      "type": "string",
+      "max_chars": 26,
+      "optional": true,
+      "desc": "总预算与占比说明"
+    }
+  },
+  "atoms": [
+    {
+      "id": "table",
+      "macro": "table",
+      "bind": "slots.table",
+      "box": [
+        0.8,
+        2.3,
+        11.73,
+        3.9
+      ]
+    },
+    {
+      "id": "total",
+      "kind": "text",
+      "bind": "slots.total",
+      "optional": true,
+      "style_ref": "chart.takeaway",
+      "box": [
+        0.8,
+        6.35,
+        11.73,
+        0.45
+      ]
+    }
+  ],
+  "fixed_base": "chrome"
+}

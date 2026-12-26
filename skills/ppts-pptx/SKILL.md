@@ -238,6 +238,66 @@ GIF 单个 ≤ 3MB（软预算，捕获器超限会打 WARN）：默认参数（
 - 交互（hover/点击展开/拖拽）在 PPTX 内不存在，超链接 + 随附 HTML 是唯一正解；
 - 打印与 PDF 导出永远是静态首帧。
 
+## 模板 2.0：模板包管线（模板任务默认路径）
+
+内置模板已从「方向元数据 + 缩略图」升级为**模板包**：`base.pptx`（主题槽位写穿 + 框架原型页）+ `context.json`（审校版 design_context）+ 版式库（核心 `assets/layouts/core/*.json` + 包内 `layouts/`）+ `meta.json` + `thumbs/`。
+生成 = **LLM 只填 slots，几何由规则引擎算**；产物是原生可编辑形状 / 文本 / 原生图表（editable_ratio 1.0）。
+
+### 模板包在哪、怎么看
+
+- 内置包：`skills/ppts-pptx/assets/builtin/<id>/`（`meta.json` 列出 layouts / families / framework_roles）；`ppts_templates action=list|detail` 返回 pack 信息（layouts 含 thumb 路由、framework 槽位 schema、samples 路径）。
+- **160 套外观**：16 个基模板 + 144 个变体——颜色变体（`-light` 浅色版 / `-vivid` 强调色版，或浅色基模板的 `-dark` 深色版）+ 行业变体（`-finance` 金融 / `-tech` 科技 / `-education` 教育 / `-government` 政务 / `-healthcare` 医疗 / `-consumer` 消费 / `-manufacturing` 制造）。变体与基模板共用版式和槽位 schema，只是主题不同；选型 = 先按行业/风格/颜色/场景确定基包，再按用户品牌调性决定是否选变体。
+- 缩略图：`thumbs/framework-cover|section|closing.jpg` + `<layout-id>.jpg`（面板「预览版式」逐页翻）。
+- 样例：`skills/ppts-pptx/assets/layouts/samples.json`（framework + 每个版式的上限样例，是写 outline 的 few-shot）。
+- 版式 schema：`assets/layouts/core/*.json` 的 `slots`（含 max_chars / min-max / required）+ 主题页眉 slots（`context.json` 的 `layout_variant.header.slots`：kicker?, title）。
+- **用户模板包（v2.3.1）**：用户上传的 .pptx 可在面板「转为模板包」、内置包可「复制为自定义」→ 落 `<DSH_HOME|QILIN_HOME>/super-ppts/user-packs/<id>/`（同构包：base.pptx + context.json + meta.json + layouts?/samples?/thumbs?）。`ppts_templates detail` 对用户包返回 `template(source=user, kind=custom-pack) + pack + path`；`brief.templateSource='custom'` 的 Job 由宿主跑同一 `vi_build.py`（`--pack <user-packs/<id>>`）。审校视图（设置页「自定义模板包」→ 审校）可改 palette / typography / locks / 槽位 name·maxChars·required；改色与字体只影响新内容页，框架页原型不变。转换包通常只有 `cover / closing`（检测到稀疏大字页才有 `section`），槽位名由启发式推断（title/subtitle/kicker/meta/number/textN…），写 outline 前先读 `pack.frameworkSlots` 确认槽位名与 max_chars。
+
+### 工作流（模板任务：大纲确认后）
+
+1. **选模板包**：按 `ppts_templates` 的 pack（families / layouts / tags / scenario / dark_mode）与用户需求选包；用户明确要 Build Mode 自由设计时除外。
+2. **写 outline JSON**（不是 Python）：
+
+   ```json
+   {"title": "Q3 经营复盘", "pages": [
+     {"page_role": "cover", "slots": {"kicker": "…", "title": "≤32 字", "subtitle": "…", "meta": "…"}},
+     {"page_role": "content", "page_goal": "metrics",
+      "slots": {"kicker": "…", "title": "≤28 字", "items": [{"number": "+18%", "label": "营业收入", "trend": "+5pt", "trend_up": true}], "points": ["…", "…"]},
+      "source_refs": ["erp-export-q3.csv"]},
+     {"page_role": "section", "slots": {"number": "01", "title": "经营结果"}},
+     {"page_role": "closing", "slots": {"title": "谢谢 · 欢迎讨论", "subtitle": "数据口径见附录"}}
+   ]}
+   ```
+
+   - `page_role`：cover / section / closing（框架页，克隆审校原型页）+ content（内容页，原子构建计划）。
+   - 内容页 `page_goal` 决定 family：metrics / chart / process / timeline / compare / matrix / cards / bullets / agenda / image-text / quote / statement / table / team；也可直接写 family 名或标题式词（「指标」「趋势」「流程」「对比」「诊断」「排期」…）。
+   - **槽位字数按 schema 的 max_chars 填**（超预算 = 渲染前拦截；改文案或换 family，绝不缩字号）。
+   - 数组条目数遵守 min / max；`image-text` 版式必须提供 `image`（无图素材时路由明确拒绝，不要硬填）。
+   - 同一 family 相邻页需换 variant（用不同 layout，或调整 goal 命中另一个可用版式）。
+   - 可选 `layout`：显式指定 layout id（跳过 page_goal 路由）。
+   - **经流水线 `ppts_job action=plan` 提交时**：页对象字段用 `pageType`（= outline 的 `page_goal`）、`pageRole` / `page_role`（cover/section/closing，缺省 content）、`layout`、`slots`；`page_goal` 与 `pageRole` 作为别名同样接受。
+   - 模板包目录：内置 `skills/ppts-pptx/assets/builtin/<id>/`（变体同目录）；用户模板包 `<DSH_HOME>/super-ppts/user-packs/<id>/`（`templateSource='custom'`）。宿主会在 G1 批准后用同一 `vi_build.py`（strict）生成，报告落 `<jobDir>/qc/vi/vi-report.json`；NEEDS_REVISION 时按工单里的 fix 重提 outline（`ppts_job action=plan`）。
+3. **跑 CLI**（strict 默认）：
+
+   ```bash
+   <引擎解释器> skills/ppts-pptx/scripts/vi_build.py --pack <模板包目录> --outline outline.json \
+       --output out/deck.pptx --report out/report.json
+   ```
+
+   - 退出码 0 = PASS / PASS_WITH_WARNINGS；2 = NEEDS_REVISION（预算 / 几何问题，**未落盘**）；1 = FAIL。
+   - `--check-only` 只预检不渲染；`--lenient` 有问题也渲染，交给 StructuralQA。
+4. **NEEDS_REVISION 回路**：按报告 `budget_issues[].fix` / `pages[].issues[].fix` **改 outline 文案或换 page_goal / layout** 后重跑（≤3 轮）；3 轮仍不过，停下让用户处理，不得绕过。
+5. **渲染验收**：`ppts_render` 出逐页 PNG 复核（配色 / 构图 / 层级），确认后登记 pptx + pdf 成对交付。
+6. **Build Mode 兜底**：内置包覆盖不到的特殊页（自定义架构图 / 复杂图示 / 自由设计）与用户明确要自由构图时，仍可用 Build Mode 手写 Python（原七步工作流未变）。用户上传模板可在面板「转为模板包 / 审校」后走模板包 2.0 路径（转换包用 19 个核心版式生成内容页）；未转换的上传模板继续走 §5.1 契约路径。
+
+### 引擎与解释器
+
+- 需要 `pptx-designer >= 1.0.0b11`（`ppts_check` / `build_pptx.py --check` 报告版本门与升级命令）。
+- 解释器：`~/.dsh/venvs/dsh-super-ppts/bin/python`（`--ensure-deps` 自动建 / 升级；同时把可选 `playwright` 装入该 venv 供 HTML 快照/帧捕获，失败仅 WARN）；宿主侧同一引擎。
+- 薄层代码：`skills/ppts-pptx/ppts_vi/`（engine 兼容封装 / layouts 展开器 / budget / router / builder / pack / qc / theme / basepainter / userpack）。
+- HTML 快照：`ppts_check` 同时探测当前解释器与专属 venv 的 playwright；venv 命中时用 `~/.dsh/venvs/dsh-super-ppts/bin/python skills/ppts-pptx/scripts/html_capture.py --mode snapshot`（无 chromium 缓存时走系统 Chrome/Edge channel）。
+- 构建模板包：`python3 scripts/build-builtin-templates.py [--only <id>] [--no-thumbs]`（token → base.pptx + context.json + meta + thumbs + 8 道质量门）。
+- 新建一个方向：写 `skills/ppts-pptx/assets/themes/<id>.tokens.json`（唯一真源，字段参考 exec-review.tokens.json 与 ppts_vi/theme.py），跑构建脚本直至 8 门全绿。
+
 ## 验收与返工细则
 
 两门验收（视觉门优先 → 缺陷门）、验收契约逐行证据格式、结构预检清单，

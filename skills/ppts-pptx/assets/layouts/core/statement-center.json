@@ -1,0 +1,18 @@
+{
+  "schema": "ppts-layout/1.0",
+  "id": "statement-center",
+  "family": "statement",
+  "variant_id": "statement-center",
+  "title": "居中宣言",
+  "goals": ["statement", "big-idea", "transition", "summary", "宣言", "结论", "主张", "过渡", "总结"],
+  "density": "low",
+  "header": false,
+  "slots": {
+    "text": {"type": "string", "max_chars": 36, "desc": "一句话主张"},
+    "sub": {"type": "string", "max_chars": 40, "optional": true, "desc": "补充说明"}
+  },
+  "atoms": [
+    {"id": "stmt", "macro": "statement", "bind": "slots.text", "sub_bind": "slots.sub", "center": true, "box": [1.2, 2.6, 10.93, 3.2]}
+  ],
+  "fixed_base": "chrome"
+}

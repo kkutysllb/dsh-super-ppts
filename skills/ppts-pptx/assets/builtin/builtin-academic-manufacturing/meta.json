@@ -1,0 +1,96 @@
+{
+  "id": "builtin-academic-manufacturing",
+  "name": "学术答辩 · 制造行业",
+  "description": "米白底方正版式，深蓝墨色，适合开题与毕业答辩。（制造行业）",
+  "scenario": "制造 · 开题 / 毕业答辩",
+  "tags": [
+    "学术",
+    "严谨",
+    "规范",
+    "制造"
+  ],
+  "accent": "#F59E0B",
+  "dark_mode": true,
+  "framework_roles": [
+    "cover",
+    "section",
+    "closing"
+  ],
+  "layouts": [
+    "acd-core-contribution",
+    "acd-experiment-setup",
+    "acd-method-route",
+    "agenda-2col",
+    "agenda-rows",
+    "bullets-1col",
+    "bullets-2col",
+    "cards-3",
+    "cards-4",
+    "chart-takeaway",
+    "compare-2",
+    "image-right",
+    "kpi-hero-2",
+    "kpi-row-3",
+    "matrix-2x2",
+    "process-h-4",
+    "process-h-5",
+    "quote-center",
+    "statement-center",
+    "table-4x3",
+    "team-3",
+    "timeline-h"
+  ],
+  "families": [
+    "agenda",
+    "bullets",
+    "cards",
+    "chart",
+    "compare",
+    "image-text",
+    "matrix",
+    "metrics",
+    "process",
+    "quote",
+    "statement",
+    "table",
+    "team",
+    "timeline"
+  ],
+  "narratives": {
+    "thesis-defense": {
+      "title": "毕业论文答辩",
+      "pages": [
+        "cover",
+        "agenda",
+        "statement",
+        "process",
+        "metrics",
+        "chart",
+        "table",
+        "quote",
+        "statement",
+        "closing"
+      ]
+    },
+    "proposal-review": {
+      "title": "开题报告",
+      "pages": [
+        "cover",
+        "agenda",
+        "bullets",
+        "timeline",
+        "matrix",
+        "cards",
+        "statement",
+        "closing"
+      ]
+    }
+  },
+  "sample_pages": 25,
+  "engine": {
+    "version": "1.0.0b11",
+    "min": "1.0.0b11"
+  },
+  "variantOf": "builtin-academic",
+  "variantKind": "industry"
+}

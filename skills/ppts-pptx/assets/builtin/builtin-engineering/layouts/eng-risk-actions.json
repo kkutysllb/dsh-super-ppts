@@ -1,0 +1,11 @@
+{
+  "schema": "ppts-layout/1.0", "id": "eng-risk-actions", "family": "compare", "variant_id": "eng-risk-actions",
+  "title": "项目风险与应对措施",
+  "goals": ["risk", "mitigation", "safety", "风险", "措施", "应对", "安全"],
+  "density": "high", "header": true, "valign": "middle",
+  "slots": {"left": {"type": "object", "desc": "风险与影响", "fields": {"heading": {"type": "string", "max_chars": 10}, "points": {"type": "array", "min": 3, "max": 4, "item": {"type": "string", "max_chars": 22}}}},
+  "right": {"type": "object", "desc": "应对措施", "fields": {"heading": {"type": "string", "max_chars": 10}, "points": {"type": "array", "min": 3, "max": 4, "item": {"type": "string", "max_chars": 22}}}}},
+  "atoms": [
+    {"id": "left", "macro": "panel_list", "bind": "slots.left", "box": [0.8, 2.3, 5.4, 4.5], "panel_style": "panel.outlined"},
+    {"id": "right", "macro": "panel_list", "bind": "slots.right", "box": [7.03, 2.3, 5.4, 4.5]}],
+  "fixed_base": "chrome"}

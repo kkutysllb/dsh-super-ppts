@@ -1,0 +1,12 @@
+{
+  "schema": "ppts-layout/1.0", "id": "gov-livelihood-kpi", "family": "metrics", "variant_id": "gov-livelihood-kpi",
+  "title": "四枚民生指标 + 落实要点",
+  "goals": ["livelihood", "people", "民生", "实事", "指标", "数据"],
+  "density": "medium", "header": true, "valign": "middle",
+  "slots": {"items": {"type": "array", "min": 4, "max": 4, "desc": "民生 KPI",
+    "item": {"number": {"type": "string", "max_chars": 9}, "label": {"type": "string", "max_chars": 10}, "trend": {"type": "string", "max_chars": 8, "optional": true}, "trend_up": {"type": "boolean", "optional": true}}},
+  "points": {"type": "array", "min": 2, "max": 4, "desc": "落实要点", "item": {"type": "string", "max_chars": 26}}},
+  "atoms": [
+    {"id": "kpis", "macro": "kpi_card", "bind": "slots.items", "grid": {"box": [0.8, 2.3, 11.73, 1.9], "cols": 4, "gap": 0.28}},
+    {"id": "points", "macro": "bullet", "bind": "slots.points", "grid": {"box": [0.8, 4.6, 11.73, 2.0], "cols": 2, "gap": 0.25}}],
+  "fixed_base": "chrome"}

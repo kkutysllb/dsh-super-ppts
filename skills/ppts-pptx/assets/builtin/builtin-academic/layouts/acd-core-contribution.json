@@ -1,0 +1,74 @@
+{
+  "schema": "ppts-layout/1.0",
+  "fixed_base": "chrome",
+  "id": "acd-core-contribution",
+  "family": "statement",
+  "variant_id": "acd-core-contribution",
+  "title": "核心结论与三条贡献",
+  "goals": [
+    "conclusion",
+    "contribution",
+    "summary",
+    "statement",
+    "核心结论",
+    "贡献",
+    "创新点",
+    "总结"
+  ],
+  "density": "medium",
+  "header": true,
+  "valign": "middle",
+  "slots": {
+    "text": {
+      "type": "string",
+      "max_chars": 20,
+      "desc": "核心结论"
+    },
+    "sub": {
+      "type": "string",
+      "max_chars": 24,
+      "optional": true,
+      "desc": "结论限定说明"
+    },
+    "points": {
+      "type": "array",
+      "min": 2,
+      "max": 3,
+      "desc": "贡献点",
+      "item": {
+        "type": "string",
+        "max_chars": 16
+      }
+    }
+  },
+  "atoms": [
+    {
+      "id": "stmt",
+      "macro": "statement",
+      "bind": "slots.text",
+      "sub_bind": "slots.sub",
+      "center": true,
+      "box": [
+        1.2,
+        2.3,
+        10.93,
+        2.3
+      ]
+    },
+    {
+      "id": "points",
+      "macro": "bullet",
+      "bind": "slots.points",
+      "grid": {
+        "box": [
+          2.2,
+          5.1,
+          8.93,
+          1.5
+        ],
+        "cols": 3,
+        "gap": 0.4
+      }
+    }
+  ]
+}

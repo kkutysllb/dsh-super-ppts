@@ -1,0 +1,404 @@
+{
+  "id": "builtin-ecommerce",
+  "name": "电商大促复盘",
+  "description": "深紫底橙黄的大促氛围风，适合电商运营与大促复盘。",
+  "scenario": "电商运营 / 大促复盘",
+  "tags": [
+    "电商",
+    "数据",
+    "节奏"
+  ],
+  "accent": "#F59E0B",
+  "dark_mode": true,
+  "palette": {
+    "primary": "#F59E0B",
+    "accent": "#F59E0B",
+    "accent_text": "#FCD34D",
+    "on_primary": "#241540",
+    "bg": "#2D1B52",
+    "surface": "#3A2766",
+    "ink": "#FFFFFF",
+    "muted": "#C3B4E6",
+    "border": "#4B3584"
+  },
+  "semantic_roles": {
+    "data-series-2": "#FCD34D",
+    "data-series-3": "#4ADE80",
+    "data-series-4": "#60A5FA",
+    "data-series-5": "#F472B6",
+    "data-series-6": "#2DD4BF",
+    "success": "#4ADE80",
+    "warning": "#FBBF24",
+    "danger": "#FB7185"
+  },
+  "typography": {
+    "platform_font": true
+  },
+  "type_scale": {
+    "display": 40,
+    "title": 28,
+    "subtitle": 18,
+    "heading": 16,
+    "body": 14,
+    "caption": 12,
+    "micro": 11
+  },
+  "decoration": {
+    "top_bar": true,
+    "top_bar_height": 0.08,
+    "cover_ghost": true,
+    "card_radius": true,
+    "panel_fill": "surface",
+    "card_outline": false
+  },
+  "layout_variant": {
+    "name": "ecommerce-review",
+    "safe_area": {
+      "left": 0.7,
+      "top": 0.45,
+      "width": 11.93,
+      "height": 6.55
+    },
+    "content_top": 2.2,
+    "header": {
+      "atoms": [
+        {
+          "id": "kicker",
+          "kind": "text",
+          "bind": "slots.kicker",
+          "style_ref": "kicker",
+          "box": [
+            0.8,
+            0.55,
+            11.7,
+            0.4
+          ],
+          "optional": true
+        },
+        {
+          "id": "title",
+          "kind": "text",
+          "bind": "slots.title",
+          "style_ref": "title",
+          "box": [
+            0.8,
+            0.95,
+            11.7,
+            0.85
+          ]
+        },
+        {
+          "id": "title.rule",
+          "kind": "rect",
+          "style_ref": "rule.accent",
+          "box": [
+            0.8,
+            1.84,
+            0.6,
+            0.05
+          ]
+        }
+      ],
+      "slots": {
+        "kicker": {
+          "type": "string",
+          "max_chars": 30,
+          "optional": true,
+          "desc": "页眉小标签（活动 · 阶段）"
+        },
+        "title": {
+          "type": "string",
+          "max_chars": 28,
+          "desc": "结论式标题（一句话说清本页主张）"
+        }
+      }
+    }
+  },
+  "framework": {
+    "pages": [
+      {
+        "role": "cover",
+        "slots": [
+          {
+            "id": "kicker",
+            "box": [
+              0.8,
+              1.55,
+              9.5,
+              0.45
+            ],
+            "size": 12,
+            "cap": 30,
+            "optional": true
+          },
+          {
+            "id": "title",
+            "box": [
+              0.8,
+              2.05,
+              11.7,
+              1.7
+            ],
+            "size": 40,
+            "lines": 2,
+            "cap": 32
+          },
+          {
+            "id": "subtitle",
+            "box": [
+              0.8,
+              4.15,
+              10.5,
+              0.8
+            ],
+            "size": 18,
+            "lines": 2,
+            "cap": 40
+          },
+          {
+            "id": "meta",
+            "box": [
+              0.8,
+              6.55,
+              11.7,
+              0.4
+            ],
+            "size": 12,
+            "cap": 40,
+            "optional": true
+          }
+        ]
+      },
+      {
+        "role": "section",
+        "slots": [
+          {
+            "id": "number",
+            "box": [
+              0.8,
+              1.75,
+              4.5,
+              1.8
+            ],
+            "size": 96,
+            "cap": 3
+          },
+          {
+            "id": "title",
+            "box": [
+              0.8,
+              3.7,
+              11.7,
+              1.3
+            ],
+            "size": 36,
+            "lines": 1,
+            "cap": 22
+          }
+        ]
+      },
+      {
+        "role": "closing",
+        "slots": [
+          {
+            "id": "title",
+            "box": [
+              0.8,
+              2.7,
+              11.73,
+              1.3
+            ],
+            "size": 44,
+            "cap": 16
+          },
+          {
+            "id": "subtitle",
+            "box": [
+              0.8,
+              4.35,
+              11.73,
+              0.7
+            ],
+            "size": 18,
+            "cap": 40,
+            "optional": true
+          }
+        ]
+      }
+    ]
+  },
+  "visual_grammar": {
+    "allowed_atom_kinds": [
+      "text",
+      "multiline_text",
+      "rect",
+      "shape",
+      "native_chart",
+      "code_block",
+      "photo_panel",
+      "image"
+    ],
+    "forbidden_zones": [],
+    "min_font_size": 11
+  },
+  "locks": [
+    {
+      "field": "colors.background",
+      "mode": "template-locked"
+    }
+  ],
+  "narratives": {
+    "campaign-review": {
+      "title": "双 11 大促复盘",
+      "pages": [
+        "cover",
+        "agenda",
+        "metrics",
+        "chart",
+        "timeline",
+        "compare",
+        "statement",
+        "closing"
+      ]
+    }
+  },
+  "samples": {
+    "framework": {
+      "cover": {
+        "kicker": "2026 · 大促复盘",
+        "title": "双 11 复盘：GMV 3.2 亿 · 同比 +47%",
+        "subtitle": "流量 · 转化 · 履约 · 复购",
+        "meta": "电商运营部 · 2026 年 11 月"
+      },
+      "section": {
+        "number": "01",
+        "title": "大促总览"
+      },
+      "closing": {
+        "title": "双 12 备战计划",
+        "subtitle": "货品分层 · 会场节奏 · 会员召回"
+      }
+    },
+    "layouts": {
+      "kpi-row-3": {
+        "kicker": "大促核心指标",
+        "title": "GMV 3.2 亿，履约准时率 98.6%",
+        "items": [
+          {
+            "number": "3.2亿",
+            "label": "GMV",
+            "trend": "+47%",
+            "trend_up": true
+          },
+          {
+            "number": "98.6%",
+            "label": "履约准时率",
+            "trend": "+1.2pt",
+            "trend_up": true
+          },
+          {
+            "number": "4.1%",
+            "label": "支付转化率",
+            "trend": "-0.3pt",
+            "trend_up": false
+          }
+        ],
+        "points": [
+          "预售锁定 38% 成交",
+          "客单价提升至 386 元"
+        ]
+      },
+      "chart-takeaway": {
+        "kicker": "分阶段 GMV",
+        "title": "爆发日贡献四成 GMV",
+        "chart": {
+          "chart_type": "line_markers",
+          "categories": [
+            "预热",
+            "预售",
+            "开门红",
+            "续力",
+            "爆发日",
+            "返场"
+          ],
+          "series": [
+            {
+              "name": "GMV(千万)",
+              "values": [
+                0.2,
+                0.6,
+                0.8,
+                0.5,
+                1.3,
+                0.5
+              ]
+            }
+          ]
+        },
+        "takeaway": "爆发日 GMV 1.3 亿，占大盘 41%",
+        "points": [
+          "直播间引导占比 35%",
+          "会员复购贡献 28%"
+        ]
+      },
+      "table-4x3": {
+        "kicker": "会场节奏",
+        "title": "大促各阶段关键动作",
+        "table": {
+          "columns": [
+            "阶段",
+            "核心动作",
+            "结果"
+          ],
+          "rows": [
+            [
+              "预热期",
+              "种草投放 + 会员唤醒",
+              "加购 86 万"
+            ],
+            [
+              "预售期",
+              "定金膨胀 + 直播间蓄水",
+              "预售锁定 38%"
+            ],
+            [
+              "爆发日",
+              "整点秒杀 + 达人联播",
+              "GMV 1.3 亿"
+            ]
+          ]
+        }
+      },
+      "bullets-1col": {
+        "kicker": "复盘要点",
+        "title": "三个待改进项",
+        "items": [
+          "预售转化率低于大盘，详情页需重构",
+          "高峰期客服响应 45 秒，需增配坐席",
+          "滞销 SKU 占比 12%，货品分层待优化"
+        ]
+      },
+      "timeline-h": {
+        "kicker": "计划",
+        "title": "双 11 三阶段作战节奏",
+        "items": [
+          {
+            "date": "10-20",
+            "label": "预热启动",
+            "body": "种草投放上线"
+          },
+          {
+            "date": "10-31",
+            "label": "预售蓄水",
+            "body": "定金膨胀开抢"
+          },
+          {
+            "date": "11-11",
+            "label": "全天爆发",
+            "body": "整点秒杀+联播"
+          }
+        ]
+      }
+    }
+  }
+}

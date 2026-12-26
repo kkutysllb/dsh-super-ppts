@@ -1,0 +1,22 @@
+{
+  "schema": "ppts-layout/1.0",
+  "id": "kpi-row-3",
+  "family": "metrics",
+  "variant_id": "kpi-row-3",
+  "title": "三枚 KPI 卡 + 补充要点",
+  "goals": ["metrics", "kpi", "results", "numbers", "指标", "数据卡", "关键数字", "结果"],
+  "density": "medium",
+  "header": true,
+  "valign": "middle",
+  "slots": {
+    "items": {"type": "array", "min": 2, "max": 3, "desc": "KPI 卡",
+      "item": {"number": {"type": "string", "max_chars": 9}, "label": {"type": "string", "max_chars": 10}, "trend": {"type": "string", "max_chars": 8, "optional": true}, "trend_up": {"type": "boolean", "optional": true}}},
+    "points": {"type": "array", "min": 2, "max": 4, "optional": true, "desc": "补充要点",
+      "item": {"type": "string", "max_chars": 26}}
+  },
+  "atoms": [
+    {"id": "kpis", "macro": "kpi_card", "bind": "slots.items", "grid": {"box": [0.8, 2.3, 11.73, 1.9], "cols": 3, "gap": 0.3}},
+    {"id": "points", "macro": "bullet", "bind": "slots.points", "optional": true, "grid": {"box": [0.8, 4.6, 11.73, 2.1], "cols": 2, "gap": 0.25}}
+  ],
+  "fixed_base": "chrome"
+}

@@ -1,0 +1,119 @@
+{
+  "pack": "builtin-marketing",
+  "ok": true,
+  "gates": {
+    "coverage": {
+      "ok": true,
+      "missing": [],
+      "families": [
+        "agenda",
+        "bullets",
+        "cards",
+        "chart",
+        "compare",
+        "image-text",
+        "matrix",
+        "metrics",
+        "process",
+        "quote",
+        "statement",
+        "table",
+        "team",
+        "timeline"
+      ]
+    },
+    "contrast": {
+      "ok": true,
+      "ratios": {
+        "ink/bg": 17.74,
+        "muted/bg": 4.834,
+        "on_primary/accent": 5.579,
+        "accent-text/surface": 6.732,
+        "success/bg": 5.347,
+        "warning/bg": 5.022,
+        "danger/bg": 6.536
+      },
+      "min": 4.5
+    },
+    "theme": {
+      "ok": true,
+      "slots": 12,
+      "ea_font": true
+    },
+    "ids": {
+      "ok": true,
+      "missing_slots": [],
+      "missing_chrome": [],
+      "index_drift": []
+    },
+    "ceiling": {
+      "ok": true,
+      "results": {
+        "agenda-2col": "PASS",
+        "agenda-rows": "PASS",
+        "bullets-1col": "PASS",
+        "bullets-2col": "PASS",
+        "cards-3": "PASS",
+        "cards-4": "PASS",
+        "chart-takeaway": "PASS",
+        "compare-2": "PASS",
+        "image-right": "PASS",
+        "kpi-hero-2": "PASS",
+        "kpi-row-3": "PASS",
+        "matrix-2x2": "PASS",
+        "mkt-budget-table": "PASS",
+        "mkt-campaign-rhythm": "PASS",
+        "mkt-funnel-kpis": "PASS",
+        "process-h-4": "PASS",
+        "process-h-5": "PASS",
+        "quote-center": "PASS",
+        "statement-center": "PASS",
+        "table-4x3": "PASS",
+        "team-3": "PASS",
+        "timeline-h": "PASS"
+      }
+    },
+    "floor": {
+      "ok": true,
+      "results": {
+        "agenda-2col": "PASS",
+        "agenda-rows": "PASS",
+        "bullets-1col": "PASS",
+        "bullets-2col": "PASS",
+        "cards-3": "PASS",
+        "cards-4": "PASS",
+        "chart-takeaway": "PASS",
+        "compare-2": "PASS",
+        "image-right": "PASS",
+        "kpi-hero-2": "PASS",
+        "kpi-row-3": "PASS",
+        "matrix-2x2": "PASS",
+        "mkt-budget-table": "PASS",
+        "mkt-campaign-rhythm": "PASS",
+        "mkt-funnel-kpis": "PASS",
+        "process-h-4": "PASS",
+        "process-h-5": "PASS",
+        "quote-center": "PASS",
+        "statement-center": "PASS",
+        "table-4x3": "PASS",
+        "team-3": "PASS",
+        "timeline-h": "PASS"
+      }
+    },
+    "framework": {
+      "ok": true,
+      "status": "PASS",
+      "issues": []
+    },
+    "leak": {
+      "ok": true,
+      "leaked": []
+    },
+    "ok": true
+  },
+  "failures": [],
+  "thumbs": {
+    "ok": true,
+    "count": 25
+  }
+}

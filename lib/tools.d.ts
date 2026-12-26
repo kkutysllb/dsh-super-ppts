@@ -1,6 +1,7 @@
 import { packageRoot } from './paths.js';
 import { type PptsPrefs, type TemplateRecord } from './templates.js';
 import { type BuiltinTemplate } from './builtin-templates.js';
+import { type UserPackSummary } from './userpacks.js';
 import { type QcRunDeps } from './qc.js';
 import { type TemplateContract } from './contracts.js';
 import { type TaskRecord, type OutlinePage, type TaskHistoryInsights, type TaskStatus } from './tasks.js';
@@ -69,6 +70,12 @@ interface TemplateToolEntry {
 }
 /** 按 id 或名称查用户模板（大小写不敏感；供 detail / ppts_contract 共用）。 */
 export declare function findUserTemplate(key: string): TemplateRecord | null;
+/**
+ * 内置模板的工具面投影：元数据 + pack（模板包目录 / layouts（含 thumb 路由） /
+ * framework 槽位 schema / samples / narratives / engineMin）。path 指向包内
+ * base.pptx（仅信息展示——内置包不走「以模板为基底」路径，走 vi_build outline 生成）。
+ */
+export declare function builtinToolEntry(template: BuiltinTemplate): Record<string, unknown>;
 /** 模板库查询：list 返回全部模板 + 生成偏好 + 内置模板；detail 按 id/名称取单条；history 返回生成画像。 */
 export declare function runTemplates(params?: PptsTemplatesParams): {
     ok: true;
@@ -78,7 +85,11 @@ export declare function runTemplates(params?: PptsTemplatesParams): {
     prefs?: PptsPrefs;
     templates?: TemplateToolEntry[];
     builtinTemplates?: readonly BuiltinTemplate[];
-    template?: TemplateToolEntry;
+    userPacks?: UserPackSummary[];
+    template?: TemplateToolEntry | Record<string, unknown>;
+    pack?: unknown;
+    userPack?: UserPackSummary;
+    path?: string | null;
     history?: TaskHistoryInsights;
     hint?: string;
 } | {

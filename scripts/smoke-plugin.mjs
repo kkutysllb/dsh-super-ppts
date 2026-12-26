@@ -67,13 +67,14 @@ const ctx = {
 }
 
 const disposeRoutes = registerPptsRoutes(ctx, { uploadLimitBytes: 10 * 1024 * 1024 })
-check('路由已注册（api + upload + tasks/upload + thumb + builtin-thumb）',
+check('路由已注册（api + upload + tasks/upload + thumb + builtin-thumb + user-packs thumb）',
   routes.has('/super-ppts/api/*') && routes.has('/super-ppts/upload') && routes.has('/super-ppts/tasks/upload')
     && routes.has('/super-ppts/templates/thumb/*') && routes.has('/super-ppts/templates/builtin-thumb/*')
+    && routes.has('/super-ppts/user-packs/thumb/*')
     && routes.has('/super-ppts/jobs/artifact-upload'))
-check('effect 已登记', effects.length === 7)
-check('DSH 0.3 路由认证：7 条插件路由全部显式 auth=required',
-  routeSpecs.size === 7 && [...routeSpecs.values()].every((route) => route.auth === 'required'),
+check('effect 已登记', effects.length === 8)
+check('DSH 0.3 路由认证：8 条插件路由全部显式 auth=required',
+  routeSpecs.size === 8 && [...routeSpecs.values()].every((route) => route.auth === 'required'),
   [...routeSpecs.entries()].filter(([, route]) => route.auth !== 'required').map(([key]) => key).join(', '))
 
 async function callApi(method, payload) {
@@ -1224,7 +1225,7 @@ const enDict = () => (dictCalls.find((d) => d.ns === 'superPpts') || {}).dicts?.
   const nonOptional = dshPeers.filter((k) => meta[k]?.optional !== true)
   check('契约层：dsh peer 全部 optional（防 pnpm 自动安装整棵引擎树）', dshPeers.length > 0 && nonOptional.length === 0,
     nonOptional.join(','))
-  check('契约层：版本号 2.2.1（DSH 0.3.0-rc.2+ 兼容：engines.dsh/路由 auth/client meta）', manifest.version === '2.2.1', String(manifest.version))
+  check('契约层：版本号 2.3.1（模板 2.0 + 用户模板包审校/Copy to custom + HTML 线 playwright）', manifest.version === '2.3.1', String(manifest.version))
   check('契约层：engines.dsh 锁定 DSH 0.3 线（^0.3.0-rc.2）', manifest.engines && manifest.engines.dsh === '^0.3.0-rc.2', JSON.stringify(manifest.engines))
 }
 

@@ -1,0 +1,148 @@
+{
+  "title": "下季度计划",
+  "pages": [
+    {
+      "page_role": "cover",
+      "slots": {
+        "kicker": "规划 · 2027 Q1",
+        "title": "两条主线，三个里程碑",
+        "subtitle": "下季度产品与市场计划",
+        "meta": "2026 年 12 月 · 战略会"
+      }
+    },
+    {
+      "page_role": "content",
+    "page_goal": "agenda",
+      "slots": {
+        "kicker": "目录",
+        "title": "计划分三部分",
+        "items": [
+          {
+            "title": "市场回顾",
+            "body": "规模、增速与竞争格局"
+          },
+          {
+            "title": "经营结果",
+            "body": "收入、利润与现金流"
+          },
+          {
+            "title": "下季计划",
+            "body": "两项重点与资源需求"
+          }
+        ]
+      }
+    },
+    {
+      "page_role": "content",
+      "page_goal": "预算",
+      "slots": {
+        "kicker": "明细",
+        "title": "分区域收入与增速",
+        "table": {
+          "columns": [
+            "区域",
+            "收入",
+            "增速"
+          ],
+          "rows": [
+            [
+              "华东",
+              "12 亿",
+              "+18%"
+            ],
+            [
+              "华南",
+              "9 亿",
+              "+12%"
+            ],
+            [
+              "华北",
+              "4 亿",
+              "-6%"
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "page_role": "content",
+      "page_goal": "流程",
+      "slots": {
+        "kicker": "计划",
+        "title": "下季推进节奏",
+        "items": [
+          {
+            "title": "复盘"
+          },
+          {
+            "title": "立项"
+          },
+          {
+            "title": "设计"
+          },
+          {
+            "title": "开发"
+          },
+          {
+            "title": "上线"
+          }
+        ]
+      }
+    },
+    {
+      "page_role": "content",
+      "page_goal": "团队",
+      "slots": {
+        "kicker": "团队",
+        "title": "项目核心成员",
+        "items": [
+          {
+            "name": "张三",
+            "role": "经营分析"
+          },
+          {
+            "name": "李四",
+            "role": "财务"
+          },
+          {
+            "name": "王五",
+            "role": "渠道"
+          }
+        ]
+      }
+    },
+    {
+      "page_role": "content",
+      "page_goal": "诊断",
+      "slots": {
+        "kicker": "诊断",
+        "title": "业务的四个象限",
+        "items": [
+          {
+            "heading": "优势",
+            "body": "本地生成，数据不出域"
+          },
+          {
+            "heading": "劣势",
+            "body": "模板数量有限"
+          },
+          {
+            "heading": "机会",
+            "body": "隐私合规需求上升"
+          },
+          {
+            "heading": "威胁",
+            "body": "大厂入场"
+          }
+        ]
+      }
+    },
+    {
+      "page_role": "closing",
+      "slots": {
+        "title": "谢谢 · 欢迎讨论",
+        "subtitle": "数据口径与明细见附录"
+      }
+    }
+  ]
+}

@@ -1,0 +1,118 @@
+{
+  "layouts": {
+    "exr-verdict-signals": {
+      "kicker": "季度经营结论",
+      "title": "增收不增利，四季度聚焦利润修复",
+      "verdict": "收入达标，利润承压",
+      "items": [
+        {
+          "number": "01",
+          "heading": "收入",
+          "body": "营收同比 +18%，华东区域贡献过半"
+        },
+        {
+          "number": "02",
+          "heading": "利润",
+          "body": "毛利率下滑 2.4pt，交付成本上升是主因"
+        },
+        {
+          "number": "03",
+          "heading": "现金",
+          "body": "经营现金流转正，回款周期缩短 6 天"
+        }
+      ]
+    },
+    "exr-dashboard-kpi-chart": {
+      "kicker": "经营仪表盘",
+      "title": "前三季度营收与利润率走势",
+      "items": [
+        {
+          "number": "+18%",
+          "label": "营收同比",
+          "trend": "+5pt",
+          "trend_up": true
+        },
+        {
+          "number": "-2.4pt",
+          "label": "利润率",
+          "trend": "-2.4pt",
+          "trend_up": false
+        },
+        {
+          "number": "94%",
+          "label": "回款率",
+          "trend": "+3pt",
+          "trend_up": true
+        }
+      ],
+      "chart": {
+        "chart_type": "line",
+        "categories": [
+          "Q1",
+          "Q2",
+          "Q3",
+          "Q4E",
+          "明年Q1",
+          "明年Q2"
+        ],
+        "series": [
+          {
+            "name": "营收增速",
+            "values": [
+              12,
+              15,
+              18,
+              20,
+              22,
+              24
+            ]
+          },
+          {
+            "name": "利润率",
+            "values": [
+              21,
+              19.5,
+              18.6,
+              19,
+              20,
+              21
+            ]
+          }
+        ]
+      }
+    },
+    "exr-risk-action-table": {
+      "kicker": "风险与对策",
+      "title": "三项主要风险及应对动作",
+      "table": {
+        "columns": [
+          "风险",
+          "影响",
+          "对策",
+          "负责人"
+        ],
+        "rows": [
+          [
+            "毛利率下滑",
+            "利润承压",
+            "供应链 renegotiate",
+            "COO"
+          ],
+          [
+            "回款周期长",
+            "现金流紧张",
+            "合同预付款条款",
+            "CFO"
+          ],
+          [
+            "核心人才流失",
+            "交付延期",
+            "关键岗位继任计划",
+            "CHO"
+          ]
+        ]
+      },
+      "takeaway": "利润修复是四季度第一优先级"
+    }
+  }
+}

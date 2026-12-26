@@ -1,0 +1,78 @@
+{
+  "id": "builtin-exec-review",
+  "name": "高管经营汇报",
+  "description": "结论先行、数据优先，适合向管理层汇报经营结果。",
+  "scenario": "季度汇报 / 经营复盘",
+  "tags": [
+    "商务",
+    "数据",
+    "克制"
+  ],
+  "accent": "#2F6FEB",
+  "dark_mode": true,
+  "framework_roles": [
+    "cover",
+    "section",
+    "closing"
+  ],
+  "layouts": [
+    "agenda-2col",
+    "agenda-rows",
+    "bullets-1col",
+    "bullets-2col",
+    "cards-3",
+    "cards-4",
+    "chart-takeaway",
+    "compare-2",
+    "exr-dashboard-kpi-chart",
+    "exr-risk-action-table",
+    "exr-verdict-signals",
+    "image-right",
+    "kpi-hero-2",
+    "kpi-row-3",
+    "matrix-2x2",
+    "process-h-4",
+    "process-h-5",
+    "quote-center",
+    "statement-center",
+    "table-4x3",
+    "team-3",
+    "timeline-h"
+  ],
+  "families": [
+    "agenda",
+    "bullets",
+    "cards",
+    "chart",
+    "compare",
+    "image-text",
+    "matrix",
+    "metrics",
+    "process",
+    "quote",
+    "statement",
+    "table",
+    "team",
+    "timeline"
+  ],
+  "narratives": {
+    "quarterly-review": {
+      "title": "季度经营复盘",
+      "pages": [
+        "cover",
+        "agenda",
+        "metrics",
+        "chart",
+        "process",
+        "compare",
+        "statement",
+        "closing"
+      ]
+    }
+  },
+  "sample_pages": 25,
+  "engine": {
+    "version": "1.0.0b11",
+    "min": "1.0.0b11"
+  }
+}

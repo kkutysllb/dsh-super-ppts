@@ -1,0 +1,442 @@
+{
+  "id": "builtin-teaching",
+  "name": "教学课件",
+  "description": "暖白纸感、循序渐进，适合课堂教学与内部培训。",
+  "scenario": "教学课件 / 培训",
+  "tags": [
+    "教育",
+    "图示",
+    "渐进"
+  ],
+  "accent": "#C8871A",
+  "dark_mode": false,
+  "palette": {
+    "primary": "#C8871A",
+    "accent": "#C8871A",
+    "accent_text": "#8A5A0A",
+    "on_primary": "#2B1F0D",
+    "bg": "#FBF6EC",
+    "surface": "#FFFFFF",
+    "ink": "#4A3A1A",
+    "muted": "#6B5A33",
+    "border": "#E3D6BC"
+  },
+  "semantic_roles": {
+    "data-series-2": "#2B6C8F",
+    "data-series-3": "#6B4FA0",
+    "data-series-4": "#2F6B3A",
+    "data-series-5": "#A63232",
+    "data-series-6": "#8A5D12",
+    "success": "#2F6B3A",
+    "warning": "#8A5D12",
+    "danger": "#A63232"
+  },
+  "typography": {
+    "heading": "Songti SC",
+    "body": "PingFang SC",
+    "cjk_fallback": "PingFang SC"
+  },
+  "type_scale": {
+    "display": 40,
+    "title": 28,
+    "subtitle": 18,
+    "heading": 16,
+    "body": 14,
+    "caption": 12,
+    "micro": 11
+  },
+  "decoration": {
+    "top_bar": false,
+    "cover_ghost": true,
+    "card_radius": true,
+    "panel_fill": "surface",
+    "card_outline": true
+  },
+  "layout_variant": {
+    "name": "teaching",
+    "safe_area": {
+      "left": 0.7,
+      "top": 0.45,
+      "width": 11.93,
+      "height": 6.55
+    },
+    "content_top": 2.2,
+    "header": {
+      "atoms": [
+        {
+          "id": "kicker",
+          "kind": "text",
+          "bind": "slots.kicker",
+          "style_ref": "kicker",
+          "box": [
+            0.8,
+            0.55,
+            11.7,
+            0.4
+          ],
+          "optional": true
+        },
+        {
+          "id": "title",
+          "kind": "text",
+          "bind": "slots.title",
+          "style_ref": "title",
+          "box": [
+            0.8,
+            0.95,
+            11.7,
+            0.85
+          ]
+        },
+        {
+          "id": "title.rule",
+          "kind": "rect",
+          "style_ref": "rule.accent",
+          "box": [
+            0.8,
+            1.84,
+            0.6,
+            0.05
+          ]
+        }
+      ],
+      "slots": {
+        "kicker": {
+          "type": "string",
+          "max_chars": 30,
+          "optional": true,
+          "desc": "页眉小标签"
+        },
+        "title": {
+          "type": "string",
+          "max_chars": 28,
+          "desc": "结论式标题（一句话说清本页主张）"
+        }
+      }
+    }
+  },
+  "framework": {
+    "pages": [
+      {
+        "role": "cover",
+        "slots": [
+          {
+            "id": "kicker",
+            "box": [
+              0.8,
+              1.55,
+              9.5,
+              0.45
+            ],
+            "size": 12,
+            "cap": 30,
+            "optional": true
+          },
+          {
+            "id": "title",
+            "box": [
+              0.8,
+              2.05,
+              11.7,
+              1.7
+            ],
+            "size": 40,
+            "lines": 2,
+            "cap": 32
+          },
+          {
+            "id": "subtitle",
+            "box": [
+              0.8,
+              4.15,
+              10.5,
+              0.8
+            ],
+            "size": 18,
+            "lines": 2,
+            "cap": 40
+          },
+          {
+            "id": "meta",
+            "box": [
+              0.8,
+              6.55,
+              11.7,
+              0.4
+            ],
+            "size": 12,
+            "cap": 40,
+            "optional": true
+          }
+        ]
+      },
+      {
+        "role": "section",
+        "slots": [
+          {
+            "id": "number",
+            "box": [
+              0.8,
+              1.75,
+              4.5,
+              1.8
+            ],
+            "size": 96,
+            "cap": 3
+          },
+          {
+            "id": "title",
+            "box": [
+              0.8,
+              3.7,
+              11.7,
+              1.3
+            ],
+            "size": 36,
+            "lines": 1,
+            "cap": 22
+          }
+        ]
+      },
+      {
+        "role": "closing",
+        "slots": [
+          {
+            "id": "title",
+            "box": [
+              0.8,
+              2.7,
+              11.73,
+              1.3
+            ],
+            "size": 44,
+            "cap": 16
+          },
+          {
+            "id": "subtitle",
+            "box": [
+              0.8,
+              4.35,
+              11.73,
+              0.7
+            ],
+            "size": 18,
+            "cap": 40,
+            "optional": true
+          }
+        ]
+      }
+    ]
+  },
+  "visual_grammar": {
+    "allowed_atom_kinds": [
+      "text",
+      "multiline_text",
+      "rect",
+      "shape",
+      "native_chart",
+      "code_block",
+      "photo_panel",
+      "image"
+    ],
+    "forbidden_zones": [],
+    "min_font_size": 11
+  },
+  "locks": [
+    {
+      "field": "colors.background",
+      "mode": "template-locked"
+    }
+  ],
+  "narratives": {
+    "teaching": {
+      "title": "课程教学课件",
+      "pages": [
+        "cover",
+        "agenda",
+        "metrics",
+        "process",
+        "bullets",
+        "timeline",
+        "compare",
+        "closing"
+      ]
+    }
+  },
+  "samples": {
+    "framework": {
+      "cover": {
+        "kicker": "第 3 讲 · 循环结构",
+        "title": "从重复劳动到循环结构",
+        "subtitle": "认识循环 · 循环三要素 · 动手练习",
+        "meta": "程序设计入门 · 2027 春季学期"
+      },
+      "section": {
+        "number": "03",
+        "title": "循环三要素"
+      },
+      "closing": {
+        "title": "下节课见",
+        "subtitle": "课后练习：用循环打印九九乘法表"
+      }
+    },
+    "layouts": {
+      "kpi-row-3": {
+        "kicker": "随堂数据",
+        "title": "本讲学习效果",
+        "items": [
+          {
+            "number": "86%",
+            "label": "随堂正确率",
+            "trend": "+12pt",
+            "trend_up": true
+          },
+          {
+            "number": "42",
+            "label": "练习题量",
+            "trend": "3 组递进",
+            "trend_up": true
+          },
+          {
+            "number": "9",
+            "label": "完成人数",
+            "trend": "共 12 人",
+            "trend_up": true
+          }
+        ],
+        "points": [
+          "循环边界是主要失分点",
+          "下讲增加while专题"
+        ]
+      },
+      "chart-takeaway": {
+        "kicker": "练习统计",
+        "title": "三类题型的正确率对比",
+        "chart": {
+          "chart_type": "bar",
+          "categories": [
+            "认识循环",
+            "循环三要素",
+            "嵌套循环"
+          ],
+          "series": [
+            {
+              "name": "正确率 (%)",
+              "values": [
+                95,
+                86,
+                62
+              ]
+            }
+          ]
+        },
+        "takeaway": "嵌套循环需增加示例",
+        "points": [
+          "先讲外层再讲内层",
+          "配流程图逐步演示"
+        ]
+      },
+      "table-4x3": {
+        "kicker": "知识清单",
+        "title": "循环三要素对照",
+        "table": {
+          "columns": [
+            "要素",
+            "作用",
+            "示例"
+          ],
+          "rows": [
+            [
+              "初始化",
+              "设定起点",
+              "i = 1"
+            ],
+            [
+              "条件",
+              "决定是否继续",
+              "i <= 10"
+            ],
+            [
+              "更新",
+              "推向终止",
+              "i = i + 1"
+            ]
+          ]
+        }
+      },
+      "timeline-h": {
+        "kicker": "课堂节奏",
+        "title": "45 分钟三段式",
+        "items": [
+          {
+            "date": "0-10 分钟",
+            "label": "认识循环",
+            "body": "生活例子引入"
+          },
+          {
+            "date": "10-30 分钟",
+            "label": "三要素拆解",
+            "body": "代码逐行讲解"
+          },
+          {
+            "date": "30-45 分钟",
+            "label": "动手练习",
+            "body": "两人一组结对"
+          }
+        ]
+      },
+      "bullets-1col": {
+        "kicker": "本讲要点",
+        "title": "记住这三点",
+        "items": [
+          "循环体是重复执行的代码块，先想清楚再写",
+          "条件表达式决定循环次数，警惕死循环",
+          "更新语句让循环趋向终止，位置不能放错"
+        ]
+      },
+      "agenda-2col": {
+        "kicker": "目录",
+        "title": "本讲四个环节",
+        "items": [
+          {
+            "heading": "认识循环",
+            "body": "从重复说起"
+          },
+          {
+            "heading": "三要素",
+            "body": "初始化·条件·更新"
+          },
+          {
+            "heading": "动手练习",
+            "body": "打印乘法表"
+          },
+          {
+            "heading": "小结",
+            "body": "常见错误盘点"
+          }
+        ]
+      },
+      "cards-3": {
+        "kicker": "循序渐进",
+        "title": "学习路径三步走",
+        "items": [
+          {
+            "number": "01",
+            "heading": "看懂",
+            "body": "跟着流程图走一遍"
+          },
+          {
+            "number": "02",
+            "heading": "改写",
+            "body": "改条件观察变化"
+          },
+          {
+            "number": "03",
+            "heading": "编写",
+            "body": "独立写出循环"
+          }
+        ]
+      }
+    }
+  }
+}

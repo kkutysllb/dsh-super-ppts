@@ -1,0 +1,94 @@
+{
+  "schema": "ppts-layout/1.0",
+  "fixed_base": "chrome",
+  "id": "acd-experiment-setup",
+  "family": "table",
+  "variant_id": "acd-experiment-setup",
+  "title": "实验设置对照表",
+  "goals": [
+    "experiment",
+    "setup",
+    "table",
+    "baseline",
+    "实验设置",
+    "对照",
+    "基线",
+    "参数"
+  ],
+  "density": "high",
+  "header": true,
+  "slots": {
+    "table": {
+      "type": "object",
+      "desc": "实验设置表",
+      "fields": {
+        "columns": {
+          "type": "array",
+          "min": 3,
+          "max": 4,
+          "item": {
+            "type": "string",
+            "max_chars": 8
+          }
+        },
+        "rows": {
+          "type": "array",
+          "min": 2,
+          "max": 4,
+          "item": {
+            "type": "array",
+            "min": 3,
+            "max": 4,
+            "item": {
+              "type": "string",
+              "max_chars": 12
+            }
+          }
+        }
+      }
+    },
+    "note": {
+      "type": "string",
+      "max_chars": 30,
+      "optional": true,
+      "desc": "设置说明"
+    }
+  },
+  "atoms": [
+    {
+      "id": "table",
+      "macro": "table",
+      "bind": "slots.table",
+      "box": [
+        0.8,
+        2.3,
+        11.73,
+        3.3
+      ]
+    },
+    {
+      "id": "note.rule",
+      "kind": "rect",
+      "style_ref": "rule.line",
+      "box": [
+        0.8,
+        5.85,
+        11.73,
+        0.02
+      ]
+    },
+    {
+      "id": "note",
+      "kind": "text",
+      "bind": "slots.note",
+      "optional": true,
+      "style_ref": "caption",
+      "box": [
+        0.8,
+        6,
+        11.73,
+        0.4
+      ]
+    }
+  ]
+}

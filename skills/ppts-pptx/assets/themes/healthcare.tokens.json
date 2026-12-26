@@ -1,0 +1,418 @@
+{
+ "id": "builtin-healthcare",
+ "name": "医疗健康",
+ "description": "浅青绿柔和配色，圆角卡片，适合健康科普与医疗行业汇报。",
+ "scenario": "健康科普 / 医疗行业",
+ "tags": [
+  "医疗",
+  "柔和",
+  "科普"
+ ],
+ "accent": "#0B7A70",
+ "dark_mode": false,
+ "palette": {
+  "primary": "#0B7A70",
+  "accent": "#0B7A70",
+  "accent_text": "#0B6E66",
+  "on_primary": "#FFFFFF",
+  "bg": "#F0FAF9",
+  "surface": "#FFFFFF",
+  "ink": "#0F4F4A",
+  "muted": "#3F6B66",
+  "border": "#CDE8E4"
+ },
+ "semantic_roles": {
+  "data-series-2": "#0E9488",
+  "data-series-3": "#7FB5AE",
+  "data-series-4": "#4E6E58",
+  "data-series-5": "#5B8DEF",
+  "data-series-6": "#B0703C",
+  "success": "#15803D",
+  "warning": "#B45309",
+  "danger": "#B3261E"
+ },
+ "typography": {
+  "platform_font": true
+ },
+ "type_scale": {
+  "display": 40,
+  "title": 28,
+  "subtitle": 18,
+  "heading": 16,
+  "body": 14,
+  "caption": 12,
+  "micro": 11
+ },
+ "decoration": {
+  "top_bar": true,
+  "top_bar_height": 0.05,
+  "cover_ghost": false,
+  "card_radius": true,
+  "panel_fill": "surface",
+  "card_outline": true
+ },
+ "layout_variant": {
+  "name": "healthcare",
+  "safe_area": {
+   "left": 0.7,
+   "top": 0.45,
+   "width": 11.93,
+   "height": 6.55
+  },
+  "content_top": 2.2,
+  "header": {
+   "atoms": [
+    {
+     "id": "kicker",
+     "kind": "text",
+     "bind": "slots.kicker",
+     "style_ref": "kicker",
+     "box": [
+      0.8,
+      0.55,
+      11.7,
+      0.4
+     ],
+     "optional": true
+    },
+    {
+     "id": "title",
+     "kind": "text",
+     "bind": "slots.title",
+     "style_ref": "title",
+     "box": [
+      0.8,
+      0.95,
+      11.7,
+      0.85
+     ]
+    },
+    {
+     "id": "title.rule",
+     "kind": "rect",
+     "style_ref": "rule.accent",
+     "box": [
+      0.8,
+      1.84,
+      0.6,
+      0.05
+     ]
+    }
+   ],
+   "slots": {
+    "kicker": {
+     "type": "string",
+     "max_chars": 30,
+     "optional": true,
+     "desc": "页眉小标签（栏目 · 科普主题）"
+    },
+    "title": {
+     "type": "string",
+     "max_chars": 28,
+     "desc": "一句话标题（讲清一个健康结论）"
+    }
+   }
+  }
+ },
+ "framework": {
+  "pages": [
+   {
+    "role": "cover",
+    "slots": [
+     {
+      "id": "kicker",
+      "box": [
+       0.8,
+       1.55,
+       9.5,
+       0.45
+      ],
+      "size": 12,
+      "cap": 30,
+      "optional": true
+     },
+     {
+      "id": "title",
+      "box": [
+       0.8,
+       2.05,
+       11.7,
+       1.7
+      ],
+      "size": 40,
+      "lines": 2,
+      "cap": 32
+     },
+     {
+      "id": "subtitle",
+      "box": [
+       0.8,
+       4.15,
+       10.5,
+       0.8
+      ],
+      "size": 18,
+      "lines": 2,
+      "cap": 40
+     },
+     {
+      "id": "meta",
+      "box": [
+       0.8,
+       6.55,
+       11.7,
+       0.4
+      ],
+      "size": 12,
+      "cap": 40,
+      "optional": true
+     }
+    ]
+   },
+   {
+    "role": "section",
+    "slots": [
+     {
+      "id": "number",
+      "box": [
+       0.8,
+       1.75,
+       4.5,
+       1.8
+      ],
+      "size": 96,
+      "cap": 3
+     },
+     {
+      "id": "title",
+      "box": [
+       0.8,
+       3.7,
+       11.7,
+       1.3
+      ],
+      "size": 36,
+      "lines": 1,
+      "cap": 22
+     }
+    ]
+   },
+   {
+    "role": "closing",
+    "slots": [
+     {
+      "id": "title",
+      "box": [
+       0.8,
+       2.7,
+       11.73,
+       1.3
+      ],
+      "size": 44,
+      "cap": 16
+     },
+     {
+      "id": "subtitle",
+      "box": [
+       0.8,
+       4.35,
+       11.73,
+       0.7
+      ],
+      "size": 18,
+      "cap": 40,
+      "optional": true
+     }
+    ]
+   }
+  ]
+ },
+ "visual_grammar": {
+  "allowed_atom_kinds": [
+   "text",
+   "multiline_text",
+   "rect",
+   "shape",
+   "native_chart",
+   "code_block",
+   "photo_panel",
+   "image"
+  ],
+  "forbidden_zones": [],
+  "min_font_size": 11
+ },
+ "locks": [
+  {
+   "field": "colors.background",
+   "mode": "template-locked"
+  }
+ ],
+ "narratives": {
+  "health-monthly": {
+   "title": "个人健康月报",
+   "pages": [
+    "cover",
+    "metrics",
+    "chart",
+    "bullets",
+    "process",
+    "cards",
+    "statement",
+    "closing"
+   ]
+  },
+  "health-education": {
+   "title": "健康科普讲座",
+   "pages": [
+    "cover",
+    "agenda",
+    "statement",
+    "compare",
+    "process",
+    "table",
+    "quote",
+    "closing"
+   ]
+  }
+ },
+ "samples": {
+  "framework": {
+   "cover": {
+    "kicker": "健康月报 · 11 月",
+    "title": "个人健康月报：整体达标 92%",
+    "subtitle": "心率 · 睡眠 · 运动 · 血压 四项月度回顾",
+    "meta": "慢病管理计划 · 家庭医生团队"
+   },
+   "section": {
+    "number": "01",
+    "title": "本月关键指标"
+   },
+   "closing": {
+    "title": "下月目标",
+    "subtitle": "睡眠 7.5h 以上 · 快走每周 5 次"
+   }
+  },
+  "layouts": {
+   "kpi-row-3": {
+    "kicker": "11 月回顾",
+    "title": "三项核心指标全部向好",
+    "items": [
+     {
+      "number": "72",
+      "label": "静息心率 bpm",
+      "trend": "-3",
+      "trend_up": true
+     },
+     {
+      "number": "7.5h",
+      "label": "平均睡眠",
+      "trend": "+0.4h",
+      "trend_up": true
+     },
+     {
+      "number": "92%",
+      "label": "指标达标",
+      "trend": "+5pt",
+      "trend_up": true
+     }
+    ],
+    "points": [
+     "有氧运动 12 次",
+     "血压维持平稳"
+    ]
+   },
+   "chart-takeaway": {
+    "kicker": "睡眠趋势",
+    "title": "深睡时长逐周改善",
+    "chart": {
+     "chart_type": "line_markers",
+     "categories": [
+      "W1",
+      "W2",
+      "W3",
+      "W4"
+     ],
+     "series": [
+      {
+       "name": "平均睡眠（小时）",
+       "values": [
+        6.9,
+        7.1,
+        7.4,
+        7.5
+       ]
+      }
+     ]
+    },
+    "takeaway": "第 4 周达到 7.5 小时目标线",
+    "points": [
+     "睡前手机减少",
+     "作息逐步前移"
+    ]
+   },
+   "table-4x3": {
+    "kicker": "复查安排",
+    "title": "12 月复查与随访",
+    "table": {
+     "columns": [
+      "项目",
+      "时间",
+      "状态"
+     ],
+     "rows": [
+      [
+       "血压随访",
+       "12 月 5 日",
+       "已预约"
+      ],
+      [
+       "血脂四项",
+       "12 月 12 日",
+       "待预约"
+      ],
+      [
+       "眼科检查",
+       "12 月 20 日",
+       "已预约"
+      ]
+     ]
+    }
+   },
+   "timeline-h": {
+    "kicker": "干预计划",
+    "title": "三个月生活方式干预",
+    "items": [
+     {
+      "date": "第 1 月",
+      "label": "记录基线",
+      "body": "饮食睡眠全记录"
+     },
+     {
+      "date": "第 2 月",
+      "label": "增加运动",
+      "body": "快走每周 5 次"
+     },
+     {
+      "date": "第 3 月",
+      "label": "巩固习惯",
+      "body": "复测指标对比"
+     },
+     {
+      "date": "第 4 月",
+      "label": "随访评估",
+      "body": "医生复盘调整"
+     }
+    ]
+   },
+   "bullets-1col": {
+    "kicker": "健康提醒",
+    "title": "本月三条重点关注",
+    "items": [
+     "静息心率 72 bpm，处于正常范围内",
+     "平均睡眠 7.5 h，已达到成人推荐时长",
+     "达标率 92%，血压晨峰仍需留意"
+    ]
+   }
+  }
+ }
+}

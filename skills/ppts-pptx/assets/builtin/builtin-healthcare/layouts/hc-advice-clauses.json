@@ -1,0 +1,66 @@
+{
+  "schema": "ppts-layout/1.0",
+  "id": "hc-advice-clauses",
+  "family": "bullets",
+  "variant_id": "hc-advice-clauses",
+  "title": "健康建议条款",
+  "goals": [
+    "advice",
+    "plan",
+    "points",
+    "content",
+    "建议",
+    "计划",
+    "要点"
+  ],
+  "density": "medium",
+  "header": true,
+  "slots": {
+    "items": {
+      "type": "array",
+      "min": 4,
+      "max": 4,
+      "desc": "建议条款",
+      "item": {
+        "heading": {
+          "type": "string",
+          "max_chars": 8
+        },
+        "body": {
+          "type": "string",
+          "max_chars": 36
+        }
+      }
+    }
+  },
+  "atoms": [
+    {
+      "id": "rule",
+      "kind": "rect",
+      "style_ref": "rule.accent",
+      "box": [
+        0.8,
+        2.35,
+        0.05,
+        4.35
+      ]
+    },
+    {
+      "id": "items",
+      "macro": "bullet",
+      "bind": "slots.items",
+      "grid": {
+        "box": [
+          1.25,
+          2.35,
+          11.3,
+          4.35
+        ],
+        "cols": 1,
+        "gap": 0.35,
+        "max_row": 0.85
+      }
+    }
+  ],
+  "fixed_base": "chrome"
+}

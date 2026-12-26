@@ -1,0 +1,413 @@
+{
+  "id": "builtin-esg",
+  "name": "可持续 ESG",
+  "description": "白底自然绿的清朗可信风，适合 ESG 报告与可持续发展披露。",
+  "scenario": "ESG 报告 / 可持续发展",
+  "tags": [
+    "绿色",
+    "披露",
+    "可信"
+  ],
+  "accent": "#15803D",
+  "dark_mode": false,
+  "palette": {
+    "primary": "#15803D",
+    "accent": "#15803D",
+    "accent_text": "#0F5C2C",
+    "on_primary": "#FFFFFF",
+    "bg": "#FFFFFF",
+    "surface": "#F0FDF4",
+    "ink": "#143A28",
+    "muted": "#4E6B5A",
+    "border": "#D3E8DA"
+  },
+  "semantic_roles": {
+    "data-series-2": "#2B7A9E",
+    "data-series-3": "#A16207",
+    "data-series-4": "#6B7C3C",
+    "data-series-5": "#7C4A9E",
+    "data-series-6": "#0E7490",
+    "success": "#15803D",
+    "warning": "#A16207",
+    "danger": "#B91C1C"
+  },
+  "typography": {
+    "platform_font": true
+  },
+  "type_scale": {
+    "display": 40,
+    "title": 28,
+    "subtitle": 18,
+    "heading": 16,
+    "body": 14,
+    "caption": 12,
+    "micro": 11
+  },
+  "decoration": {
+    "top_bar": true,
+    "top_bar_height": 0.05,
+    "cover_ghost": false,
+    "card_radius": true,
+    "panel_fill": "surface",
+    "card_outline": true
+  },
+  "layout_variant": {
+    "name": "esg-report",
+    "safe_area": {
+      "left": 0.7,
+      "top": 0.45,
+      "width": 11.93,
+      "height": 6.55
+    },
+    "content_top": 2.2,
+    "header": {
+      "atoms": [
+        {
+          "id": "kicker",
+          "kind": "text",
+          "bind": "slots.kicker",
+          "style_ref": "kicker",
+          "box": [
+            0.8,
+            0.55,
+            11.7,
+            0.4
+          ],
+          "optional": true
+        },
+        {
+          "id": "title.side",
+          "kind": "rect",
+          "style_ref": "rule.accent",
+          "box": [
+            0.8,
+            0.95,
+            0.07,
+            0.85
+          ]
+        },
+        {
+          "id": "title",
+          "kind": "text",
+          "bind": "slots.title",
+          "style_ref": "title",
+          "box": [
+            1.02,
+            0.95,
+            11.5,
+            0.85
+          ]
+        },
+        {
+          "id": "title.rule",
+          "kind": "rect",
+          "style_ref": "rule.line",
+          "box": [
+            0.8,
+            1.86,
+            11.7,
+            0.025
+          ]
+        }
+      ],
+      "slots": {
+        "kicker": {
+          "type": "string",
+          "max_chars": 30,
+          "optional": true,
+          "desc": "页眉小标签（议题 · 章节）"
+        },
+        "title": {
+          "type": "string",
+          "max_chars": 28,
+          "desc": "结论式标题（一句话说清本页主张）"
+        }
+      }
+    }
+  },
+  "framework": {
+    "pages": [
+      {
+        "role": "cover",
+        "slots": [
+          {
+            "id": "kicker",
+            "box": [
+              0.8,
+              1.55,
+              9.5,
+              0.45
+            ],
+            "size": 12,
+            "cap": 30,
+            "optional": true
+          },
+          {
+            "id": "title",
+            "box": [
+              0.8,
+              2.05,
+              11.7,
+              1.7
+            ],
+            "size": 40,
+            "lines": 2,
+            "cap": 32
+          },
+          {
+            "id": "subtitle",
+            "box": [
+              0.8,
+              4.15,
+              10.5,
+              0.8
+            ],
+            "size": 18,
+            "lines": 2,
+            "cap": 40
+          },
+          {
+            "id": "meta",
+            "box": [
+              0.8,
+              6.55,
+              11.7,
+              0.4
+            ],
+            "size": 12,
+            "cap": 40,
+            "optional": true
+          }
+        ]
+      },
+      {
+        "role": "section",
+        "slots": [
+          {
+            "id": "number",
+            "box": [
+              0.8,
+              1.75,
+              4.5,
+              1.8
+            ],
+            "size": 96,
+            "cap": 3
+          },
+          {
+            "id": "title",
+            "box": [
+              0.8,
+              3.7,
+              11.7,
+              1.3
+            ],
+            "size": 36,
+            "lines": 1,
+            "cap": 22
+          }
+        ]
+      },
+      {
+        "role": "closing",
+        "slots": [
+          {
+            "id": "title",
+            "box": [
+              0.8,
+              2.7,
+              11.73,
+              1.3
+            ],
+            "size": 44,
+            "cap": 16
+          },
+          {
+            "id": "subtitle",
+            "box": [
+              0.8,
+              4.35,
+              11.73,
+              0.7
+            ],
+            "size": 18,
+            "cap": 40,
+            "optional": true
+          }
+        ]
+      }
+    ]
+  },
+  "visual_grammar": {
+    "allowed_atom_kinds": [
+      "text",
+      "multiline_text",
+      "rect",
+      "shape",
+      "native_chart",
+      "code_block",
+      "photo_panel",
+      "image"
+    ],
+    "forbidden_zones": [],
+    "min_font_size": 11
+  },
+  "locks": [
+    {
+      "field": "colors.background",
+      "mode": "template-locked"
+    }
+  ],
+  "narratives": {
+    "esg-disclosure": {
+      "title": "2026 可持续发展报告",
+      "pages": [
+        "cover",
+        "agenda",
+        "metrics",
+        "chart",
+        "timeline",
+        "table",
+        "statement",
+        "closing"
+      ]
+    }
+  },
+  "samples": {
+    "framework": {
+      "cover": {
+        "kicker": "环境 · 社会 · 治理",
+        "title": "2026 可持续发展报告",
+        "subtitle": "减碳 38% · 绿电占比 64% · 5 座无废工厂",
+        "meta": "可持续发展委员会 · 2026 年 12 月"
+      },
+      "section": {
+        "number": "01",
+        "title": "环境绩效"
+      },
+      "closing": {
+        "title": "迈向 2030 目标",
+        "subtitle": "碳中和路线图 · 供应链协同披露"
+      }
+    },
+    "layouts": {
+      "kpi-row-3": {
+        "kicker": "年度环境绩效",
+        "title": "减碳 38%，绿电占比 64%",
+        "items": [
+          {
+            "number": "38%",
+            "label": "碳排放强度下降",
+            "trend": "+9pt",
+            "trend_up": true
+          },
+          {
+            "number": "64%",
+            "label": "绿电占比",
+            "trend": "+12pt",
+            "trend_up": true
+          },
+          {
+            "number": "5",
+            "label": "无废工厂",
+            "trend": "+2",
+            "trend_up": true
+          }
+        ],
+        "points": [
+          "范围三排放首次完成核算",
+          "水资源回用率提升至 82%"
+        ]
+      },
+      "chart-takeaway": {
+        "kicker": "减碳路径",
+        "title": "单位产品碳排放连续四年下降",
+        "chart": {
+          "chart_type": "line_markers",
+          "categories": [
+            "2022",
+            "2023",
+            "2024",
+            "2025",
+            "2026"
+          ],
+          "series": [
+            {
+              "name": "碳强度指数",
+              "values": [
+                100,
+                88,
+                76,
+                64,
+                62
+              ]
+            }
+          ]
+        },
+        "takeaway": "碳强度较基线下降 38%，超年度目标",
+        "points": [
+          "绿电采购扩容",
+          "余热回收改造"
+        ]
+      },
+      "table-4x3": {
+        "kicker": "议题管理",
+        "title": "实质性议题与治理机制",
+        "table": {
+          "columns": [
+            "议题",
+            "治理机制",
+            "状态"
+          ],
+          "rows": [
+            [
+              "气候变化",
+              "碳目标纳入高管考核",
+              "推进中"
+            ],
+            [
+              "供应链责任",
+              "供应商 ESG 分级评审",
+              "已落地"
+            ],
+            [
+              "循环经济",
+              "无废工厂认证",
+              "5 座完成"
+            ]
+          ]
+        }
+      },
+      "bullets-1col": {
+        "kicker": "治理举措",
+        "title": "三项年度治理行动",
+        "items": [
+          "发布供应商 ESG 行为准则并完成首轮评审",
+          "董事会设立可持续发展委员会",
+          "完成范围三排放首次独立鉴证"
+        ]
+      },
+      "timeline-h": {
+        "kicker": "计划",
+        "title": "通往 2030 碳中和路线图",
+        "items": [
+          {
+            "date": "2027",
+            "label": "绿电扩容",
+            "body": "绿电占比 70%"
+          },
+          {
+            "date": "2028",
+            "label": "无废全覆盖",
+            "body": "无废工厂达 8 座"
+          },
+          {
+            "date": "2030",
+            "label": "碳中和",
+            "body": "运营边界净零"
+          }
+        ]
+      }
+    }
+  }
+}

@@ -1,0 +1,138 @@
+{
+  "schema": "ppts-layout/1.0",
+  "id": "hc-vitals-trend",
+  "family": "chart",
+  "variant_id": "hc-vitals-trend",
+  "title": "体征趋势折线",
+  "goals": [
+    "trend",
+    "chart",
+    "vitals",
+    "history",
+    "趋势",
+    "走势",
+    "体征"
+  ],
+  "density": "medium",
+  "header": true,
+  "slots": {
+    "chart": {
+      "type": "object",
+      "desc": "原生折线图",
+      "fields": {
+        "chart_type": {
+          "type": "string",
+          "max_chars": 20
+        },
+        "categories": {
+          "type": "array",
+          "min": 2,
+          "max": 6,
+          "item": {
+            "type": "string",
+            "max_chars": 8
+          }
+        },
+        "series": {
+          "type": "array",
+          "min": 1,
+          "max": 2,
+          "item": {
+            "name": {
+              "type": "string",
+              "max_chars": 12
+            },
+            "values": {
+              "type": "array",
+              "min": 2,
+              "max": 6
+            }
+          }
+        }
+      }
+    },
+    "goal": {
+      "type": "string",
+      "max_chars": 16,
+      "desc": "目标区间"
+    },
+    "points": {
+      "type": "array",
+      "min": 2,
+      "max": 3,
+      "desc": "医生解读",
+      "item": {
+        "type": "string",
+        "max_chars": 26
+      }
+    }
+  },
+  "atoms": [
+    {
+      "id": "chart",
+      "kind": "native_chart",
+      "bind": "slots.chart",
+      "box": [
+        0.8,
+        2.2,
+        7.7,
+        4.5
+      ]
+    },
+    {
+      "id": "side.panel",
+      "kind": "shape",
+      "style_ref": "panel.outlined",
+      "box": [
+        8.8,
+        2.2,
+        3.8,
+        4.5
+      ],
+      "z": 0
+    },
+    {
+      "id": "side.kicker",
+      "kind": "text",
+      "literal": "目标",
+      "style_ref": "kicker",
+      "box": [
+        9.1,
+        2.5,
+        3.2,
+        0.35
+      ],
+      "z": 1
+    },
+    {
+      "id": "side.goal",
+      "kind": "text",
+      "bind": "slots.goal",
+      "style_ref": "card.heading",
+      "box": [
+        9.1,
+        2.95,
+        3.2,
+        0.9
+      ],
+      "z": 1
+    },
+    {
+      "id": "side.points",
+      "macro": "bullet",
+      "bind": "slots.points",
+      "grid": {
+        "box": [
+          9.1,
+          4.05,
+          3.2,
+          2.4
+        ],
+        "cols": 1,
+        "gap": 0.2,
+        "max_row": 0.75
+      }
+    }
+  ],
+  "fixed_base": "chrome"
+}
