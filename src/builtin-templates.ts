@@ -723,6 +723,11 @@ function packOf(raw: RawIndexPack): BuiltinPack | null {
   }
 }
 
+/** XML 文本转义（兜底 SVG 里的模板名）。 */
+function escapeXmlText(text: string): string {
+  return text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;')
+}
+
 /** 把 index.json 的 packs 合并进硬编码兜底：命中的 id 补 pack + thumb，index 独有的 id 追加。 */
 export function builtinTemplatesFromIndex(indexText: string | null): readonly BuiltinTemplate[] {
   let packs: RawIndexPack[] = []
@@ -752,20 +757,32 @@ export function builtinTemplatesFromIndex(indexText: string | null): readonly Bu
   })
   // index 独有的新模板包（硬编码兜底还没跟上时也能被工具面发现）
   for (const [id, pack] of packById) {
-    if (BUILTIN_TEMPLATES.some(template => template.id === id)) continue
+    const baseTemplate = BUILTIN_TEMPLATES.find(template => template.id === id)
+    if (baseTemplate !== undefined) continue
     const meta = packs.find(raw => asString(raw.id) === id) as Record<string, unknown>
     const thumbPath = join(pack.directory, 'thumbs', 'framework-cover.jpg')
+    const variantAccent = asString(meta.accent) || '#2F6FEB'
+    const variantName = asString(meta.name) || id
+    // 变体兜底示意：继承基包（variantOf）手绘 VI 示意 SVG；基包缺失时用强调色条 + 模板名，
+    // 不再落成一块纯色矩形（2026-12-26 真机反馈：变体缩略图 404 时卡片全是深蓝方块）。
+    const variantBase = asString(meta.variantOf)
+    const inherited = variantBase === '' ? undefined : BUILTIN_TEMPLATES.find(template => template.id === variantBase)
+    const fallbackSvg = inherited?.thumbSvg
+      ?? ('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 180">'
+        + '<rect width="320" height="180" fill="#1b2f57"/><rect width="320" height="4" fill="' + escapeXmlText(variantAccent) + '"/>'
+        + '<text x="24" y="98" fill="#ffffff" font-size="16" font-weight="700" ' + FONT + '>' + escapeXmlText(variantName) + '</text>'
+        + '</svg>')
     merged.push({
       id,
       source: 'builtin',
-      name: asString(meta.name) || id,
+      name: variantName,
       description: asString(meta.description),
       scenario: asString(meta.scenario),
       tags: asStringArray(meta.tags),
       ratio: '16:9',
-      accent: asString(meta.accent) || '#2F6FEB',
+      accent: variantAccent,
       samplePages: typeof meta.sample_pages === 'number' ? meta.sample_pages : 0,
-      thumbSvg: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 180"><rect width="320" height="180" fill="#1b2f57"/></svg>',
+      thumbSvg: fallbackSvg,
       pack,
       ...(existsSync(thumbPath) ? { thumb: '/super-ppts/templates/builtin-thumb/' + id + '/thumbs/framework-cover.jpg' } : {}),
     })

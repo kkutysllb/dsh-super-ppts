@@ -1225,7 +1225,7 @@ const enDict = () => (dictCalls.find((d) => d.ns === 'superPpts') || {}).dicts?.
   const nonOptional = dshPeers.filter((k) => meta[k]?.optional !== true)
   check('契约层：dsh peer 全部 optional（防 pnpm 自动安装整棵引擎树）', dshPeers.length > 0 && nonOptional.length === 0,
     nonOptional.join(','))
-  check('契约层：版本号 2.3.1（模板 2.0 + 用户模板包审校/Copy to custom + HTML 线 playwright）', manifest.version === '2.3.1', String(manifest.version))
+  check('契约层：版本号 2.3.2（模板 2.0 + 用户模板包审校/Copy to custom + playwright；内置卡真实封面缩略图修复）', manifest.version === '2.3.2', String(manifest.version))
   check('契约层：engines.dsh 锁定 DSH 0.3 线（^0.3.0-rc.2）', manifest.engines && manifest.engines.dsh === '^0.3.0-rc.2', JSON.stringify(manifest.engines))
 }
 

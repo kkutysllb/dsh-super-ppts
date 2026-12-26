@@ -315,4 +315,35 @@ test('feature layouts: base packs carry 3 template-specific layouts; variants in
   for (const item of allBase) assert.equal(item.pack.layouts.length, 22, item.id + ' has 19 core + 3 feature layouts')
 })
 
+test('builtin thumbnails: all 160 packs expose a real cover thumb route; variant fallback SVG inherits base sketch', () => {
+  const list = bt.loadBuiltinTemplates()
+  assert.equal(list.length, 160)
+  let thumbs = 0
+  for (const item of list) {
+    assert.equal(typeof item.thumb, 'string', item.id + ' has thumb route')
+    assert.ok(item.thumb.startsWith('/super-ppts/templates/builtin-thumb/'), item.id + ' thumb prefix')
+    const rest = item.thumb.slice('/super-ppts/templates/builtin-thumb/'.length)
+    assert.match(rest, /^[a-z0-9-]+\/thumbs\/framework-cover\.jpg$/)
+    const file = routes.resolveBuiltinThumbPath(rest)
+    assert.ok(file && existsSync(file), item.id + ' cover thumb exists on disk: ' + rest)
+    thumbs += 1
+  }
+  assert.equal(thumbs, 160)
+  // 旧形状（无 item.thumb 的兜底条目）仍走旧样例路由
+  const legacy = routes.resolveBuiltinThumbPath('builtin-exec-review')
+  assert.ok(legacy && existsSync(legacy) && legacy.includes('builtin-thumbs'))
+  // 变体兜底示意：继承基包手绘 VI SVG（不是一块纯色矩形）
+  const minimal = JSON.stringify({ schema: 'ppts-builtin/2.0', packs: [{
+    id: 'builtin-bp-roadshow-education', name: '融资路演 · 教育行业', description: 'x', scenario: '商业计划', tags: ['教育'],
+    accent: '#B45309', families: ['metrics'], layouts: ['kpi-row-3'], framework_roles: ['cover'],
+    variantOf: 'builtin-bp-roadshow', variantKind: 'industry',
+  }] })
+  const rebuilt = bt.builtinTemplatesFromIndex(minimal)
+  const base = bt.loadBuiltinTemplates().find((item) => item.id === 'builtin-bp-roadshow')
+  const variant = rebuilt.find((item) => item.id === 'builtin-bp-roadshow-education')
+  assert.ok(variant, 'variant entry synthesized from index')
+  assert.equal(variant.thumbSvg, base.thumbSvg, 'variant fallback inherits base VI sketch')
+  assert.ok(variant.thumbSvg.includes('<text'), 'fallback is not a flat color block')
+})
+
 process.on('exit', () => rmSync(HOME, { recursive: true, force: true }))

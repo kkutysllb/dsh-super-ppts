@@ -592,3 +592,19 @@ test('browser: settings pack list renders and delete calls packs.delete', { skip
   const call = await page.evaluate(() => window.__apiCalls.find(item => item.method === 'packs.delete'))
   assert.equal(call.body.id, 'up-abc123')
 })
+
+test('browser: builtin pack cards load host pack cover thumb (/thumbs/framework-cover.jpg), legacy shape keeps old route', { skip }, async () => {
+  await openHarness()
+  const packA = Object.assign({}, PACK_A, {
+    id: 'builtin-bp-roadshow-education', name: '融资路演 · 教育行业', accent: '#B45309',
+    thumb: '/super-ppts/templates/builtin-thumb/builtin-bp-roadshow-education/thumbs/framework-cover.jpg',
+  })
+  await page.evaluate(({ a, b }) => window.__harness.renderPicker([a, b], []), { a: packA, b: PACK_B })
+  await page.waitForFunction(() => document.querySelectorAll('.sp-tpl-card').length === 2)
+  const srcs = await page.evaluate(() => Array.from(document.querySelectorAll('.sp-tpl-card')).map(card => Array.from(card.querySelectorAll('img.sp-tpl-thumb-img')).map(img => img.getAttribute('src'))))
+  assert.ok(srcs[0].some(src => src === '/super-ppts/templates/builtin-thumb/builtin-bp-roadshow-education/thumbs/framework-cover.jpg'), 'uses host pack thumb route: ' + JSON.stringify(srcs[0]))
+  assert.ok(!srcs[0].some(src => src === '/super-ppts/templates/builtin-thumb/builtin-bp-roadshow-education'), 'must not use legacy old-form URL when host thumb is present')
+  assert.equal(srcs[0].length, 1, 'no extra placeholder img for pack entries')
+  // 旧形状（无 item.thumb）：回落旧样例路由，保持兼容
+  assert.ok(srcs[1].some(src => src === '/super-ppts/templates/builtin-thumb/pack-b'), 'legacy fallback route kept: ' + JSON.stringify(srcs[1]))
+})
