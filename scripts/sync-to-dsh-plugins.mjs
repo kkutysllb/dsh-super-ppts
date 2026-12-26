@@ -15,7 +15,7 @@
  * 发版约定：本仓改动推送前先跑本脚本同步镜像并在 dsh-plugins 仓提交推送，
  * 保证两个安装入口（独立仓 / dsh-plugins 子目录）内容一致。
  */
-import { cpSync, existsSync, mkdirSync, readdirSync, readFileSync, rmSync, statSync } from 'node:fs'
+import { copyFileSync, existsSync, mkdirSync, readdirSync, readFileSync, rmSync, statSync } from 'node:fs'
 import { dirname, join, relative, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
@@ -34,7 +34,8 @@ function listFiles(root) {
   const out = []
   const walk = (dir) => {
     for (const name of readdirSync(dir)) {
-      if (name === '.DS_Store') continue
+      if (name === '.DS_Store' || name === '__pycache__' || name === '.pytest_cache' || name === '.mypy_cache') continue
+      if (name.endsWith('.pyc') || name.endsWith('.pyo')) continue
       const full = join(dir, name)
       if (statSync(full).isDirectory()) walk(full)
       else out.push(full)
@@ -98,6 +99,15 @@ mkdirSync(MIRROR, { recursive: true })
 for (const inc of INCLUDE) {
   const p = join(REPO_ROOT, inc)
   if (!existsSync(p)) continue
-  cpSync(p, join(MIRROR, inc), { recursive: true })
+  if (statSync(p).isFile()) {
+    mkdirSync(dirname(join(MIRROR, inc)), { recursive: true })
+    copyFileSync(p, join(MIRROR, inc))
+    continue
+  }
+  for (const f of listFiles(p)) {
+    const target = join(MIRROR, inc, relative(p, f))
+    mkdirSync(dirname(target), { recursive: true })
+    copyFileSync(f, target)
+  }
 }
-console.log('[sync-to-dsh-plugins] 镜像已重建：' + MIRROR)
+console.log('[sync-to-dsh-plugins] 镜像已重建（已过滤 __pycache__/*.pyc/.DS_Store）：' + MIRROR)
