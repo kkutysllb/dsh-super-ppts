@@ -1,0 +1,73 @@
+{
+  "schema": "ppts-layout/1.0",
+  "id": "code-block",
+  "family": "code",
+  "variant_id": "code-block",
+  "title": "代码 / API 示例页",
+  "goals": [
+    "code",
+    "api",
+    "demo",
+    "代码",
+    "示例",
+    "演示"
+  ],
+  "density": "medium",
+  "header": true,
+  "slots": {
+    "code": {
+      "type": "string",
+      "max_chars": 520,
+      "required": true,
+      "desc": "多行代码（换行分页，最多 14 行）"
+    },
+    "language": {
+      "type": "string",
+      "max_chars": 12,
+      "optional": true,
+      "desc": "语言标签（如 Python / cURL）"
+    },
+    "points": {
+      "type": "array",
+      "min": 1,
+      "max": 3,
+      "optional": true,
+      "item": {
+        "type": "string",
+        "max_chars": 24
+      }
+    }
+  },
+  "atoms": [
+    {
+      "id": "code",
+      "macro": "code_panel",
+      "bind": "slots.code",
+      "language_bind": "slots.language",
+      "box": [
+        0.8,
+        2.25,
+        11.73,
+        3.5
+      ]
+    },
+    {
+      "id": "points",
+      "macro": "bullet",
+      "bind": "slots.points",
+      "optional": true,
+      "grid": {
+        "box": [
+          0.8,
+          5.95,
+          11.73,
+          0.9
+        ],
+        "cols": 3,
+        "gap": 0.25,
+        "max_row": 0.85
+      }
+    }
+  ],
+  "fixed_base": "chrome"
+}

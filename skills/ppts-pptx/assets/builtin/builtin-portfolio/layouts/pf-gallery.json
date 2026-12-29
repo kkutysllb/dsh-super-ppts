@@ -1,0 +1,59 @@
+{
+  "schema": "ppts-layout/1.0",
+  "variant_id": "pf-gallery",
+  "density": "medium",
+  "header": true,
+  "fixed_base": "chrome",
+  "id": "pf-gallery",
+  "family": "image-text",
+  "title": "图库网格（2–4 图 + 图注）",
+  "goals": [
+    "gallery",
+    "portfolio",
+    "图库",
+    "作品集",
+    "案例墙",
+    "图集"
+  ],
+  "requires": [
+    "images"
+  ],
+  "slots": {
+    "images": {
+      "type": "array",
+      "min": 2,
+      "max": 4,
+      "required": true,
+      "desc": "作品图（每张需 image 路径）",
+      "item": {
+        "image": {
+          "type": "string",
+          "max_chars": 240,
+          "required": true
+        },
+        "caption": {
+          "type": "string",
+          "max_chars": 12,
+          "optional": true
+        }
+      }
+    }
+  },
+  "atoms": [
+    {
+      "id": "gallery",
+      "macro": "gallery",
+      "bind": "slots.images",
+      "grid": {
+        "box": [
+          0.8,
+          2.3,
+          11.73,
+          4.3
+        ],
+        "cols": "auto",
+        "gap": 0.24
+      }
+    }
+  ]
+}

@@ -2,13 +2,11 @@ import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { createHash } from 'node:crypto'
 import { mkdtempSync, mkdirSync, writeFileSync, rmSync } from 'node:fs'
+import { isolateHome } from './_home.mjs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 
-const HOME = mkdtempSync(join(tmpdir(), 'ppts-job-routes-'))
-process.env.HOME = HOME
-delete process.env.DSH_HOME
-delete process.env.QILIN_HOME
+const HOME = isolateHome('ppts-job-routes-')
 
 const { buildPptsApiHandlers } = await import('../lib/routes.js')
 const api = buildPptsApiHandlers()

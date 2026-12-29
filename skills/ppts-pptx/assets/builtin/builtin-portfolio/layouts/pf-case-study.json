@@ -1,0 +1,58 @@
+{
+  "schema": "ppts-layout/1.0",
+  "variant_id": "pf-case-study",
+  "density": "medium",
+  "header": true,
+  "fixed_base": "chrome",
+  "id": "pf-case-study",
+  "family": "process",
+  "title": "案例叙事（背景 → 行动 → 结果）",
+  "goals": [
+    "case",
+    "study",
+    "案例",
+    "复盘",
+    "背景",
+    "行动",
+    "结果"
+  ],
+  "slots": {
+    "items": {
+      "type": "array",
+      "min": 3,
+      "max": 3,
+      "required": true,
+      "desc": "三段式案例",
+      "item": {
+        "title": {
+          "type": "string",
+          "max_chars": 10,
+          "required": true
+        },
+        "body": {
+          "type": "string",
+          "max_chars": 24,
+          "required": true
+        }
+      }
+    }
+  },
+  "atoms": [
+    {
+      "id": "steps",
+      "macro": "step",
+      "bind": "slots.items",
+      "arrows": true,
+      "grid": {
+        "box": [
+          0.8,
+          2.5,
+          11.73,
+          3.4
+        ],
+        "cols": 3,
+        "gap": 0.6
+      }
+    }
+  ]
+}

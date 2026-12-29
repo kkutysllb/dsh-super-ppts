@@ -23,9 +23,10 @@
 
 ```markdown
 - [dsh-super-ppts](https://github.com/kkutysllb/dsh-super-ppts) — 演示文稿超级插件：
-  可编辑 PPTX（pptx-designer 引擎 + 结构机检/渲染验收闭环）与单文件 HTML 在线演示
-  （8 种形态）双交付，另有参考图重建线；侧边栏任务面板（大纲确认闸门 + 素材通道），
-  用户模板库与生成偏好持久化，`ppts_check/ppts_render/ppts_templates/ppts_task` 四原生工具。
+  可编辑 PPTX（pptx-designer 引擎 + 机检三道/渲染验收闭环）与单文件 HTML 在线演示
+  （11 种形态）双交付，另有参考图重建线；侧边栏 Job 流水线（G0–G5 闸门 + 大纲确认 + 素材通道），
+  231 套内置模板包，用户模板库与生成偏好持久化；原生工具 `ppts_check / ppts_render / ppts_templates /
+  ppts_contract / ppts_job / ppts_task / ppts_qc / ppts_speaker_notes / ppts_theme / ppts_icons`。
 ```
 
 **PR 注意**：先读目标仓 CONTRIBUTING/条目格式（字段顺序、是否要求中文/双语），

@@ -1,0 +1,75 @@
+{
+  "schema": "ppts-layout/1.0",
+  "id": "swot-2x2",
+  "family": "matrix",
+  "variant_id": "swot-2x2",
+  "title": "SWOT 2×2 战略分析",
+  "goals": [
+    "swot",
+    "战略分析",
+    "态势",
+    "优势劣势",
+    "矩阵",
+    "象限"
+  ],
+  "density": "high",
+  "header": true,
+  "slots": {
+    "items": {
+      "type": "array",
+      "min": 4,
+      "max": 4,
+      "required": true,
+      "desc": "四个象限（优势/劣势/机会/威胁）",
+      "item": {
+        "heading": {
+          "type": "string",
+          "max_chars": 8,
+          "required": true
+        },
+        "body": {
+          "type": "string",
+          "max_chars": 28,
+          "optional": true
+        }
+      }
+    },
+    "takeaway": {
+      "type": "string",
+      "max_chars": 26,
+      "optional": true,
+      "desc": "战略结论"
+    }
+  },
+  "atoms": [
+    {
+      "id": "swot",
+      "macro": "swot",
+      "bind": "slots.items",
+      "grid": {
+        "box": [
+          0.8,
+          2.3,
+          11.73,
+          3.65
+        ],
+        "cols": 2,
+        "gap": 0.3
+      }
+    },
+    {
+      "id": "takeaway",
+      "kind": "text",
+      "bind": "slots.takeaway",
+      "style_ref": "chart.takeaway",
+      "box": [
+        0.8,
+        6.15,
+        11.73,
+        0.45
+      ],
+      "optional": true
+    }
+  ],
+  "fixed_base": "chrome"
+}

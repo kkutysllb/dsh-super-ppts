@@ -8,6 +8,7 @@
 
 | 版本 | 日期 | 说明 |
 |---|---|---|
+| [v2.3.3](v2.3.3.md) | 2026-12-29 | DSH 0.4.0-rc.1 兼容（engines.dsh 放宽为 0.3/0.4 双线）+ Windows 宿主适配（venv 路径 / Python 输出编码 / 测试隔离）+ 内置技能、工具、模板全面丰富升级 |
 | [v2.2.1](v2.2.1.md) | 2026-12-22 | headless Chrome 启动器隔离 profile（export_html / shot.js / 宿主 G4 截图回退各用临时 --user-data-dir）：修复 ProcessSingleton profile 占用导致「无产物、Command failed」的偶发失败；新增启动器契约测试；冒烟失败详情带退出码 + stderr 尾部 |
 | [v2.2.0](v2.2.0.md) | 2026-12-14 | DSH 0.3.0-rc.2+ 兼容：engines.dsh 锁定 0.3 线 + 7 条 WebServer 路由显式 auth=required + 客户端 meta.stylesheets 交给宿主 renderer + 真实 DSH 准入/浏览器 meta 测试 |
 | [v2.1.0](v2.1.0.md) | 2026-12-14 | 流水线加固：闸门顺序/交付 manifest/UI token、分格式 QC（HTML+内建通用门+G4 渲染截图）、契约裁决与证据 hash 失效、ppts_job plan/工单重试/修复重置、Job 轮询与面板闭环、客户端单一真源与 Playwright 浏览器测试 |

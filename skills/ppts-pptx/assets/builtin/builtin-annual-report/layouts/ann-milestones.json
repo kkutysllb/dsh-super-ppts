@@ -1,0 +1,62 @@
+{
+  "schema": "ppts-layout/1.0",
+  "variant_id": "ann-milestones",
+  "density": "medium",
+  "header": true,
+  "fixed_base": "chrome",
+  "id": "ann-milestones",
+  "family": "timeline",
+  "title": "年度大事记（5 个里程碑）",
+  "goals": [
+    "milestone",
+    "annual",
+    "大事记",
+    "年度事件",
+    "历程"
+  ],
+  "slots": {
+    "items": {
+      "type": "array",
+      "min": 3,
+      "max": 5,
+      "required": true,
+      "desc": "年度里程碑",
+      "item": {
+        "date": {
+          "type": "string",
+          "max_chars": 10,
+          "required": true
+        },
+        "label": {
+          "type": "string",
+          "max_chars": 12,
+          "required": true
+        },
+        "body": {
+          "type": "string",
+          "max_chars": 20,
+          "optional": true
+        }
+      }
+    }
+  },
+  "atoms": [
+    {
+      "id": "items",
+      "macro": "timeline_item",
+      "bind": "slots.items",
+      "line_y": 3.75,
+      "grid": {
+        "box": [
+          0.8,
+          2.3,
+          11.73,
+          3.9
+        ],
+        "cols": "auto",
+        "max_cols": 5,
+        "gap": 0.2
+      }
+    }
+  ]
+}

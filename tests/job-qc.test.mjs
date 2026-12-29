@@ -1,13 +1,11 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { mkdtempSync, mkdirSync, writeFileSync, rmSync } from 'node:fs'
+import { isolateHome } from './_home.mjs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 
-const HOME = mkdtempSync(join(tmpdir(), 'ppts-job-qc-'))
-process.env.HOME = HOME
-delete process.env.DSH_HOME
-delete process.env.QILIN_HOME
+const HOME = isolateHome('ppts-job-qc-')
 
 const jobs = await import('../lib/jobs.js')
 const { runJobQc } = await import('../lib/job-qc.js')

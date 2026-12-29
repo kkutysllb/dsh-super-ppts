@@ -1,13 +1,11 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { mkdtempSync, readFileSync, writeFileSync, mkdirSync, rmSync } from 'node:fs'
+import { isolateHome } from './_home.mjs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 
-const HOME = mkdtempSync(join(tmpdir(), 'ppts-contracts-'))
-process.env.HOME = HOME
-delete process.env.DSH_HOME
-delete process.env.QILIN_HOME
+const HOME = isolateHome('ppts-contracts-')
 
 const { normalizeSpec, contractFile, readContract, ensureContract } = await import('../lib/contracts.js')
 const spec = JSON.parse(readFileSync(new URL('./fixtures/contract-spec.json', import.meta.url), 'utf8'))

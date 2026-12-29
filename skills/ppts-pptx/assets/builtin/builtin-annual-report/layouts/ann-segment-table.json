@@ -1,0 +1,82 @@
+{
+  "schema": "ppts-layout/1.0",
+  "variant_id": "ann-segment-table",
+  "density": "high",
+  "header": true,
+  "fixed_base": "chrome",
+  "id": "ann-segment-table",
+  "family": "table",
+  "title": "分部数据表（4 列 × 5 行）",
+  "goals": [
+    "segment",
+    "table",
+    "分部",
+    "业务数据",
+    "数据表"
+  ],
+  "slots": {
+    "table": {
+      "type": "object",
+      "required": true,
+      "desc": "分部数据",
+      "fields": {
+        "columns": {
+          "type": "array",
+          "min": 2,
+          "max": 4,
+          "required": true,
+          "item": {
+            "type": "string",
+            "max_chars": 8
+          }
+        },
+        "rows": {
+          "type": "array",
+          "min": 2,
+          "max": 5,
+          "required": true,
+          "item": {
+            "type": "array",
+            "min": 2,
+            "max": 4,
+            "item": {
+              "type": "string",
+              "max_chars": 14
+            }
+          }
+        }
+      }
+    },
+    "takeaway": {
+      "type": "string",
+      "max_chars": 24,
+      "optional": true
+    }
+  },
+  "atoms": [
+    {
+      "id": "table",
+      "macro": "table",
+      "bind": "slots.table",
+      "box": [
+        0.8,
+        2.3,
+        11.73,
+        3.7
+      ]
+    },
+    {
+      "id": "takeaway",
+      "kind": "text",
+      "bind": "slots.takeaway",
+      "style_ref": "chart.takeaway",
+      "box": [
+        0.8,
+        6.2,
+        11.73,
+        0.45
+      ],
+      "optional": true
+    }
+  ]
+}

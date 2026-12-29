@@ -11,7 +11,7 @@ import { packageRoot } from './paths.js'
 import { findPython } from './python.js'
 
 export interface RenderDeckInput { deckPath: string; outDir: string }
-export interface RenderDeckOutcome { ok: boolean; pdfPath?: string; pngPaths?: string[]; error?: string }
+export interface RenderDeckOutcome { ok: boolean; pdfPath?: string; pngPaths?: string[]; outDir?: string; error?: string; log?: string }
 export interface ScreenshotOutcome { ok: boolean; screenshotPath?: string; error?: string }
 
 interface RunResult { ok: boolean; stdout: string; stderr: string }
@@ -27,20 +27,22 @@ function run(cmd: string, args: readonly string[], timeoutMs: number): Promise<R
 export async function renderPptxDeck(input: RenderDeckInput): Promise<RenderDeckOutcome> {
   const python = await findPython()
   if (python === null) return { ok: false, error: '未找到可用的 Python 3，无法渲染 PPTX' }
-  mkdirSync(input.outDir, { recursive: true })
+  const outDir = resolve(input.outDir)
+  mkdirSync(outDir, { recursive: true })
   const script = join(packageRoot, 'skills', 'ppts-pptx', 'scripts', 'render_pptx.py')
-  const result = await run(python.cmd, [...python.args, script, resolve(input.deckPath), '--out', resolve(input.outDir)], 360_000)
-  if (!result.ok) return { ok: false, error: '渲染失败：' + (result.stderr || result.stdout || 'render_pptx 退出非 0').trim().slice(-1500) }
+  const result = await run(python.cmd, [...python.args, script, resolve(input.deckPath), '--out', outDir], 360_000)
+  const log = (result.stdout + '\n' + result.stderr).trim().slice(-1000)
+  if (!result.ok) return { ok: false, error: '渲染失败：' + (result.stderr || result.stdout || 'render_pptx 退出非 0').trim().slice(-1500), log }
   const base = basename(input.deckPath, extname(input.deckPath))
-  const pdfPath = join(input.outDir, base + '.pdf')
-  if (!existsSync(pdfPath) || statSync(pdfPath).size === 0) return { ok: false, error: '渲染未产出可读 PDF：' + pdfPath }
-  const pngPaths = readdirSync(input.outDir)
+  const pdfPath = join(outDir, base + '.pdf')
+  if (!existsSync(pdfPath) || statSync(pdfPath).size === 0) return { ok: false, error: '渲染未产出可读 PDF：' + pdfPath, log }
+  const pngPaths = readdirSync(outDir)
     .filter(name => name.startsWith(base) && name.toLowerCase().endsWith('.png'))
     .sort((a, b) => a.localeCompare(b, undefined, { numeric: true }))
-    .map(name => join(input.outDir, name))
+    .map(name => join(outDir, name))
     .filter(file => existsSync(file) && statSync(file).size > 0)
-  if (pngPaths.length === 0) return { ok: false, error: '渲染未产出非空 PNG（pdftoppm 可能失败）' }
-  return { ok: true, pdfPath, pngPaths }
+  if (pngPaths.length === 0) return { ok: false, error: '渲染未产出非空 PNG（pdftoppm 可能失败）', log }
+  return { ok: true, pdfPath, pngPaths, outDir, log }
 }
 
 /** HTML 截图：优先 playwright CLI（含系统 Chrome channel），再回退 macOS Chrome headless。 */

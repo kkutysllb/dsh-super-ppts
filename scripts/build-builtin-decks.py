@@ -18,6 +18,7 @@ from __future__ import annotations
 
 import argparse
 import os
+import platform
 import shutil
 import subprocess
 import sys
@@ -604,26 +605,69 @@ SOFFICE_FALLBACKS = [
     "/usr/bin/soffice",
     "/opt/libreoffice/program/soffice",
 ]
+PDFTOPPM_FALLBACKS = [
+    "/opt/homebrew/bin/pdftoppm",
+    "/usr/local/bin/pdftoppm",
+    "/usr/bin/pdftoppm",
+]
 
 
 def probe_soffice():
+    """与 compiler/build_pptx.py / render_pptx.py / build-builtin-templates.py 同一口径。"""
     found = shutil.which("soffice")
     if found:
         return found
     for candidate in SOFFICE_FALLBACKS:
         if os.path.isfile(candidate):
             return candidate
+    if platform.system() == "Windows":
+        for env_key in ("ProgramFiles", "ProgramFiles(x86)", "LOCALAPPDATA"):
+            base = os.environ.get(env_key)
+            if not base:
+                continue
+            candidate = os.path.join(base, "LibreOffice", "program", "soffice.exe")
+            if os.path.isfile(candidate):
+                return candidate
+    return None
+
+
+def probe_pdftoppm():
+    """PATH → macOS/Linux 固定路径 → Windows WinGet Poppler 包目录 / Program Files。"""
+    found = shutil.which("pdftoppm")
+    if found:
+        return found
+    for candidate in PDFTOPPM_FALLBACKS:
+        if os.path.isfile(candidate):
+            return candidate
+    if platform.system() == "Windows":
+        local = os.environ.get("LOCALAPPDATA")
+        winget = os.path.join(local, "Microsoft", "WinGet", "Packages") if local else None
+        if winget and os.path.isdir(winget):
+            for pkg in sorted(os.listdir(winget)):
+                if "poppler" not in pkg.lower():
+                    continue
+                for root, _dirs, files in os.walk(os.path.join(winget, pkg)):
+                    if "pdftoppm.exe" in files:
+                        return os.path.join(root, "pdftoppm.exe")
+        for env_key in ("ProgramFiles", "ProgramFiles(x86)"):
+            base = os.environ.get(env_key)
+            if not base:
+                continue
+            for rel in (("poppler", "Library", "bin", "pdftoppm.exe"), ("poppler", "bin", "pdftoppm.exe")):
+                candidate = os.path.join(base, *rel)
+                if os.path.isfile(candidate):
+                    return candidate
     return None
 
 
 def render_thumbs():
     soffice = probe_soffice()
     if soffice is None:
-        print("[decks] ERROR: 未找到 soffice，无法渲染缩略图（deck 已生成）")
+        print("[decks] ERROR: 未找到 soffice（LibreOffice；已查 PATH、/Applications/LibreOffice.app、Program Files/LOCALAPPDATA\\LibreOffice）；无法渲染缩略图（deck 已生成）")
         return False
-    pdftoppm = shutil.which("pdftoppm")
+    pdftoppm = probe_pdftoppm()
     if pdftoppm is None:
-        print("[decks] ERROR: 未找到 pdftoppm，无法渲染缩略图（deck 已生成）")
+        print("[decks] ERROR: 未找到 pdftoppm（poppler；已查 PATH 与 WinGet Poppler 包目录）；无法渲染缩略图（deck 已生成）")
         return False
     os.makedirs(THUMBS_DIR, exist_ok=True)
     ids = sorted(os.listdir(DECKS_DIR))

@@ -1,0 +1,106 @@
+{
+  "id": "builtin-editorial-calm",
+  "name": "杂志编辑风 · 柔和版",
+  "description": "米白衬线、金色点缀，图文并重，适合品牌故事与内容叙事。（柔和版）",
+  "scenario": "品牌故事 / 内容叙事",
+  "tags": [
+    "编辑",
+    "图文",
+    "叙事"
+  ],
+  "accent": "#A8833B",
+  "dark_mode": false,
+  "framework_roles": [
+    "cover",
+    "section",
+    "closing"
+  ],
+  "layouts": [
+    "agenda-2col",
+    "agenda-rows",
+    "bullets-1col",
+    "bullets-2col",
+    "cards-3",
+    "cards-4",
+    "chart-takeaway",
+    "code-block",
+    "compare-2",
+    "ed-cover-lede",
+    "ed-data-column",
+    "ed-lede-2col",
+    "funnel-4",
+    "gantt-h",
+    "image-right",
+    "kpi-hero-2",
+    "kpi-row-3",
+    "matrix-2x2",
+    "persona-1",
+    "process-h-4",
+    "process-h-5",
+    "pyramid-4",
+    "quote-center",
+    "quote-wall-6",
+    "statement-center",
+    "swot-2x2",
+    "table-4x3",
+    "team-3",
+    "timeline-h"
+  ],
+  "families": [
+    "agenda",
+    "bullets",
+    "cards",
+    "chart",
+    "code",
+    "compare",
+    "funnel",
+    "image-text",
+    "matrix",
+    "metrics",
+    "persona",
+    "process",
+    "pyramid",
+    "quote",
+    "statement",
+    "table",
+    "team",
+    "timeline"
+  ],
+  "narratives": {
+    "city-features": {
+      "title": "城市观察特辑",
+      "pages": [
+        "cover",
+        "statement",
+        "image-text",
+        "bullets",
+        "quote",
+        "chart",
+        "cards",
+        "closing"
+      ]
+    },
+    "brand-story": {
+      "title": "品牌故事讲述",
+      "pages": [
+        "cover",
+        "agenda",
+        "image-text",
+        "timeline",
+        "quote",
+        "metrics",
+        "statement",
+        "closing"
+      ]
+    }
+  },
+  "sample_pages": 32,
+  "engine": {
+    "version": "1.0.0b11",
+    "min": "1.0.0b11"
+  },
+  "colorBucket": "orange",
+  "tone": "light",
+  "variantOf": "builtin-editorial",
+  "variantKind": "color"
+}

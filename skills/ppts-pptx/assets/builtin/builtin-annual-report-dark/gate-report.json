@@ -1,0 +1,61 @@
+{
+  "pack": "builtin-annual-report-dark",
+  "ok": true,
+  "gates": {
+    "coverage": {
+      "ok": true,
+      "inherited": "base pack"
+    },
+    "contrast": {
+      "ok": true,
+      "ratios": {
+        "ink/bg": 19.068,
+        "muted/bg": 8.511,
+        "on_primary/accent": 7.473,
+        "accent-text/surface": 4.526,
+        "success/bg": 6.28,
+        "warning/bg": 6.665,
+        "danger/bg": 5.581
+      },
+      "min": 4.5
+    },
+    "theme": {
+      "ok": true,
+      "slots": 12,
+      "ea_font": true
+    },
+    "ids": {
+      "ok": true,
+      "missing_slots": [],
+      "missing_chrome": [],
+      "index_drift": []
+    },
+    "ceiling": {
+      "ok": true,
+      "skipped": "variant 复用基包版式几何"
+    },
+    "floor": {
+      "ok": true,
+      "skipped": "variant 复用基包版式几何"
+    },
+    "framework": {
+      "ok": true,
+      "status": "PASS",
+      "issues": []
+    },
+    "leak": {
+      "ok": true,
+      "leaked": []
+    },
+    "ok": true
+  },
+  "failures": [],
+  "thumbs": {
+    "ok": true,
+    "count": 1,
+    "labels": [
+      "framework-cover"
+    ]
+  },
+  "publishable": true
+}

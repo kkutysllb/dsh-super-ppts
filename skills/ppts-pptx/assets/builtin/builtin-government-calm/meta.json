@@ -1,0 +1,93 @@
+{
+  "id": "builtin-government-calm",
+  "name": "政务汇报 · 柔和版",
+  "description": "米白底红头金线的庄重规范风，适合政务汇报与党建宣讲。（柔和版）",
+  "scenario": "政务汇报 / 党建宣讲",
+  "tags": [
+    "政务",
+    "庄重",
+    "规范"
+  ],
+  "accent": "#AC4530",
+  "dark_mode": false,
+  "framework_roles": [
+    "cover",
+    "section",
+    "closing"
+  ],
+  "layouts": [
+    "agenda-2col",
+    "agenda-rows",
+    "bullets-1col",
+    "bullets-2col",
+    "cards-3",
+    "cards-4",
+    "chart-takeaway",
+    "code-block",
+    "compare-2",
+    "funnel-4",
+    "gantt-h",
+    "gov-livelihood-kpi",
+    "gov-measure-effect",
+    "gov-priority-cards",
+    "image-right",
+    "kpi-hero-2",
+    "kpi-row-3",
+    "matrix-2x2",
+    "persona-1",
+    "process-h-4",
+    "process-h-5",
+    "pyramid-4",
+    "quote-center",
+    "quote-wall-6",
+    "statement-center",
+    "swot-2x2",
+    "table-4x3",
+    "team-3",
+    "timeline-h"
+  ],
+  "families": [
+    "agenda",
+    "bullets",
+    "cards",
+    "chart",
+    "code",
+    "compare",
+    "funnel",
+    "image-text",
+    "matrix",
+    "metrics",
+    "persona",
+    "process",
+    "pyramid",
+    "quote",
+    "statement",
+    "table",
+    "team",
+    "timeline"
+  ],
+  "narratives": {
+    "government-report": {
+      "title": "全市数字化转型工作汇报",
+      "pages": [
+        "cover",
+        "agenda",
+        "metrics",
+        "chart",
+        "process",
+        "table",
+        "statement",
+        "closing"
+      ]
+    }
+  },
+  "sample_pages": 32,
+  "engine": {
+    "version": "1.0.0b11",
+    "min": "1.0.0b11"
+  },
+  "colorBucket": "red",
+  "tone": "light",
+  "variantOf": "builtin-government",
+  "variantKind": "color"
+}

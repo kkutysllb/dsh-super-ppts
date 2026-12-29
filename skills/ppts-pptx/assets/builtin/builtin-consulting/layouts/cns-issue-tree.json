@@ -1,0 +1,64 @@
+{
+  "schema": "ppts-layout/1.0",
+  "variant_id": "cns-issue-tree",
+  "density": "high",
+  "header": true,
+  "fixed_base": "chrome",
+  "id": "cns-issue-tree",
+  "family": "process",
+  "title": "议题树（一主三支 MECE 拆解）",
+  "goals": [
+    "issue-tree",
+    "议题树",
+    "问题树",
+    "拆解",
+    "MECE",
+    "议题"
+  ],
+  "slots": {
+    "root": {
+      "type": "string",
+      "max_chars": 14,
+      "required": true,
+      "desc": "根议题"
+    },
+    "branches": {
+      "type": "array",
+      "min": 3,
+      "max": 3,
+      "required": true,
+      "desc": "三条 MECE 分支",
+      "item": {
+        "heading": {
+          "type": "string",
+          "max_chars": 10,
+          "required": true
+        },
+        "points": {
+          "type": "array",
+          "min": 2,
+          "max": 3,
+          "required": true,
+          "item": {
+            "type": "string",
+            "max_chars": 20
+          }
+        }
+      }
+    }
+  },
+  "atoms": [
+    {
+      "id": "tree",
+      "macro": "issue_tree",
+      "root_bind": "slots.root",
+      "branches_bind": "slots.branches",
+      "box": [
+        0.8,
+        2.25,
+        11.73,
+        4.4
+      ]
+    }
+  ]
+}

@@ -14,7 +14,7 @@ import { existsSync, mkdirSync, readFileSync, renameSync, writeFileSync } from '
 import { join } from 'node:path'
 import { packageRoot } from './paths.js'
 import { STORE_ROOT, type TemplateRecord } from './templates.js'
-import { findPythonFor, runPython } from './python.js'
+import { findPptxPython, runPython } from './python.js'
 
 export type ContractStatus = 'pending' | 'parsed' | 'missing' | 'ambiguous' | 'stale' | 'free'
 
@@ -135,7 +135,8 @@ function roleFor(level: string | undefined, index: number): string {
   return 'custom:level-' + String(index + 1)
 }
 
-function constraintsFrom(description?: string, styleNotes?: string): ContractConstraint[] {
+/** 把「模板描述 + 风格备注」拆成逐条硬性约束（tools.ts 与契约共用唯一实现）。 */
+export function constraintsFrom(description?: string, styleNotes?: string): ContractConstraint[] {
   const out: ContractConstraint[] = []
   for (const [source, text] of [['description', description], ['style-notes', styleNotes]] as const) {
     if (typeof text !== 'string') continue
@@ -274,8 +275,8 @@ export function normalizeSpec(input: {
 }
 
 async function defaultRunSpec(file: string): Promise<TemplateSpec> {
-  const python = await findPythonFor(['pptx'])
-  if (python === null) throw new Error('未找到可导入 python-pptx 的 Python 3（已尝试 python3 / /usr/bin/python3 / python / py -3）')
+  const python = await findPptxPython()
+  if (python === null) throw new Error('未找到可导入 python-pptx 的 Python 3（已尝试 PATH 候选与插件 venv 回落）')
   const result = await runPython(python, [TEMPLATE_SPEC_SCRIPT, file, '--json'], 120_000)
   if (!result.ok) throw new Error('template_spec 失败：' + (result.stderr || result.stdout).slice(0, 2000))
   try {

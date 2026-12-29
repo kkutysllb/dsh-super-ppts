@@ -2,14 +2,12 @@ import { test, before, after } from 'node:test'
 import assert from 'node:assert/strict'
 import { createServer } from 'node:http'
 import { existsSync, mkdtempSync, readFileSync, rmSync } from 'node:fs'
+import { isolateHome } from './_home.mjs'
 import { tmpdir } from 'node:os'
 import { join, resolve } from 'node:path'
 import { pathToFileURL } from 'node:url'
 
-const HOME = mkdtempSync(join(tmpdir(), 'ppts-browser-test-'))
-process.env.HOME = HOME
-delete process.env.DSH_HOME
-delete process.env.QILIN_HOME
+const HOME = isolateHome('ppts-browser-test-')
 const jobs = await import('../lib/jobs.js')
 
 async function loadPlaywright() {

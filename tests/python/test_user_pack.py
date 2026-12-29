@@ -166,7 +166,9 @@ class UserPackTests(unittest.TestCase):
         review = userpack.copy_builtin_pack(src, out, pack_id="copy-exec-a1b2", name="高管经营汇报 副本")
         self.assertEqual(review["pack"]["kind"], "copy")
         self.assertEqual(review["pack"]["copiedFrom"], "builtin-exec-review")
-        self.assertEqual(review["pack"]["layouts"], 22)
+        # 版式数随核心版式库演进（19→26 + 每包 3 特色页），从源包 meta 推导而非写死
+        src_meta = json.loads((src / "meta.json").read_text(encoding="utf-8"))
+        self.assertEqual(review["pack"]["layouts"], len(src_meta["layouts"]))
         self.assertEqual(review["pack"]["frameworkRoles"], ["cover", "section", "closing"])
         self.assertTrue(review["contrast"]["ok"])
         self.assertEqual(len(list((out / "layouts").glob("*.json"))), 3)
@@ -178,7 +180,8 @@ class UserPackTests(unittest.TestCase):
         vsrc = BUILTIN / "builtin-exec-review-light"
         vout = self.tmp / "copy-variant"
         vreview = userpack.copy_builtin_pack(vsrc, vout, pack_id="copy-exec-light-c3d4", name="浅色版 副本")
-        self.assertEqual(vreview["pack"]["layouts"], 22)
+        vsrc_meta = json.loads((vsrc / "meta.json").read_text(encoding="utf-8"))
+        self.assertEqual(vreview["pack"]["layouts"], len(vsrc_meta["layouts"]))
         self.assertNotIn("variantOf", json.loads((vout / "meta.json").read_text(encoding="utf-8")))
         self.assertEqual(len(list((vout / "layouts").glob("*.json"))), 3)
         self.assertEqual(vreview["palette"]["background"].upper(), "#EFF0F3")
@@ -189,7 +192,8 @@ class UserPackTests(unittest.TestCase):
         self.assertTrue(vv["ok"], vv.get("error", vv.get("status")))
         # pack 可被 TemplatePack 加载（相邻版式轮换等核心能力可用）
         tpl = pack_mod.TemplatePack(vout)
-        self.assertEqual(len(tpl.layouts), 22)
+        out_meta = json.loads((out / "meta.json").read_text(encoding="utf-8"))
+        self.assertEqual(len(tpl.layouts), len(out_meta["layouts"]))
 
     def test_refuses_to_wipe_foreign_out_dir(self):
         # 防「out-dir 误传为 user-packs 根」：含其它包目录/其它 meta.id 时拒绝清空

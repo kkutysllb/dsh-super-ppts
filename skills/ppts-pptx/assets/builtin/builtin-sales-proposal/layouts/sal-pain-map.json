@@ -1,0 +1,106 @@
+{
+  "schema": "ppts-layout/1.0",
+  "variant_id": "sal-pain-map",
+  "density": "medium",
+  "header": true,
+  "fixed_base": "chrome",
+  "id": "sal-pain-map",
+  "family": "compare",
+  "title": "痛点对照（现状 vs 目标）",
+  "goals": [
+    "pain",
+    "compare",
+    "痛点",
+    "现状",
+    "目标"
+  ],
+  "slots": {
+    "left": {
+      "type": "object",
+      "required": true,
+      "desc": "现状",
+      "fields": {
+        "heading": {
+          "type": "string",
+          "max_chars": 12,
+          "required": true
+        },
+        "points": {
+          "type": "array",
+          "min": 2,
+          "max": 4,
+          "required": true,
+          "item": {
+            "type": "string",
+            "max_chars": 22
+          }
+        }
+      }
+    },
+    "right": {
+      "type": "object",
+      "required": true,
+      "desc": "目标",
+      "fields": {
+        "heading": {
+          "type": "string",
+          "max_chars": 12,
+          "required": true
+        },
+        "points": {
+          "type": "array",
+          "min": 2,
+          "max": 4,
+          "required": true,
+          "item": {
+            "type": "string",
+            "max_chars": 22
+          }
+        }
+      }
+    },
+    "takeaway": {
+      "type": "string",
+      "max_chars": 26,
+      "optional": true
+    }
+  },
+  "atoms": [
+    {
+      "id": "left",
+      "macro": "panel_list",
+      "bind": "slots.left",
+      "box": [
+        0.8,
+        2.3,
+        5.72,
+        3.7
+      ]
+    },
+    {
+      "id": "right",
+      "macro": "panel_list",
+      "bind": "slots.right",
+      "box": [
+        6.81,
+        2.3,
+        5.72,
+        3.7
+      ],
+      "panel_style": "panel.outlined"
+    },
+    {
+      "id": "takeaway",
+      "kind": "text",
+      "bind": "slots.takeaway",
+      "style_ref": "chart.takeaway",
+      "box": [
+        0.8,
+        6.15,
+        11.73,
+        0.45
+      ],
+      "optional": true
+    }
+  ]
+}

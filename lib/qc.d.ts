@@ -9,6 +9,8 @@ export interface QcCheck {
     status: QcCheckStatus;
     reportPath: string;
     detail?: string;
+    /** 该检查项的失败条目（与 QcResult.blockers 同一份；PASS 时为空数组）。 */
+    blockers: unknown[];
 }
 export interface QcResult {
     ok: boolean;
@@ -40,4 +42,10 @@ export declare function runPptxQc(input: {
     qcDir: string;
     deps?: QcRunDeps;
     genericMinSizePt?: number;
+    /** 直接指定 template_spec JSON 路径（typography --spec）；与 contract 的 spec 派生二选一。 */
+    specPath?: string;
+    /** typography 阈值覆写（ppts_qc）：最小字号/字体白名单/最大配色数。 */
+    minSizePt?: number;
+    fonts?: string[];
+    maxColors?: number;
 }): Promise<QcResult>;

@@ -14,6 +14,71 @@ from . import budget
 TYPE_SCALE = {"display": 40, "title": 28, "subtitle": 18, "heading": 16, "body": 14, "caption": 12, "micro": 11}
 
 FONT_KEYS = ("heading", "body", "mono", "cjk_fallback")
+MONO_FONT_DEFAULT = "Consolas"
+
+
+def extra_atom_styles(scale: Mapping[str, int] | None = None, heading: str | None = None, body: str | None = None, mono: str | None = None) -> dict[str, Any]:
+    """新版式（funnel / pyramid / gantt / persona / quote_wall / swot / code）的命名样式。
+
+    """
+    s = {**TYPE_SCALE, **(scale or {})}
+    h = {"font_name": heading} if heading else {}
+    b = {"font_name": body} if body else {}
+    m = {"font_name": mono or MONO_FONT_DEFAULT}
+    return {
+        # funnel / pyramid 色带
+        "band.bg": {"kind": "shape", "shape_type": "RECTANGLE", "fill": "accent"},
+        "band.outline": {"kind": "shape", "shape_type": "RECTANGLE", "fill": "background", "line": "accent"},
+        "band.label": {"font_size": s["caption"], "bold": True, "color": "on_primary", "align": "left", **h},
+        "band.label.center": {"font_size": s["caption"], "bold": True, "color": "on_primary", "align": "center", **h},
+        "band.value": {"font_size": s["heading"], "bold": True, "color": "on_primary", "align": "right", **h},
+        "band.note": {"font_size": s["micro"], "bold": False, "color": "on_primary", "align": "left", **b},
+        "band.label.ink": {"font_size": s["caption"], "bold": True, "color": "text_dark", "align": "left", **h},
+        "band.value.ink": {"font_size": s["heading"], "bold": True, "color": "text_dark", "align": "right", **h},
+        "band.note.ink": {"font_size": s["micro"], "bold": False, "color": "text_muted", "align": "left", **b},
+        # gantt
+        "gantt.period": {"font_size": s["micro"], "bold": True, "color": "text_muted", "align": "center", **h},
+        "gantt.task": {"font_size": s["caption"], "bold": True, "color": "text_dark", "align": "left", **h},
+        "gantt.owner": {"font_size": s["micro"], "bold": False, "color": "text_muted", "align": "left", **b},
+        "gantt.bar": {"kind": "shape", "shape_type": "ROUNDED_RECTANGLE", "fill": "accent"},
+        "gantt.bar.progress": {"kind": "rect", "fill": "on_primary"},
+        "gantt.grid": {"kind": "rect", "fill": "border"},
+        # persona
+        "persona.name": {"font_size": s["heading"], "bold": True, "color": "text_dark", "align": "left", **h},
+        "persona.role": {"font_size": s["caption"], "bold": True, "color": "accent-text", "align": "left", **b},
+        "persona.tagline": {"font_size": s["body"], "bold": False, "color": "text_muted", "align": "left", **b},
+        # quote wall
+        "quote.wall.mark": {"font_size": 24, "bold": True, "color": "accent", "align": "left", **h},
+        "quote.wall.text": {"font_size": s["body"], "bold": True, "color": "text_dark", "align": "left", **h},
+        "quote.wall.attr": {"font_size": s["caption"], "bold": False, "color": "text_muted", "align": "left", **b},
+        # code
+        "code.panel": {"kind": "shape", "shape_type": "RECTANGLE", "fill": "surface", "line": "border"},
+        "code.line": {"font_size": s["caption"], "bold": False, "color": "text_dark", "align": "left", **m},
+        "code.lineno": {"font_size": s["caption"], "bold": False, "color": "text_muted", "align": "right", **m},
+        "code.lang": {"font_size": s["caption"], "bold": True, "color": "accent-text", "align": "right", **b},
+        # pricing tiers
+        "price.name": {"font_size": s["heading"], "bold": True, "color": "text_dark", "align": "left", **h},
+        "price.name.on": {"font_size": s["heading"], "bold": True, "color": "on_primary", "align": "left", **h},
+        "price.value": {"font_size": 24, "bold": True, "color": "accent-text", "align": "left", **h},
+        "price.value.on": {"font_size": 24, "bold": True, "color": "on_primary", "align": "left", **h},
+        "price.unit": {"font_size": s["micro"], "bold": False, "color": "text_muted", "align": "left", **b},
+        "price.unit.on": {"font_size": s["micro"], "bold": False, "color": "on_primary", "align": "left", **b},
+        "price.feature": {"font_size": s["caption"], "bold": False, "color": "text_body", "align": "left", **b},
+        "price.feature.on": {"font_size": s["caption"], "bold": False, "color": "on_primary", "align": "left", **b},
+        "price.badge.bg": {"kind": "shape", "shape_type": "RECTANGLE", "fill": "accent"},
+        "price.badge.bg.on": {"kind": "shape", "shape_type": "RECTANGLE", "fill": "on_primary"},
+        "price.badge": {"font_size": s["caption"], "bold": True, "color": "on_primary", "align": "center", **h},
+        "price.badge.on": {"font_size": s["caption"], "bold": True, "color": "accent", "align": "center", **h},
+        "price.marker": {"kind": "rect", "fill": "accent"},
+        "price.marker.on": {"kind": "rect", "fill": "on_primary"},
+        # gallery
+        "gallery.caption": {"font_size": s["caption"], "bold": False, "color": "text_muted", "align": "center", **b},
+    }
+
+
+def fallback_extra_atom_styles() -> dict[str, Any]:
+    """旧包 context.json 里没有新版式命名样式时的兜底（角色色由引擎按当前主题解析）。"""
+    return extra_atom_styles()
 
 
 def tokens_to_context(tokens: Mapping[str, Any]) -> dict[str, Any]:
@@ -148,6 +213,7 @@ def atom_styles_from_tokens(tokens: Mapping[str, Any]) -> dict[str, Any]:
         "chart.caption": {"font_size": scale["caption"], "bold": False, "color": "text_muted", "align": "left", **b},
         "chart.takeaway": {"font_size": scale["body"], "bold": True, "color": "text_dark", "align": "left", **b},
     }
+    styles.update(extra_atom_styles(scale, heading_font, body_font, ctx["typography"].get("mono")))
     return styles
 
 
@@ -268,4 +334,4 @@ def apply_theme_xml(prs: Any, tokens: Mapping[str, Any]) -> bool:
         return False
 
 
-__all__ = ["FONT_KEYS", "TYPE_SCALE", "apply_theme_xml", "atom_styles_from_tokens", "contrast_ratio", "platform_cjk_font", "platform_typography_override", "resolve_typography", "theme_xml", "tokens_to_context"]
+__all__ = ["FONT_KEYS", "MONO_FONT_DEFAULT", "TYPE_SCALE", "apply_theme_xml", "atom_styles_from_tokens", "contrast_ratio", "extra_atom_styles", "fallback_extra_atom_styles", "platform_cjk_font", "platform_typography_override", "resolve_typography", "theme_xml", "tokens_to_context"]

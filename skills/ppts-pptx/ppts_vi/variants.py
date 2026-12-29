@@ -1,12 +1,13 @@
 # -*- coding: utf-8 -*-
 """模板变体派生（颜色变体 × 行业变体）。
 
-16 个精修基模板 × (2 颜色变体 + 7 行业变体) = 48 个颜色外观 + 112 个行业外观；
+基模板 × (3 颜色变体 + 7 行业变体)：tone/vivid/calm + 金融/科技/教育/政务/医疗/消费/制造；
 变体复用基包的版式库（几何不变），只替换主题 token，因此构建只需轻门 + 封面缩略图。
 
-颜色变体（每基模板 2 个）：
+颜色变体（每基模板 3 个）：
   - 浅色版/深色版：深浅反相（dark↔light），配色按对比度自动校正；
   - 强调色版：强调色色相旋转 +150°（保持亮度），on_primary/accent_text 自动重算。
+  - 柔和版（calm）：强调色与 muted 混合 35%（低饱和），其余按对比度自动校正。
 行业变体（7 个固定行业配色）：金融 / 科技 / 教育 / 政务 / 医疗 / 消费 / 制造。
 """
 from __future__ import annotations
@@ -20,6 +21,7 @@ from . import theme
 COLOR_VARIANTS: list[dict[str, str]] = [
     {"key": "tone", "name": "浅色版", "kind": "color"},
     {"key": "vivid", "name": "强调色版", "kind": "color"},
+    {"key": "calm", "name": "柔和版", "kind": "color"},
 ]
 
 INDUSTRIES: list[dict[str, Any]] = [
@@ -87,6 +89,34 @@ def pick_on_primary(accent: str, preferred: str | None = None) -> str:
     white = theme.contrast_ratio("#FFFFFF", accent)
     dark = theme.contrast_ratio("#0F172A", accent)
     return "#FFFFFF" if white >= dark else "#0F172A"
+
+
+def color_bucket(accent: str) -> str:
+    """强调色 → 色相桶（blue/red/green/orange/purple/neutral；与客户端筛选同一口径）。"""
+    r, g, b = _hex_to_rgb(accent)
+    hi, lo = max(r, g, b), min(r, g, b)
+    if hi <= 0:
+        return "neutral"
+    if (hi - lo) / hi < 0.15 or hi < 0.08:
+        return "neutral"
+    delta = hi - lo
+    if hi == r:
+        hue = 60 * (((g - b) / delta) % 6)
+    elif hi == g:
+        hue = 60 * ((b - r) / delta + 2)
+    else:
+        hue = 60 * ((r - g) / delta + 4)
+    if hue < 0:
+        hue += 360
+    if hue < 20 or hue >= 330:
+        return "red"
+    if hue < 65:
+        return "orange"
+    if hue < 170:
+        return "green"
+    if hue < 260:
+        return "blue"
+    return "purple"
 
 
 def ensure_accent_foreground(accent: str, preferred: str | None = None, minimum: float = 4.5) -> tuple[str, str]:
@@ -162,6 +192,13 @@ def _tokens_from_roles(base: Mapping[str, Any], roles: Mapping[str, str], dark_m
     if tag and tag not in tags:
         tags.append(tag)
     tokens["tags"] = tags
+    industries = [t for t in (tokens.get("industries") or []) if t]
+    if kind == "industry" and tag:
+        industries = [tag] + [t for t in industries if t != tag]
+    if industries:
+        tokens["industries"] = industries
+    tokens["colorBucket"] = color_bucket(roles["accent"])
+    tokens["tone"] = "dark" if dark_mode else "light"
     tokens["variantOf"] = base["id"]
     tokens["variantKind"] = kind
     tokens["variantSuffix"] = suffix
@@ -226,6 +263,16 @@ def derive_color_variant(base: Mapping[str, Any], key: str) -> dict[str, Any]:
         for key in ("success", "warning", "danger"):
             roles[key] = ensure_contrast(roles[key], base_roles["background"])
         return _tokens_from_roles(base, roles, dark, suffix="vivid", name_suffix="强调色版", kind="color")
+    if key == "calm":
+        accent, on_primary = ensure_accent_foreground(mix(base_roles["accent"], base_roles["muted"], 0.35), None)
+        if dark:
+            accent_text = ensure_contrast(mix(accent, "#FFFFFF", 0.35), base_roles["surface"])
+        else:
+            accent_text = ensure_contrast(mix(accent, "#000000", 0.25), base_roles["surface"])
+        roles = {**base_roles, "accent": accent, "accent-text": accent_text, "on_primary": on_primary, "primary": accent}
+        for role_key in ("success", "warning", "danger"):
+            roles[role_key] = ensure_contrast(roles[role_key], base_roles["background"])
+        return _tokens_from_roles(base, roles, dark, suffix="calm", name_suffix="柔和版", kind="color")
     raise KeyError(f"unknown color variant: {key}")
 
 
@@ -247,10 +294,10 @@ def derive_industry_variant(base: Mapping[str, Any], industry: Mapping[str, Any]
 
 
 def all_variants(base: Mapping[str, Any]) -> list[dict[str, Any]]:
-    """一个基模板的全部 9 个变体（2 颜色 + 7 行业）。"""
+    """一个基模板的全部变体（len(COLOR_VARIANTS) 颜色 + len(INDUSTRIES) 行业；当前 3 + 7 = 10）。"""
     out = [derive_color_variant(base, item["key"]) for item in COLOR_VARIANTS]
     out += [derive_industry_variant(base, item) for item in INDUSTRIES]
     return out
 
 
-__all__ = ["COLOR_VARIANTS", "INDUSTRIES", "all_variants", "derive_color_variant", "derive_industry_variant", "ensure_accent_foreground", "ensure_contrast", "mix", "pick_on_primary", "rotate_hue"]
+__all__ = ["COLOR_VARIANTS", "INDUSTRIES", "all_variants", "color_bucket", "derive_color_variant", "derive_industry_variant", "ensure_accent_foreground", "ensure_contrast", "mix", "pick_on_primary", "rotate_hue"]

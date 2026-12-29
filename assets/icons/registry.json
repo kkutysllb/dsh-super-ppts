@@ -1,0 +1,3078 @@
+{
+ "version": "0.468.0",
+ "categories": [
+  "business",
+  "data",
+  "tech",
+  "people",
+  "arrows",
+  "status",
+  "media",
+  "documents",
+  "layout",
+  "communication",
+  "security",
+  "time"
+ ],
+ "icons": [
+  {
+   "name": "briefcase",
+   "category": "business",
+   "tags": [
+    "work",
+    "bag",
+    "baggage",
+    "folder",
+    "briefcase"
+   ],
+   "license": "ISC"
+  },
+  {
+   "name": "building-2",
+   "category": "business",
+   "tags": [
+    "business",
+    "company",
+    "enterprise",
+    "skyscraper",
+    "organisation",
+    "organization",
+    "building"
+   ],
+   "license": "ISC"
+  },
+  {
+   "name": "landmark",
+   "category": "business",
+   "tags": [
+    "bank",
+    "building",
+    "capitol",
+    "finance",
+    "money",
+    "government",
+    "institution",
+    "landmark"
+   ],
+   "license": "ISC"
+  },
+  {
+   "name": "store",
+   "category": "business",
+   "tags": [
+    "shop",
+    "supermarket",
+    "stand",
+    "boutique",
+    "building",
+    "store"
+   ],
+   "license": "ISC"
+  },
+  {
+   "name": "shopping-bag",
+   "category": "business",
+   "tags": [
+    "ecommerce",
+    "cart",
+    "purchase",
+    "store",
+    "shopping",
+    "bag"
+   ],
+   "license": "ISC"
+  },
+  {
+   "name": "shopping-cart",
+   "category": "business",
+   "tags": [
+    "trolley",
+    "cart",
+    "basket",
+    "e-commerce",
+    "store",
+    "purchase",
+    "products",
+    "items",
+    "shopping"
+   ],
+   "license": "ISC"
+  },
+  {
+   "name": "handshake",
+   "category": "business",
+   "tags": [
+    "agreement",
+    "partnership",
+    "deal",
+    "business",
+    "assistance",
+    "cooperation",
+    "friendship",
+    "union",
+    "handshake"
+   ],
+   "license": "ISC"
+  },
+  {
+   "name": "wallet",
+   "category": "business",
+   "tags": [
+    "money",
+    "finance",
+    "pocket",
+    "wallet"
+   ],
+   "license": "ISC"
+  },
+  {
+   "name": "coins",
+   "category": "business",
+   "tags": [
+    "money",
+    "cash",
+    "finance",
+    "gamble",
+    "coins"
+   ],
+   "license": "ISC"
+  },
+  {
+   "name": "banknote",
+   "category": "business",
+   "tags": [
+    "currency",
+    "money",
+    "payment",
+    "banknote"
+   ],
+   "license": "ISC"
+  },
+  {
+   "name": "credit-card",
+   "category": "business",
+   "tags": [
+    "bank",
+    "purchase",
+    "payment",
+    "cc",
+    "credit",
+    "card"
+   ],
+   "license": "ISC"
+  },
+  {
+   "name": "receipt",
+   "category": "business",
+   "tags": [
+    "bill",
+    "voucher",
+    "slip",
+    "check",
+    "counterfoil",
+    "currency",
+    "dollar",
+    "usd",
+    "receipt"
+   ],
+   "license": "ISC"
+  },
+  {
+   "name": "percent",
+   "category": "business",
+   "tags": [
+    "percentage",
+    "modulo",
+    "modulus",
+    "remainder",
+    "%",
+    "sale",
+    "discount",
+    "offer",
+    "percent"
+   ],
+   "license": "ISC"
+  },
+  {
+   "name": "megaphone",
+   "category": "business",
+   "tags": [
+    "advertisement",
+    "attention",
+    "alert",
+    "notification",
+    "megaphone"
+   ],
+   "license": "ISC"
+  },
+  {
+   "name": "rocket",
+   "category": "business",
+   "tags": [
+    "release",
+    "boost",
+    "launch",
+    "space",
+    "version",
+    "rocket"
+   ],
+   "license": "ISC"
+  },
+  {
+   "name": "lightbulb",
+   "category": "business",
+   "tags": [
+    "idea",
+    "bright",
+    "lights",
+    "lightbulb"
+   ],
+   "license": "ISC"
+  },
+  {
+   "name": "target",
+   "category": "business",
+   "tags": [
+    "logo",
+    "bullseye",
+    "deadline",
+    "projects",
+    "overview",
+    "work",
+    "productivity",
+    "target"
+   ],
+   "license": "ISC"
+  },
+  {
+   "name": "award",
+   "category": "business",
+   "tags": [
+    "achievement",
+    "badge",
+    "rosette",
+    "prize",
+    "winner",
+    "award"
+   ],
+   "license": "ISC"
+  },
+  {
+   "name": "trophy",
+   "category": "business",
+   "tags": [
+    "prize",
+    "sports",
+    "winner",
+    "achievement",
+    "award",
+    "trophy"
+   ],
+   "license": "ISC"
+  },
+  {
+   "name": "factory",
+   "category": "business",
+   "tags": [
+    "building",
+    "business",
+    "energy",
+    "industry",
+    "manufacture",
+    "sector",
+    "factory"
+   ],
+   "license": "ISC"
+  },
+  {
+   "name": "database",
+   "category": "data",
+   "tags": [
+    "storage",
+    "memory",
+    "container",
+    "tin",
+    "pot",
+    "bytes",
+    "servers",
+    "database"
+   ],
+   "license": "ISC"
+  },
+  {
+   "name": "chart-column",
+   "category": "data",
+   "tags": [
+    "statistics",
+    "analytics",
+    "diagram",
+    "graph",
+    "chart",
+    "column"
+   ],
+   "license": "ISC"
+  },
+  {
+   "name": "chart-bar",
+   "category": "data",
+   "tags": [
+    "statistics",
+    "analytics",
+    "diagram",
+    "graph",
+    "chart",
+    "bar"
+   ],
+   "license": "ISC"
+  },
+  {
+   "name": "chart-line",
+   "category": "data",
+   "tags": [
+    "statistics",
+    "analytics",
+    "diagram",
+    "graph",
+    "chart",
+    "line"
+   ],
+   "license": "ISC"
+  },
+  {
+   "name": "chart-pie",
+   "category": "data",
+   "tags": [
+    "statistics",
+    "analytics",
+    "diagram",
+    "presentation",
+    "chart",
+    "pie"
+   ],
+   "license": "ISC"
+  },
+  {
+   "name": "chart-area",
+   "category": "data",
+   "tags": [
+    "statistics",
+    "analytics",
+    "diagram",
+    "graph",
+    "area",
+    "chart"
+   ],
+   "license": "ISC"
+  },
+  {
+   "name": "chart-scatter",
+   "category": "data",
+   "tags": [
+    "statistics",
+    "analytics",
+    "diagram",
+    "graph",
+    "chart",
+    "scatter"
+   ],
+   "license": "ISC"
+  },
+  {
+   "name": "table",
+   "category": "data",
+   "tags": [
+    "spreadsheet",
+    "grid",
+    "table"
+   ],
+   "license": "ISC"
+  },
+  {
+   "name": "table-2",
+   "category": "data",
+   "tags": [
+    "spreadsheet",
+    "grid",
+    "table"
+   ],
+   "license": "ISC"
+  },
+  {
+   "name": "sheet",
+   "category": "data",
+   "tags": [
+    "spreadsheets",
+    "table",
+    "excel",
+    "sheet"
+   ],
+   "license": "ISC"
+  },
+  {
+   "name": "filter",
+   "category": "data",
+   "tags": [
+    "funnel",
+    "hopper",
+    "filter"
+   ],
+   "license": "ISC"
+  },
+  {
+   "name": "sigma",
+   "category": "data",
+   "tags": [
+    "sum",
+    "calculate",
+    "formula",
+    "math",
+    "enumeration",
+    "enumerate",
+    "sigma"
+   ],
+   "license": "ISC"
+  },
+  {
+   "name": "binary",
+   "category": "data",
+   "tags": [
+    "code",
+    "digits",
+    "computer",
+    "zero",
+    "one",
+    "boolean",
+    "binary"
+   ],
+   "license": "ISC"
+  },
+  {
+   "name": "gauge",
+   "category": "data",
+   "tags": [
+    "dashboard",
+    "dial",
+    "meter",
+    "speed",
+    "pressure",
+    "measure",
+    "level",
+    "gauge"
+   ],
+   "license": "ISC"
+  },
+  {
+   "name": "activity",
+   "category": "data",
+   "tags": [
+    "pulse",
+    "action",
+    "motion",
+    "movement",
+    "exercise",
+    "fitness",
+    "healthcare",
+    "heart rate monitor",
+    "activity"
+   ],
+   "license": "ISC"
+  },
+  {
+   "name": "trending-up",
+   "category": "data",
+   "tags": [
+    "statistics",
+    "trending",
+    "up"
+   ],
+   "license": "ISC"
+  },
+  {
+   "name": "trending-down",
+   "category": "data",
+   "tags": [
+    "statistics",
+    "trending",
+    "down"
+   ],
+   "license": "ISC"
+  },
+  {
+   "name": "layers",
+   "category": "data",
+   "tags": [
+    "stack",
+    "pile",
+    "pages",
+    "sheets",
+    "paperwork",
+    "copies",
+    "copy",
+    "layers"
+   ],
+   "license": "ISC"
+  },
+  {
+   "name": "cpu",
+   "category": "tech",
+   "tags": [
+    "processor",
+    "cores",
+    "technology",
+    "computer",
+    "chip",
+    "circuit",
+    "memory",
+    "ram",
+    "cpu"
+   ],
+   "license": "ISC"
+  },
+  {
+   "name": "server",
+   "category": "tech",
+   "tags": [
+    "cloud",
+    "storage",
+    "server"
+   ],
+   "license": "ISC"
+  },
+  {
+   "name": "cloud",
+   "category": "tech",
+   "tags": [
+    "weather",
+    "cloud"
+   ],
+   "license": "ISC"
+  },
+  {
+   "name": "hard-drive",
+   "category": "tech",
+   "tags": [
+    "computer",
+    "server",
+    "memory",
+    "data",
+    "ssd",
+    "disk",
+    "hard disk",
+    "hard",
+    "drive"
+   ],
+   "license": "ISC"
+  },
+  {
+   "name": "monitor",
+   "category": "tech",
+   "tags": [
+    "tv",
+    "screen",
+    "display",
+    "virtual machine",
+    "vm",
+    "monitor"
+   ],
+   "license": "ISC"
+  },
+  {
+   "name": "smartphone",
+   "category": "tech",
+   "tags": [
+    "phone",
+    "cellphone",
+    "device",
+    "screen",
+    "smartphone"
+   ],
+   "license": "ISC"
+  },
+  {
+   "name": "laptop",
+   "category": "tech",
+   "tags": [
+    "computer",
+    "screen",
+    "remote",
+    "laptop"
+   ],
+   "license": "ISC"
+  },
+  {
+   "name": "terminal",
+   "category": "tech",
+   "tags": [
+    "code",
+    "command line",
+    "prompt",
+    "shell",
+    "terminal"
+   ],
+   "license": "ISC"
+  },
+  {
+   "name": "code",
+   "category": "tech",
+   "tags": [
+    "source",
+    "programming",
+    "html",
+    "xml",
+    "code"
+   ],
+   "license": "ISC"
+  },
+  {
+   "name": "code-xml",
+   "category": "tech",
+   "tags": [
+    "source",
+    "programming",
+    "html",
+    "xml",
+    "code"
+   ],
+   "license": "ISC"
+  },
+  {
+   "name": "braces",
+   "category": "tech",
+   "tags": [
+    "json",
+    "code",
+    "token",
+    "curly brackets",
+    "data",
+    "{",
+    "}",
+    "braces"
+   ],
+   "license": "ISC"
+  },
+  {
+   "name": "bot",
+   "category": "tech",
+   "tags": [
+    "robot",
+    "ai",
+    "chat",
+    "assistant",
+    "bot"
+   ],
+   "license": "ISC"
+  },
+  {
+   "name": "brain-circuit",
+   "category": "tech",
+   "tags": [
+    "mind",
+    "intellect",
+    "artificial intelligence",
+    "ai",
+    "deep learning",
+    "machine learning",
+    "computing",
+    "brain",
+    "circuit"
+   ],
+   "license": "ISC"
+  },
+  {
+   "name": "wifi",
+   "category": "tech",
+   "tags": [
+    "connection",
+    "signal",
+    "wireless",
+    "wifi"
+   ],
+   "license": "ISC"
+  },
+  {
+   "name": "settings",
+   "category": "tech",
+   "tags": [
+    "cog",
+    "edit",
+    "gear",
+    "preferences",
+    "settings"
+   ],
+   "license": "ISC"
+  },
+  {
+   "name": "wrench",
+   "category": "tech",
+   "tags": [
+    "account",
+    "settings",
+    "spanner",
+    "diy",
+    "toolbox",
+    "build",
+    "construction",
+    "wrench"
+   ],
+   "license": "ISC"
+  },
+  {
+   "name": "workflow",
+   "category": "tech",
+   "tags": [
+    "action",
+    "continuous integration",
+    "ci",
+    "automation",
+    "devops",
+    "network",
+    "node",
+    "connection",
+    "workflow"
+   ],
+   "license": "ISC"
+  },
+  {
+   "name": "git-branch",
+   "category": "tech",
+   "tags": [
+    "code",
+    "version control",
+    "git",
+    "branch"
+   ],
+   "license": "ISC"
+  },
+  {
+   "name": "git-merge",
+   "category": "tech",
+   "tags": [
+    "code",
+    "version control",
+    "git",
+    "merge"
+   ],
+   "license": "ISC"
+  },
+  {
+   "name": "container",
+   "category": "tech",
+   "tags": [
+    "storage",
+    "shipping",
+    "freight",
+    "supply chain",
+    "docker",
+    "environment",
+    "devops",
+    "code",
+    "container"
+   ],
+   "license": "ISC"
+  },
+  {
+   "name": "user",
+   "category": "people",
+   "tags": [
+    "person",
+    "account",
+    "contact",
+    "user"
+   ],
+   "license": "ISC"
+  },
+  {
+   "name": "users",
+   "category": "people",
+   "tags": [
+    "group",
+    "people",
+    "users"
+   ],
+   "license": "ISC"
+  },
+  {
+   "name": "user-plus",
+   "category": "people",
+   "tags": [
+    "new",
+    "add",
+    "create",
+    "follow",
+    "subscribe",
+    "user",
+    "plus"
+   ],
+   "license": "ISC"
+  },
+  {
+   "name": "user-minus",
+   "category": "people",
+   "tags": [
+    "delete",
+    "remove",
+    "unfollow",
+    "unsubscribe",
+    "user",
+    "minus"
+   ],
+   "license": "ISC"
+  },
+  {
+   "name": "user-check",
+   "category": "people",
+   "tags": [
+    "followed",
+    "subscribed",
+    "done",
+    "todo",
+    "tick",
+    "complete",
+    "task",
+    "user",
+    "check"
+   ],
+   "license": "ISC"
+  },
+  {
+   "name": "user-x",
+   "category": "people",
+   "tags": [
+    "delete",
+    "remove",
+    "unfollow",
+    "unsubscribe",
+    "unavailable",
+    "user"
+   ],
+   "license": "ISC"
+  },
+  {
+   "name": "user-cog",
+   "category": "people",
+   "tags": [
+    "settings",
+    "edit",
+    "cog",
+    "gear",
+    "user"
+   ],
+   "license": "ISC"
+  },
+  {
+   "name": "contact",
+   "category": "people",
+   "tags": [
+    "user",
+    "person",
+    "family",
+    "friend",
+    "acquaintance",
+    "listing",
+    "networking",
+    "contact"
+   ],
+   "license": "ISC"
+  },
+  {
+   "name": "id-card",
+   "category": "people",
+   "tags": [
+    "card",
+    "badge",
+    "identity",
+    "authentication",
+    "secure",
+    "id"
+   ],
+   "license": "ISC"
+  },
+  {
+   "name": "badge",
+   "category": "people",
+   "tags": [
+    "check",
+    "verified",
+    "unverified",
+    "badge"
+   ],
+   "license": "ISC"
+  },
+  {
+   "name": "smile",
+   "category": "people",
+   "tags": [
+    "emoji",
+    "face",
+    "happy",
+    "good",
+    "emotion",
+    "smile"
+   ],
+   "license": "ISC"
+  },
+  {
+   "name": "heart-handshake",
+   "category": "people",
+   "tags": [
+    "agreement",
+    "charity",
+    "help",
+    "deal",
+    "terms",
+    "emotion",
+    "together",
+    "handshake",
+    "heart"
+   ],
+   "license": "ISC"
+  },
+  {
+   "name": "person-standing",
+   "category": "people",
+   "tags": [
+    "people",
+    "human",
+    "accessibility",
+    "stick figure",
+    "person",
+    "standing"
+   ],
+   "license": "ISC"
+  },
+  {
+   "name": "accessibility",
+   "category": "people",
+   "tags": [
+    "disability",
+    "disabled",
+    "dda",
+    "wheelchair",
+    "accessibility"
+   ],
+   "license": "ISC"
+  },
+  {
+   "name": "arrow-right",
+   "category": "arrows",
+   "tags": [
+    "forward",
+    "next",
+    "direction",
+    "east",
+    "->",
+    "arrow",
+    "right"
+   ],
+   "license": "ISC"
+  },
+  {
+   "name": "arrow-left",
+   "category": "arrows",
+   "tags": [
+    "previous",
+    "back",
+    "direction",
+    "west",
+    "<-",
+    "arrow",
+    "left"
+   ],
+   "license": "ISC"
+  },
+  {
+   "name": "arrow-up",
+   "category": "arrows",
+   "tags": [
+    "forward",
+    "direction",
+    "north",
+    "arrow",
+    "up"
+   ],
+   "license": "ISC"
+  },
+  {
+   "name": "arrow-down",
+   "category": "arrows",
+   "tags": [
+    "backwards",
+    "reverse",
+    "direction",
+    "south",
+    "arrow",
+    "down"
+   ],
+   "license": "ISC"
+  },
+  {
+   "name": "arrow-up-right",
+   "category": "arrows",
+   "tags": [
+    "direction",
+    "north-east",
+    "diagonal",
+    "arrow",
+    "up",
+    "right"
+   ],
+   "license": "ISC"
+  },
+  {
+   "name": "arrow-down-right",
+   "category": "arrows",
+   "tags": [
+    "direction",
+    "south-east",
+    "diagonal",
+    "arrow",
+    "down",
+    "right"
+   ],
+   "license": "ISC"
+  },
+  {
+   "name": "arrow-right-left",
+   "category": "arrows",
+   "tags": [
+    "bidirectional",
+    "two-way",
+    "2-way",
+    "swap",
+    "switch",
+    "transaction",
+    "reorder",
+    "move",
+    "arrow",
+    "right"
+   ],
+   "license": "ISC"
+  },
+  {
+   "name": "chevron-right",
+   "category": "arrows",
+   "tags": [
+    "forward",
+    "next",
+    "more than",
+    "greater",
+    "menu",
+    "code",
+    "coding",
+    "command line",
+    "chevron",
+    "right"
+   ],
+   "license": "ISC"
+  },
+  {
+   "name": "chevron-left",
+   "category": "arrows",
+   "tags": [
+    "back",
+    "previous",
+    "less than",
+    "fewer",
+    "menu",
+    "<",
+    "chevron",
+    "left"
+   ],
+   "license": "ISC"
+  },
+  {
+   "name": "chevron-up",
+   "category": "arrows",
+   "tags": [
+    "caret",
+    "keyboard",
+    "mac",
+    "control",
+    "ctrl",
+    "superscript",
+    "exponential",
+    "power",
+    "chevron",
+    "up"
+   ],
+   "license": "ISC"
+  },
+  {
+   "name": "chevron-down",
+   "category": "arrows",
+   "tags": [
+    "backwards",
+    "reverse",
+    "slow",
+    "dropdown",
+    "chevron",
+    "down"
+   ],
+   "license": "ISC"
+  },
+  {
+   "name": "refresh-cw",
+   "category": "arrows",
+   "tags": [
+    "rotate",
+    "reload",
+    "rerun",
+    "synchronise",
+    "synchronize",
+    "arrows",
+    "circular",
+    "cycle",
+    "refresh",
+    "cw"
+   ],
+   "license": "ISC"
+  },
+  {
+   "name": "refresh-ccw",
+   "category": "arrows",
+   "tags": [
+    "arrows",
+    "rotate",
+    "reload",
+    "rerun",
+    "synchronise",
+    "synchronize",
+    "circular",
+    "cycle",
+    "refresh",
+    "ccw"
+   ],
+   "license": "ISC"
+  },
+  {
+   "name": "rotate-cw",
+   "category": "arrows",
+   "tags": [
+    "arrow",
+    "right",
+    "clockwise",
+    "refresh",
+    "reload",
+    "rerun",
+    "redo",
+    "rotate",
+    "cw"
+   ],
+   "license": "ISC"
+  },
+  {
+   "name": "rotate-ccw",
+   "category": "arrows",
+   "tags": [
+    "arrow",
+    "left",
+    "counter-clockwise",
+    "restart",
+    "reload",
+    "rerun",
+    "refresh",
+    "backup",
+    "rotate",
+    "ccw"
+   ],
+   "license": "ISC"
+  },
+  {
+   "name": "repeat",
+   "category": "arrows",
+   "tags": [
+    "loop",
+    "arrows",
+    "repeat"
+   ],
+   "license": "ISC"
+  },
+  {
+   "name": "shuffle",
+   "category": "arrows",
+   "tags": [
+    "music",
+    "random",
+    "reorder",
+    "shuffle"
+   ],
+   "license": "ISC"
+  },
+  {
+   "name": "external-link",
+   "category": "arrows",
+   "tags": [
+    "outbound",
+    "open",
+    "share",
+    "external",
+    "link"
+   ],
+   "license": "ISC"
+  },
+  {
+   "name": "circle-arrow-right",
+   "category": "arrows",
+   "tags": [
+    "next",
+    "forward",
+    "direction",
+    "east",
+    "sign",
+    "turn",
+    "button",
+    "->",
+    "circle",
+    "arrow"
+   ],
+   "license": "ISC"
+  },
+  {
+   "name": "replace",
+   "category": "arrows",
+   "tags": [
+    "search",
+    "substitute",
+    "swap",
+    "change",
+    "replace"
+   ],
+   "license": "ISC"
+  },
+  {
+   "name": "circle-check",
+   "category": "status",
+   "tags": [
+    "done",
+    "todo",
+    "tick",
+    "complete",
+    "task",
+    "circle",
+    "check"
+   ],
+   "license": "ISC"
+  },
+  {
+   "name": "circle-x",
+   "category": "status",
+   "tags": [
+    "cancel",
+    "close",
+    "delete",
+    "remove",
+    "times",
+    "clear",
+    "error",
+    "incorrect",
+    "circle"
+   ],
+   "license": "ISC"
+  },
+  {
+   "name": "circle-alert",
+   "category": "status",
+   "tags": [
+    "warning",
+    "alert",
+    "danger",
+    "exclamation mark",
+    "circle"
+   ],
+   "license": "ISC"
+  },
+  {
+   "name": "triangle-alert",
+   "category": "status",
+   "tags": [
+    "warning",
+    "alert",
+    "danger",
+    "exclamation mark",
+    "linter",
+    "triangle"
+   ],
+   "license": "ISC"
+  },
+  {
+   "name": "info",
+   "category": "status",
+   "tags": [
+    "help",
+    "info"
+   ],
+   "license": "ISC"
+  },
+  {
+   "name": "circle-help",
+   "category": "status",
+   "tags": [
+    "question mark",
+    "circle",
+    "help"
+   ],
+   "license": "ISC"
+  },
+  {
+   "name": "check",
+   "category": "status",
+   "tags": [
+    "done",
+    "todo",
+    "tick",
+    "complete",
+    "task",
+    "check"
+   ],
+   "license": "ISC"
+  },
+  {
+   "name": "x",
+   "category": "status",
+   "tags": [
+    "cancel",
+    "close",
+    "delete",
+    "remove",
+    "times",
+    "clear",
+    "math",
+    "multiply"
+   ],
+   "license": "ISC"
+  },
+  {
+   "name": "check-check",
+   "category": "status",
+   "tags": [
+    "done",
+    "received",
+    "double",
+    "todo",
+    "tick",
+    "complete",
+    "task",
+    "check"
+   ],
+   "license": "ISC"
+  },
+  {
+   "name": "ban",
+   "category": "status",
+   "tags": [
+    "cancel",
+    "no",
+    "stop",
+    "forbidden",
+    "prohibited",
+    "error",
+    "incorrect",
+    "mistake",
+    "ban"
+   ],
+   "license": "ISC"
+  },
+  {
+   "name": "octagon-alert",
+   "category": "status",
+   "tags": [
+    "warning",
+    "alert",
+    "danger",
+    "exclamation mark",
+    "octagon"
+   ],
+   "license": "ISC"
+  },
+  {
+   "name": "loader",
+   "category": "status",
+   "tags": [
+    "loading",
+    "wait",
+    "busy",
+    "progress",
+    "spinner",
+    "spinning",
+    "throbber",
+    "loader"
+   ],
+   "license": "ISC"
+  },
+  {
+   "name": "flag",
+   "category": "status",
+   "tags": [
+    "report",
+    "flag"
+   ],
+   "license": "ISC"
+  },
+  {
+   "name": "star",
+   "category": "status",
+   "tags": [
+    "bookmark",
+    "favorite",
+    "like",
+    "review",
+    "rating",
+    "star"
+   ],
+   "license": "ISC"
+  },
+  {
+   "name": "heart",
+   "category": "status",
+   "tags": [
+    "like",
+    "love",
+    "emotion",
+    "suit",
+    "playing",
+    "cards",
+    "heart"
+   ],
+   "license": "ISC"
+  },
+  {
+   "name": "thumbs-up",
+   "category": "status",
+   "tags": [
+    "like",
+    "good",
+    "emotion",
+    "thumbs",
+    "up"
+   ],
+   "license": "ISC"
+  },
+  {
+   "name": "thumbs-down",
+   "category": "status",
+   "tags": [
+    "dislike",
+    "bad",
+    "emotion",
+    "thumbs",
+    "down"
+   ],
+   "license": "ISC"
+  },
+  {
+   "name": "zap",
+   "category": "status",
+   "tags": [
+    "flash",
+    "camera",
+    "lightning",
+    "electricity",
+    "energy",
+    "zap"
+   ],
+   "license": "ISC"
+  },
+  {
+   "name": "sparkles",
+   "category": "status",
+   "tags": [
+    "stars",
+    "effect",
+    "filter",
+    "night",
+    "magic",
+    "sparkles"
+   ],
+   "license": "ISC"
+  },
+  {
+   "name": "flame",
+   "category": "status",
+   "tags": [
+    "fire",
+    "lit",
+    "burning",
+    "spark",
+    "embers",
+    "smoke",
+    "firefighter",
+    "fireman",
+    "flame"
+   ],
+   "license": "ISC"
+  },
+  {
+   "name": "image",
+   "category": "media",
+   "tags": [
+    "picture",
+    "photo",
+    "image"
+   ],
+   "license": "ISC"
+  },
+  {
+   "name": "images",
+   "category": "media",
+   "tags": [
+    "picture",
+    "photo",
+    "multiple",
+    "copy",
+    "gallery",
+    "album",
+    "collection",
+    "slideshow",
+    "images"
+   ],
+   "license": "ISC"
+  },
+  {
+   "name": "camera",
+   "category": "media",
+   "tags": [
+    "photo",
+    "webcam",
+    "video",
+    "camera"
+   ],
+   "license": "ISC"
+  },
+  {
+   "name": "video",
+   "category": "media",
+   "tags": [
+    "camera",
+    "movie",
+    "film",
+    "recording",
+    "motion picture",
+    "camcorder",
+    "reel",
+    "video"
+   ],
+   "license": "ISC"
+  },
+  {
+   "name": "film",
+   "category": "media",
+   "tags": [
+    "movie",
+    "video",
+    "reel",
+    "camera",
+    "cinema",
+    "entertainment",
+    "film"
+   ],
+   "license": "ISC"
+  },
+  {
+   "name": "clapperboard",
+   "category": "media",
+   "tags": [
+    "movie",
+    "film",
+    "video",
+    "camera",
+    "cinema",
+    "cut",
+    "action",
+    "television",
+    "clapperboard"
+   ],
+   "license": "ISC"
+  },
+  {
+   "name": "play",
+   "category": "media",
+   "tags": [
+    "music",
+    "audio",
+    "video",
+    "start",
+    "run",
+    "play"
+   ],
+   "license": "ISC"
+  },
+  {
+   "name": "pause",
+   "category": "media",
+   "tags": [
+    "music",
+    "stop",
+    "pause"
+   ],
+   "license": "ISC"
+  },
+  {
+   "name": "circle-play",
+   "category": "media",
+   "tags": [
+    "music",
+    "start",
+    "run",
+    "circle",
+    "play"
+   ],
+   "license": "ISC"
+  },
+  {
+   "name": "volume-2",
+   "category": "media",
+   "tags": [
+    "music",
+    "sound",
+    "speaker",
+    "volume"
+   ],
+   "license": "ISC"
+  },
+  {
+   "name": "volume-x",
+   "category": "media",
+   "tags": [
+    "music",
+    "sound",
+    "mute",
+    "speaker",
+    "volume"
+   ],
+   "license": "ISC"
+  },
+  {
+   "name": "mic",
+   "category": "media",
+   "tags": [
+    "record",
+    "sound",
+    "listen",
+    "radio",
+    "podcast",
+    "microphone",
+    "mic"
+   ],
+   "license": "ISC"
+  },
+  {
+   "name": "mic-off",
+   "category": "media",
+   "tags": [
+    "record",
+    "sound",
+    "mute",
+    "microphone",
+    "mic",
+    "off"
+   ],
+   "license": "ISC"
+  },
+  {
+   "name": "headphones",
+   "category": "media",
+   "tags": [
+    "music",
+    "audio",
+    "sound",
+    "headphones"
+   ],
+   "license": "ISC"
+  },
+  {
+   "name": "music",
+   "category": "media",
+   "tags": [
+    "note",
+    "quaver",
+    "eighth note",
+    "music"
+   ],
+   "license": "ISC"
+  },
+  {
+   "name": "audio-lines",
+   "category": "media",
+   "tags": [
+    "graphic equaliser",
+    "sound",
+    "noise",
+    "listen",
+    "hearing",
+    "hertz",
+    "frequency",
+    "wavelength",
+    "audio",
+    "lines"
+   ],
+   "license": "ISC"
+  },
+  {
+   "name": "radio",
+   "category": "media",
+   "tags": [
+    "signal",
+    "broadcast",
+    "connectivity",
+    "live",
+    "frequency",
+    "radio"
+   ],
+   "license": "ISC"
+  },
+  {
+   "name": "tv",
+   "category": "media",
+   "tags": [
+    "television",
+    "stream",
+    "display",
+    "widescreen",
+    "high-definition",
+    "hd",
+    "1080p",
+    "4k",
+    "tv"
+   ],
+   "license": "ISC"
+  },
+  {
+   "name": "projector",
+   "category": "media",
+   "tags": [
+    "cinema",
+    "film",
+    "movie",
+    "home video",
+    "presentation",
+    "slideshow",
+    "office",
+    "meeting",
+    "projector"
+   ],
+   "license": "ISC"
+  },
+  {
+   "name": "cast",
+   "category": "media",
+   "tags": [
+    "chromecast",
+    "airplay",
+    "screen",
+    "cast"
+   ],
+   "license": "ISC"
+  },
+  {
+   "name": "file",
+   "category": "documents",
+   "tags": [
+    "document",
+    "file"
+   ],
+   "license": "ISC"
+  },
+  {
+   "name": "file-text",
+   "category": "documents",
+   "tags": [
+    "data",
+    "txt",
+    "pdf",
+    "document",
+    "file",
+    "text"
+   ],
+   "license": "ISC"
+  },
+  {
+   "name": "file-plus",
+   "category": "documents",
+   "tags": [
+    "add",
+    "create",
+    "new",
+    "document",
+    "file",
+    "plus"
+   ],
+   "license": "ISC"
+  },
+  {
+   "name": "file-spreadsheet",
+   "category": "documents",
+   "tags": [
+    "spreadsheet",
+    "sheet",
+    "table",
+    "file"
+   ],
+   "license": "ISC"
+  },
+  {
+   "name": "file-code",
+   "category": "documents",
+   "tags": [
+    "script",
+    "document",
+    "gist",
+    "html",
+    "xml",
+    "property list",
+    "plist",
+    "file",
+    "code"
+   ],
+   "license": "ISC"
+  },
+  {
+   "name": "file-image",
+   "category": "documents",
+   "tags": [
+    "image",
+    "graphics",
+    "photo",
+    "picture",
+    "file"
+   ],
+   "license": "ISC"
+  },
+  {
+   "name": "file-archive",
+   "category": "documents",
+   "tags": [
+    "zip",
+    "package",
+    "archive",
+    "file"
+   ],
+   "license": "ISC"
+  },
+  {
+   "name": "file-search",
+   "category": "documents",
+   "tags": [
+    "lost",
+    "document",
+    "find",
+    "browser",
+    "file",
+    "search"
+   ],
+   "license": "ISC"
+  },
+  {
+   "name": "folder",
+   "category": "documents",
+   "tags": [
+    "directory",
+    "folder"
+   ],
+   "license": "ISC"
+  },
+  {
+   "name": "folder-open",
+   "category": "documents",
+   "tags": [
+    "directory",
+    "folder",
+    "open"
+   ],
+   "license": "ISC"
+  },
+  {
+   "name": "folder-plus",
+   "category": "documents",
+   "tags": [
+    "directory",
+    "add",
+    "create",
+    "new",
+    "folder",
+    "plus"
+   ],
+   "license": "ISC"
+  },
+  {
+   "name": "clipboard-list",
+   "category": "documents",
+   "tags": [
+    "copy",
+    "paste",
+    "tasks",
+    "clipboard",
+    "list"
+   ],
+   "license": "ISC"
+  },
+  {
+   "name": "clipboard-check",
+   "category": "documents",
+   "tags": [
+    "copied",
+    "pasted",
+    "done",
+    "todo",
+    "tick",
+    "complete",
+    "task",
+    "clipboard",
+    "check"
+   ],
+   "license": "ISC"
+  },
+  {
+   "name": "book-open",
+   "category": "documents",
+   "tags": [
+    "reading",
+    "pages",
+    "booklet",
+    "magazine",
+    "leaflet",
+    "pamphlet",
+    "library",
+    "writing",
+    "book",
+    "open"
+   ],
+   "license": "ISC"
+  },
+  {
+   "name": "notebook",
+   "category": "documents",
+   "tags": [
+    "notepad",
+    "notes",
+    "stationery",
+    "sketchbook",
+    "moleskine",
+    "closure",
+    "strap",
+    "band",
+    "notebook"
+   ],
+   "license": "ISC"
+  },
+  {
+   "name": "newspaper",
+   "category": "documents",
+   "tags": [
+    "news",
+    "feed",
+    "home",
+    "magazine",
+    "article",
+    "headline",
+    "newspaper"
+   ],
+   "license": "ISC"
+  },
+  {
+   "name": "pen-line",
+   "category": "documents",
+   "tags": [
+    "pencil",
+    "change",
+    "create",
+    "draw",
+    "writer",
+    "writing",
+    "biro",
+    "ink",
+    "pen",
+    "line"
+   ],
+   "license": "ISC"
+  },
+  {
+   "name": "paperclip",
+   "category": "documents",
+   "tags": [
+    "attachment",
+    "file",
+    "paperclip"
+   ],
+   "license": "ISC"
+  },
+  {
+   "name": "printer",
+   "category": "documents",
+   "tags": [
+    "fax",
+    "office",
+    "device",
+    "printer"
+   ],
+   "license": "ISC"
+  },
+  {
+   "name": "download",
+   "category": "documents",
+   "tags": [
+    "import",
+    "export",
+    "save",
+    "download"
+   ],
+   "license": "ISC"
+  },
+  {
+   "name": "upload",
+   "category": "documents",
+   "tags": [
+    "file",
+    "upload"
+   ],
+   "license": "ISC"
+  },
+  {
+   "name": "bookmark",
+   "category": "documents",
+   "tags": [
+    "read",
+    "clip",
+    "marker",
+    "tag",
+    "bookmark"
+   ],
+   "license": "ISC"
+  },
+  {
+   "name": "inbox",
+   "category": "documents",
+   "tags": [
+    "email",
+    "inbox"
+   ],
+   "license": "ISC"
+  },
+  {
+   "name": "trash-2",
+   "category": "documents",
+   "tags": [
+    "garbage",
+    "delete",
+    "remove",
+    "bin",
+    "trash"
+   ],
+   "license": "ISC"
+  },
+  {
+   "name": "layout-dashboard",
+   "category": "layout",
+   "tags": [
+    "masonry",
+    "brick",
+    "layout",
+    "dashboard"
+   ],
+   "license": "ISC"
+  },
+  {
+   "name": "layout-grid",
+   "category": "layout",
+   "tags": [
+    "app",
+    "home",
+    "start",
+    "layout",
+    "grid"
+   ],
+   "license": "ISC"
+  },
+  {
+   "name": "layout-list",
+   "category": "layout",
+   "tags": [
+    "todo",
+    "tasks",
+    "items",
+    "pending",
+    "image",
+    "photo",
+    "layout",
+    "list"
+   ],
+   "license": "ISC"
+  },
+  {
+   "name": "layout-template",
+   "category": "layout",
+   "tags": [
+    "window",
+    "webpage",
+    "block",
+    "section",
+    "layout",
+    "template"
+   ],
+   "license": "ISC"
+  },
+  {
+   "name": "layout-panel-left",
+   "category": "layout",
+   "tags": [
+    "app",
+    "home",
+    "start",
+    "grid",
+    "layout",
+    "panel",
+    "left"
+   ],
+   "license": "ISC"
+  },
+  {
+   "name": "panel-left",
+   "category": "layout",
+   "tags": [
+    "primary",
+    "drawer",
+    "panel",
+    "left"
+   ],
+   "license": "ISC"
+  },
+  {
+   "name": "columns-2",
+   "category": "layout",
+   "tags": [
+    "lines",
+    "list",
+    "queue",
+    "preview",
+    "panel",
+    "parallel",
+    "series",
+    "split",
+    "columns"
+   ],
+   "license": "ISC"
+  },
+  {
+   "name": "columns-3",
+   "category": "layout",
+   "tags": [
+    "lines",
+    "list",
+    "queue",
+    "preview",
+    "parallel",
+    "series",
+    "split",
+    "vertical",
+    "columns"
+   ],
+   "license": "ISC"
+  },
+  {
+   "name": "grid-2x2",
+   "category": "layout",
+   "tags": [
+    "table",
+    "rows",
+    "columns",
+    "blocks",
+    "plot",
+    "land",
+    "geometry",
+    "measure",
+    "grid",
+    "2x2"
+   ],
+   "license": "ISC"
+  },
+  {
+   "name": "rectangle-horizontal",
+   "category": "layout",
+   "tags": [
+    "rectangle",
+    "aspect ratio",
+    "16:9",
+    "horizontal",
+    "shape"
+   ],
+   "license": "ISC"
+  },
+  {
+   "name": "maximize",
+   "category": "layout",
+   "tags": [
+    "fullscreen",
+    "expand",
+    "dashed",
+    "maximize"
+   ],
+   "license": "ISC"
+  },
+  {
+   "name": "minimize",
+   "category": "layout",
+   "tags": [
+    "exit fullscreen",
+    "close",
+    "shrink",
+    "minimize"
+   ],
+   "license": "ISC"
+  },
+  {
+   "name": "crop",
+   "category": "layout",
+   "tags": [
+    "photo",
+    "image",
+    "crop"
+   ],
+   "license": "ISC"
+  },
+  {
+   "name": "ruler",
+   "category": "layout",
+   "tags": [
+    "measurements",
+    "centimeters",
+    "cm",
+    "millimeters",
+    "mm",
+    "metre",
+    "foot",
+    "feet",
+    "ruler"
+   ],
+   "license": "ISC"
+  },
+  {
+   "name": "align-left",
+   "category": "layout",
+   "tags": [
+    "text",
+    "alignment",
+    "left",
+    "list",
+    "align"
+   ],
+   "license": "ISC"
+  },
+  {
+   "name": "align-center",
+   "category": "layout",
+   "tags": [
+    "text",
+    "alignment",
+    "center",
+    "align"
+   ],
+   "license": "ISC"
+  },
+  {
+   "name": "align-justify",
+   "category": "layout",
+   "tags": [
+    "text",
+    "alignment",
+    "justified",
+    "menu",
+    "list",
+    "align",
+    "justify"
+   ],
+   "license": "ISC"
+  },
+  {
+   "name": "fullscreen",
+   "category": "layout",
+   "tags": [
+    "expand",
+    "zoom",
+    "preview",
+    "focus",
+    "camera",
+    "lens",
+    "image",
+    "fullscreen"
+   ],
+   "license": "ISC"
+  },
+  {
+   "name": "component",
+   "category": "layout",
+   "tags": [
+    "design",
+    "element",
+    "group",
+    "module",
+    "part",
+    "symbol",
+    "component"
+   ],
+   "license": "ISC"
+  },
+  {
+   "name": "presentation",
+   "category": "layout",
+   "tags": [
+    "screen",
+    "whiteboard",
+    "marker pens",
+    "markers",
+    "blackboard",
+    "chalk",
+    "easel",
+    "school",
+    "presentation"
+   ],
+   "license": "ISC"
+  },
+  {
+   "name": "message-square",
+   "category": "communication",
+   "tags": [
+    "comment",
+    "chat",
+    "conversation",
+    "dialog",
+    "feedback",
+    "speech bubble",
+    "message",
+    "square"
+   ],
+   "license": "ISC"
+  },
+  {
+   "name": "message-circle",
+   "category": "communication",
+   "tags": [
+    "comment",
+    "chat",
+    "conversation",
+    "dialog",
+    "feedback",
+    "speech bubble",
+    "message",
+    "circle"
+   ],
+   "license": "ISC"
+  },
+  {
+   "name": "messages-square",
+   "category": "communication",
+   "tags": [
+    "comment",
+    "chat",
+    "conversation",
+    "dialog",
+    "feedback",
+    "speech bubbles",
+    "copy",
+    "multiple",
+    "messages",
+    "square"
+   ],
+   "license": "ISC"
+  },
+  {
+   "name": "mail",
+   "category": "communication",
+   "tags": [
+    "email",
+    "message",
+    "letter",
+    "unread",
+    "mail"
+   ],
+   "license": "ISC"
+  },
+  {
+   "name": "mail-open",
+   "category": "communication",
+   "tags": [
+    "email",
+    "message",
+    "letter",
+    "read",
+    "mail",
+    "open"
+   ],
+   "license": "ISC"
+  },
+  {
+   "name": "send",
+   "category": "communication",
+   "tags": [
+    "email",
+    "message",
+    "mail",
+    "paper airplane",
+    "paper aeroplane",
+    "submit",
+    "send"
+   ],
+   "license": "ISC"
+  },
+  {
+   "name": "at-sign",
+   "category": "communication",
+   "tags": [
+    "mention",
+    "at",
+    "email",
+    "message",
+    "@",
+    "sign"
+   ],
+   "license": "ISC"
+  },
+  {
+   "name": "phone",
+   "category": "communication",
+   "tags": [
+    "call",
+    "phone"
+   ],
+   "license": "ISC"
+  },
+  {
+   "name": "phone-call",
+   "category": "communication",
+   "tags": [
+    "ring",
+    "phone",
+    "call"
+   ],
+   "license": "ISC"
+  },
+  {
+   "name": "headset",
+   "category": "communication",
+   "tags": [
+    "music",
+    "audio",
+    "sound",
+    "gaming",
+    "headphones",
+    "call",
+    "center",
+    "phone",
+    "headset"
+   ],
+   "license": "ISC"
+  },
+  {
+   "name": "share-2",
+   "category": "communication",
+   "tags": [
+    "network",
+    "connections",
+    "share"
+   ],
+   "license": "ISC"
+  },
+  {
+   "name": "link",
+   "category": "communication",
+   "tags": [
+    "chain",
+    "url",
+    "link"
+   ],
+   "license": "ISC"
+  },
+  {
+   "name": "link-2",
+   "category": "communication",
+   "tags": [
+    "chain",
+    "url",
+    "link"
+   ],
+   "license": "ISC"
+  },
+  {
+   "name": "unlink",
+   "category": "communication",
+   "tags": [
+    "url",
+    "unchain",
+    "unlink"
+   ],
+   "license": "ISC"
+  },
+  {
+   "name": "rss",
+   "category": "communication",
+   "tags": [
+    "feed",
+    "subscribe",
+    "news",
+    "updates",
+    "notifications",
+    "content",
+    "blog",
+    "articles",
+    "rss"
+   ],
+   "license": "ISC"
+  },
+  {
+   "name": "message-square-text",
+   "category": "communication",
+   "tags": [
+    "comment",
+    "chat",
+    "conversation",
+    "dialog",
+    "feedback",
+    "speech bubble",
+    "message",
+    "square",
+    "text"
+   ],
+   "license": "ISC"
+  },
+  {
+   "name": "mail-check",
+   "category": "communication",
+   "tags": [
+    "email",
+    "message",
+    "letter",
+    "subscribe",
+    "delivered",
+    "success",
+    "read",
+    "done",
+    "mail",
+    "check"
+   ],
+   "license": "ISC"
+  },
+  {
+   "name": "qr-code",
+   "category": "communication",
+   "tags": [
+    "barcode",
+    "scan",
+    "link",
+    "url",
+    "information",
+    "digital",
+    "qr",
+    "code"
+   ],
+   "license": "ISC"
+  },
+  {
+   "name": "shield",
+   "category": "security",
+   "tags": [
+    "cybersecurity",
+    "secure",
+    "safety",
+    "protection",
+    "guardian",
+    "armored",
+    "armoured",
+    "defense",
+    "shield"
+   ],
+   "license": "ISC"
+  },
+  {
+   "name": "shield-check",
+   "category": "security",
+   "tags": [
+    "cybersecurity",
+    "secured",
+    "safety",
+    "protection",
+    "protected",
+    "guardian",
+    "guarded",
+    "armored",
+    "shield",
+    "check"
+   ],
+   "license": "ISC"
+  },
+  {
+   "name": "shield-alert",
+   "category": "security",
+   "tags": [
+    "unshielded",
+    "cybersecurity",
+    "insecure",
+    "unsecured",
+    "safety",
+    "unsafe",
+    "protection",
+    "unprotected",
+    "shield",
+    "alert"
+   ],
+   "license": "ISC"
+  },
+  {
+   "name": "shield-x",
+   "category": "security",
+   "tags": [
+    "unshielded",
+    "cybersecurity",
+    "insecure",
+    "unsecured",
+    "safety",
+    "unsafe",
+    "protection",
+    "unprotected",
+    "shield"
+   ],
+   "license": "ISC"
+  },
+  {
+   "name": "shield-ban",
+   "category": "security",
+   "tags": [
+    "unshielded",
+    "cybersecurity",
+    "insecure",
+    "unsecured",
+    "safety",
+    "unsafe",
+    "protection",
+    "unprotected",
+    "shield",
+    "ban"
+   ],
+   "license": "ISC"
+  },
+  {
+   "name": "lock",
+   "category": "security",
+   "tags": [
+    "security",
+    "password",
+    "secure",
+    "admin",
+    "lock"
+   ],
+   "license": "ISC"
+  },
+  {
+   "name": "lock-keyhole",
+   "category": "security",
+   "tags": [
+    "security",
+    "password",
+    "secure",
+    "admin",
+    "lock",
+    "keyhole"
+   ],
+   "license": "ISC"
+  },
+  {
+   "name": "lock-open",
+   "category": "security",
+   "tags": [
+    "security",
+    "lock",
+    "open"
+   ],
+   "license": "ISC"
+  },
+  {
+   "name": "key-round",
+   "category": "security",
+   "tags": [
+    "password",
+    "login",
+    "authentication",
+    "secure",
+    "unlock",
+    "key",
+    "round"
+   ],
+   "license": "ISC"
+  },
+  {
+   "name": "key",
+   "category": "security",
+   "tags": [
+    "password",
+    "login",
+    "authentication",
+    "secure",
+    "unlock",
+    "keychain",
+    "key ring",
+    "fob",
+    "key"
+   ],
+   "license": "ISC"
+  },
+  {
+   "name": "fingerprint",
+   "category": "security",
+   "tags": [
+    "2fa",
+    "authentication",
+    "biometric",
+    "identity",
+    "security",
+    "fingerprint"
+   ],
+   "license": "ISC"
+  },
+  {
+   "name": "scan-face",
+   "category": "security",
+   "tags": [
+    "face",
+    "biometric",
+    "identification",
+    "authentication",
+    "2fa",
+    "access",
+    "login",
+    "dashed",
+    "scan"
+   ],
+   "license": "ISC"
+  },
+  {
+   "name": "eye",
+   "category": "security",
+   "tags": [
+    "view",
+    "watch",
+    "see",
+    "show",
+    "expose",
+    "reveal",
+    "display",
+    "visible",
+    "eye"
+   ],
+   "license": "ISC"
+  },
+  {
+   "name": "eye-off",
+   "category": "security",
+   "tags": [
+    "view",
+    "watch",
+    "see",
+    "hide",
+    "conceal",
+    "mask",
+    "hidden",
+    "visibility",
+    "eye",
+    "off"
+   ],
+   "license": "ISC"
+  },
+  {
+   "name": "key-square",
+   "category": "security",
+   "tags": [
+    "password",
+    "login",
+    "authentication",
+    "secure",
+    "unlock",
+    "car key",
+    "key",
+    "square"
+   ],
+   "license": "ISC"
+  },
+  {
+   "name": "file-lock",
+   "category": "security",
+   "tags": [
+    "lock",
+    "password",
+    "security",
+    "file"
+   ],
+   "license": "ISC"
+  },
+  {
+   "name": "bug",
+   "category": "security",
+   "tags": [
+    "issue",
+    "report",
+    "debug",
+    "code",
+    "insect",
+    "bug"
+   ],
+   "license": "ISC"
+  },
+  {
+   "name": "siren",
+   "category": "security",
+   "tags": [
+    "police",
+    "ambulance",
+    "emergency",
+    "security",
+    "alert",
+    "alarm",
+    "light",
+    "siren"
+   ],
+   "license": "ISC"
+  },
+  {
+   "name": "clock",
+   "category": "time",
+   "tags": [
+    "time",
+    "watch",
+    "alarm",
+    "clock"
+   ],
+   "license": "ISC"
+  },
+  {
+   "name": "alarm-clock",
+   "category": "time",
+   "tags": [
+    "morning",
+    "alarm",
+    "clock"
+   ],
+   "license": "ISC"
+  },
+  {
+   "name": "alarm-clock-check",
+   "category": "time",
+   "tags": [
+    "done",
+    "todo",
+    "tick",
+    "complete",
+    "task",
+    "alarm",
+    "clock",
+    "check"
+   ],
+   "license": "ISC"
+  },
+  {
+   "name": "timer",
+   "category": "time",
+   "tags": [
+    "time",
+    "stopwatch",
+    "timer"
+   ],
+   "license": "ISC"
+  },
+  {
+   "name": "timer-reset",
+   "category": "time",
+   "tags": [
+    "time",
+    "timer",
+    "stopwatch",
+    "reset"
+   ],
+   "license": "ISC"
+  },
+  {
+   "name": "hourglass",
+   "category": "time",
+   "tags": [
+    "timer",
+    "time",
+    "sandglass",
+    "hourglass"
+   ],
+   "license": "ISC"
+  },
+  {
+   "name": "calendar",
+   "category": "time",
+   "tags": [
+    "date",
+    "month",
+    "year",
+    "event",
+    "birthday",
+    "birthdate",
+    "calendar"
+   ],
+   "license": "ISC"
+  },
+  {
+   "name": "calendar-days",
+   "category": "time",
+   "tags": [
+    "date",
+    "month",
+    "year",
+    "event",
+    "calendar",
+    "days"
+   ],
+   "license": "ISC"
+  },
+  {
+   "name": "calendar-check",
+   "category": "time",
+   "tags": [
+    "date",
+    "day",
+    "month",
+    "year",
+    "event",
+    "confirm",
+    "subscribe",
+    "schedule",
+    "calendar",
+    "check"
+   ],
+   "license": "ISC"
+  },
+  {
+   "name": "calendar-x",
+   "category": "time",
+   "tags": [
+    "date",
+    "day",
+    "month",
+    "year",
+    "event",
+    "remove",
+    "busy",
+    "calendar"
+   ],
+   "license": "ISC"
+  },
+  {
+   "name": "calendar-plus",
+   "category": "time",
+   "tags": [
+    "date",
+    "day",
+    "month",
+    "year",
+    "event",
+    "add",
+    "subscribe",
+    "create",
+    "calendar",
+    "plus"
+   ],
+   "license": "ISC"
+  },
+  {
+   "name": "calendar-clock",
+   "category": "time",
+   "tags": [
+    "date",
+    "day",
+    "month",
+    "year",
+    "event",
+    "clock",
+    "hour",
+    "calendar"
+   ],
+   "license": "ISC"
+  },
+  {
+   "name": "calendar-range",
+   "category": "time",
+   "tags": [
+    "date",
+    "day",
+    "month",
+    "year",
+    "event",
+    "range",
+    "period",
+    "calendar"
+   ],
+   "license": "ISC"
+  },
+  {
+   "name": "history",
+   "category": "time",
+   "tags": [
+    "time",
+    "redo",
+    "undo",
+    "rewind",
+    "timeline",
+    "version",
+    "time machine",
+    "backup",
+    "history"
+   ],
+   "license": "ISC"
+  },
+  {
+   "name": "watch",
+   "category": "time",
+   "tags": [
+    "clock",
+    "time",
+    "watch"
+   ],
+   "license": "ISC"
+  },
+  {
+   "name": "sunrise",
+   "category": "time",
+   "tags": [
+    "weather",
+    "time",
+    "morning",
+    "day",
+    "sunrise"
+   ],
+   "license": "ISC"
+  },
+  {
+   "name": "sunset",
+   "category": "time",
+   "tags": [
+    "weather",
+    "time",
+    "evening",
+    "night",
+    "sunset"
+   ],
+   "license": "ISC"
+  },
+  {
+   "name": "sun",
+   "category": "time",
+   "tags": [
+    "brightness",
+    "weather",
+    "light",
+    "summer",
+    "sun"
+   ],
+   "license": "ISC"
+  },
+  {
+   "name": "moon",
+   "category": "time",
+   "tags": [
+    "dark",
+    "night",
+    "moon"
+   ],
+   "license": "ISC"
+  }
+ ]
+}

@@ -40,40 +40,38 @@
 </div>
 ```
 
-## 装饰图标（Lucide SVG）
+## 内联 SVG 图标（sprite）
 
-**禁止使用 emoji 作为图标。** 需要图标时，使用 Lucide SVG 图标库。
+**图标一律内联 SVG，不得外链图标字体；禁止使用 emoji 作为图标。**
 
-模板已引入 Lucide CSS：`https://unpkg.com/lucide-static@latest/font/lucide.min.css`
-
-根据笔记主题选择合适的 Lucide 图标：
-
-| 主题 | Lucide 图标 | CSS Class |
-|------|------------|-----------|
-| 安全/漏洞 | Shield Alert | `lucide-shield-alert` |
-| Bug | Bug | `lucide-bug` |
-| AI | Bot | `lucide-bot` |
-| 锁/加密 | Lock | `lucide-lock` |
-| 代码 | Code | `lucide-code` |
-| 盾牌/防御 | Shield | `lucide-shield` |
-| 警告 | Alert Triangle | `lucide-alert-triangle` |
-| 灯泡/想法 | Lightbulb | `lucide-lightbulb` |
-| 火/热点 | Flame | `lucide-flame` |
-| 闪电/速度 | Zap | `lucide-zap` |
-| 网络 | Network | `lucide-network` |
-| 数据库 | Database | `lucide-database` |
-| 文件 | File | `lucide-file` |
-| 搜索 | Search | `lucide-search` |
-| 设置 | Settings | `lucide-settings` |
-| 用户 | User | `lucide-user` |
-
-使用方式（放在 `.notebook` 内）：
+模板 body 顶部已放内联 sprite（`<svg style="display:none">` 内的 `<symbol id="i-…">`）。使用方式（放在 `.notebook` 内）：
 
 ```html
-<div class="doodle" style="top:80px;right:80px;font-size:2rem;transform:rotate(15deg);opacity:0.15;"><i class="lucide-bug"></i></div>
+<div class="doodle" style="top:80px;right:80px;font-size:2rem;transform:rotate(15deg);opacity:0.15;"><svg class="icon" aria-hidden="true"><use href="#i-bug"/></svg></div>
 ```
 
-> 图标大小通过 `font-size` 控制，颜色继承父元素的 `color`。
+> 图标大小通过父级 `font-size` 控制（`.icon` 宽高为 `1em`），颜色继承父元素 `color`（`currentColor`）。
+
+模板内置可用 id（lucide 风格手写等价）：
+
+| 主题 | 内置 sprite id |
+|------|----------------|
+| 安全/漏洞 | `i-shield-alert` |
+| Bug | `i-bug` |
+| 锁/加密 | `i-lock` |
+| 代码 | `i-code` |
+| 盾牌/防御 | `i-shield` |
+| 警告 | `i-alert-triangle` |
+| 灯泡/想法 | `i-lightbulb` |
+| 闪电/速度 | `i-zap` |
+| 数据库 | `i-database` |
+| 搜索 | `i-search` |
+| 用户 | `i-user` |
+| 书本/笔记 | `i-book-open` |
+| 对勾 | `i-check` |
+| 叉号 | `i-x` |
+
+需要其它图标时：在模板 sprite 内手写一个等价 `<symbol id="i-xxx" viewBox="0 0 24 24">…</symbol>`（stroke 2、圆头，结构参考已有 symbol），正文用 `<use href="#i-xxx"/>`；**不得引入图标字体、CDN 或 emoji**。
 
 ## 装饰元素控制
 

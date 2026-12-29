@@ -32,7 +32,10 @@ export const PYTHON_CANDIDATES: readonly PythonCommand[] = [
 export function runOne(cmd: string, args: readonly string[], timeoutMs: number): Promise<PythonRunResult> {
   return new Promise((resolvePromise) => {
     // maxBuffer 显式放宽（默认 1MB）：--check / 渲染 / 契约解析输出超长时不至于误判失败
-    execFile(cmd, [...args], { timeout: timeoutMs, cwd: packageRoot, maxBuffer: 10 * 1024 * 1024 }, (error, stdout, stderr) => {
+    // Windows 管道下 Python 默认按控制台代码页（GBK）输出，Node 按 UTF-8 解码会乱码：
+    // 强制子进程 UTF-8（报告文案 / 契约 JSON 里的中文才读得对）
+    const env = { ...process.env, PYTHONIOENCODING: 'utf-8', PYTHONUTF8: '1' }
+    execFile(cmd, [...args], { timeout: timeoutMs, cwd: packageRoot, maxBuffer: 10 * 1024 * 1024, env }, (error, stdout, stderr) => {
       resolvePromise({ ok: !error, stdout: String(stdout ?? ''), stderr: String(stderr ?? error?.message ?? '') })
     })
   })
@@ -63,10 +66,14 @@ export async function findPythonFor(modules: readonly string[]): Promise<PythonC
 }
 
 /**
- * 插件私有 venv 回落位：<QILIN_HOME|DSH_HOME|~/.dsh>/venvs/dsh-super-ppts/bin/python。
+ * 插件私有 venv 回落位：<QILIN_HOME|DSH_HOME|~/.dsh>/venvs/dsh-super-ppts/<解释器>。
  * ppts_check / vi_build 安装指引会把 pptx_designer 装进这个 venv——PATH 上的解释器
  * 都 import 不了引擎时，这里只要存在即可用。home 在调用时解析（测试可改 env）。
+ * venv 内解释器位置随平台：Windows 是 Scripts/python.exe，POSIX 是 bin/python
+ * （`python -m venv` 在两边的目录布局不同；写死 bin/python 会让 Windows 永远回落失败）。
  */
+export const VENV_PYTHON_REL: readonly string[] = process.platform === 'win32' ? ['Scripts', 'python.exe'] : ['bin', 'python']
+
 export function engineVenvPython(home?: string): string {
   const root = home !== undefined && home.trim() !== ''
     ? resolve(home)
@@ -75,7 +82,7 @@ export function engineVenvPython(home?: string): string {
       if (fromEnv !== undefined && fromEnv.trim().length > 0) return resolve(fromEnv)
       return join(homedir(), '.dsh')
     })()
-  return join(root, 'venvs', 'dsh-super-ppts', 'bin', 'python')
+  return join(root, 'venvs', 'dsh-super-ppts', ...VENV_PYTHON_REL)
 }
 
 /**
@@ -85,6 +92,20 @@ export function engineVenvPython(home?: string): string {
  */
 export async function findEnginePython(): Promise<PythonCommand | null> {
   const probed = await findPythonFor(['pptx', 'pptx_designer'])
+  if (probed !== null) return probed
+  const fallback = engineVenvPython()
+  if (existsSync(fallback)) return { cmd: fallback, args: [] }
+  return null
+}
+
+/**
+ * pptx 质检/契约/备注解释器解析（只需 python-pptx，不需要引擎）：
+ * ① 先按 findPythonFor(['pptx']) 探测 PATH 候选；
+ * ② 都不行时回落插件私有 venv（存在即可用——缺依赖由脚本自身报错暴露）。
+ * 只把 python-pptx 装进插件 venv 的机器上，PATH 探测会落空，必须走 venv 回落。
+ */
+export async function findPptxPython(): Promise<PythonCommand | null> {
+  const probed = await findPythonFor(['pptx'])
   if (probed !== null) return probed
   const fallback = engineVenvPython()
   if (existsSync(fallback)) return { cmd: fallback, args: [] }

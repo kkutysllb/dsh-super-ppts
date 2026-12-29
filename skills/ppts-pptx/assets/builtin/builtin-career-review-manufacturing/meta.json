@@ -1,0 +1,120 @@
+{
+  "id": "builtin-career-review-manufacturing",
+  "name": "述职竞聘 · 制造行业",
+  "description": "个人业绩、能力证据与 90 天规划，适合述职、竞聘与年终总结。（制造行业）",
+  "scenario": "制造 · 述职竞聘 / 年终总结",
+  "tags": [
+    "商务",
+    "职场",
+    "述职竞聘",
+    "制造"
+  ],
+  "accent": "#F59E0B",
+  "dark_mode": true,
+  "framework_roles": [
+    "cover",
+    "section",
+    "closing"
+  ],
+  "layouts": [
+    "agenda-2col",
+    "agenda-rows",
+    "bullets-1col",
+    "bullets-2col",
+    "car-90day-plan",
+    "car-achievements",
+    "car-profile-hero",
+    "cards-3",
+    "cards-4",
+    "chart-takeaway",
+    "code-block",
+    "compare-2",
+    "funnel-4",
+    "gantt-h",
+    "image-right",
+    "kpi-hero-2",
+    "kpi-row-3",
+    "matrix-2x2",
+    "persona-1",
+    "process-h-4",
+    "process-h-5",
+    "pyramid-4",
+    "quote-center",
+    "quote-wall-6",
+    "statement-center",
+    "swot-2x2",
+    "table-4x3",
+    "team-3",
+    "timeline-h"
+  ],
+  "families": [
+    "agenda",
+    "bullets",
+    "cards",
+    "chart",
+    "code",
+    "compare",
+    "funnel",
+    "image-text",
+    "matrix",
+    "metrics",
+    "persona",
+    "process",
+    "pyramid",
+    "quote",
+    "statement",
+    "table",
+    "team",
+    "timeline"
+  ],
+  "narratives": {
+    "promotion-review": {
+      "title": "竞聘述职",
+      "pages": [
+        "cover",
+        "agenda",
+        "statement",
+        "metrics",
+        "cards",
+        "compare",
+        "matrix",
+        "timeline",
+        "quote",
+        "closing"
+      ]
+    },
+    "annual-self-review": {
+      "title": "年度个人总结",
+      "pages": [
+        "cover",
+        "agenda",
+        "metrics",
+        "cards",
+        "chart",
+        "compare",
+        "timeline",
+        "closing"
+      ]
+    }
+  },
+  "sample_pages": 32,
+  "engine": {
+    "version": "1.0.0b11",
+    "min": "1.0.0b11"
+  },
+  "industries": [
+    "制造",
+    "人力资源",
+    "企业服务",
+    "职场"
+  ],
+  "styles": [
+    "商务",
+    "职场",
+    "克制"
+  ],
+  "colorBucket": "orange",
+  "tone": "dark",
+  "variantOf": "builtin-career-review",
+  "variantKind": "industry"
+}

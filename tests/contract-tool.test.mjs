@@ -2,13 +2,11 @@ import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { createHash } from 'node:crypto'
 import { mkdtempSync, mkdirSync, writeFileSync, rmSync } from 'node:fs'
+import { isolateHome } from './_home.mjs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 
-const HOME = mkdtempSync(join(tmpdir(), 'ppts-contract-tool-'))
-process.env.HOME = HOME
-delete process.env.DSH_HOME
-delete process.env.QILIN_HOME
+const HOME = isolateHome('ppts-contract-tool-')
 
 const store = join(HOME, '.dsh', 'super-ppts')
 const templates = join(store, 'templates')

@@ -1,0 +1,867 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>2026 Q4 增长看板 · 订阅业务</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+SC:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#0B1220; --surface:#121C2E; --surface-2:#18243A; --ink:#EAF1FA; --muted:#A9BAD0; --faint:#8496AD;
+  --line:rgba(148,163,184,.18); --line-2:rgba(148,163,184,.32);
+  --primary:#5B9DFF; --accent:#F2B84B; --teal:#34D3B4; --good:#4ADE80; --bad:#FB7185; --on-primary:#07101E;
+  --sans:"Inter","Noto Sans SC","PingFang SC","Microsoft YaHei",sans-serif;
+  --ease:cubic-bezier(.16,1,.3,1);
+}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0;overflow:hidden;background:var(--bg)}
+body{font-family:var(--sans);color:var(--ink);-webkit-font-smoothing:antialiased;text-autospace:normal}
+h1,h2,h3,p,figure{margin:0}
+button{font-family:inherit}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+#stage{position:absolute;left:50%;top:50%;width:1920px;height:1080px;transform:translate(-50%,-50%) scale(var(--s,1));transform-origin:center center;overflow:hidden;padding:48px 56px;display:flex;flex-direction:column;gap:14px;background:radial-gradient(1100px 520px at 86% -12%,rgba(91,157,255,.17),transparent 62%),radial-gradient(820px 480px at -8% 112%,rgba(52,211,180,.1),transparent 58%),var(--bg)}
+
+/* 顶栏 */
+.dash-head{display:flex;align-items:center;justify-content:space-between;gap:24px;flex:none}
+.brand{display:flex;align-items:flex-start;gap:16px;min-width:0}
+.brand-mark{width:54px;height:54px;flex:none;display:block}
+.eyebrow{margin:0 0 4px;font-size:14px;font-weight:500;letter-spacing:.16em;color:var(--faint)}
+.dash-title{font-size:38px;line-height:1.2;font-weight:700;letter-spacing:-.01em;color:var(--ink);padding-bottom:3px}
+.head-right{display:flex;align-items:center;gap:16px;flex:none}
+.seg{display:flex;gap:4px;padding:4px;border-radius:12px;background:rgba(148,163,184,.1);border:1px solid var(--line)}
+.seg-btn{appearance:none;border:0;background:transparent;color:var(--muted);font-size:16px;font-weight:500;line-height:1;padding:11px 18px;border-radius:9px;cursor:pointer;transition:background .2s var(--ease),color .2s var(--ease)}
+.seg-btn[aria-pressed="true"]{background:var(--primary);color:var(--on-primary);font-weight:700}
+.asof{display:flex;align-items:center;gap:8px;padding:9px 16px;border-radius:99px;border:1px solid var(--line);background:rgba(18,28,46,.6);font-size:15px;color:var(--muted);white-space:nowrap}
+.asof .dot{width:7px;height:7px;border-radius:50%;background:var(--teal);box-shadow:0 0 0 4px rgba(52,211,180,.15)}
+.asof b{color:var(--ink);font-weight:600;font-variant-numeric:tabular-nums}
+
+/* 主体：KPI 行 + 图表栅格 + 洞察条 */
+#dashMain{flex:1;min-height:0;display:flex;flex-direction:column;gap:14px}
+.dash-page{flex:1;min-height:0;display:flex;flex-direction:column;gap:14px}
+.kpi-row{flex:none;height:164px;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
+.kpi{position:relative;display:flex;flex-direction:column;align-items:stretch;text-align:left;appearance:none;cursor:pointer;padding:15px 20px 13px;border-radius:18px;border:1px solid var(--line);background:linear-gradient(158deg,var(--surface-2),var(--surface));color:var(--ink);font-family:inherit;transition:border-color .2s var(--ease),box-shadow .2s var(--ease)}
+.kpi:hover{border-color:var(--line-2)}
+.kpi[aria-pressed="true"]{border-color:var(--primary);box-shadow:0 0 0 1px var(--primary),0 16px 44px -20px rgba(91,157,255,.55)}
+.kpi-top{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.kpi-label{font-size:18px;font-weight:500;color:var(--muted);white-space:nowrap}
+.delta{display:inline-flex;align-items:center;gap:4px;padding:3px 8px;border-radius:99px;font-size:15px;font-weight:600;white-space:nowrap;font-variant-numeric:tabular-nums}
+.delta svg{width:11px;height:11px;display:block}
+.delta.good{color:var(--good);background:rgba(74,222,128,.12)}
+.delta.bad{color:var(--bad);background:rgba(251,113,133,.12)}
+.delta.flat{color:var(--muted);background:rgba(148,163,184,.14)}
+.delta-label{font-weight:500;opacity:.85}
+.kpi-value{display:flex;align-items:baseline;gap:6px;margin-top:3px;min-width:0}
+.kpi-num{font-size:50px;font-weight:700;line-height:1.12;letter-spacing:-.02em;color:var(--ink);font-variant-numeric:tabular-nums}
+.kpi-unit{font-size:16px;color:var(--muted);white-space:nowrap}
+.kpi-spark{position:absolute;right:20px;top:60px;width:132px;height:42px;display:block}
+.kpi-spark svg{width:100%;height:100%;display:block}
+.spark-line{fill:none;stroke:var(--primary);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;opacity:.9}
+.spark-dot{fill:var(--accent)}
+.kpi-target{display:block;margin-top:auto}
+.kpi-track{display:block;height:6px;border-radius:99px;background:rgba(148,163,184,.16);overflow:hidden}
+.kpi-track span{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,var(--primary),var(--teal))}
+.kpi-target-text{display:flex;justify-content:space-between;gap:8px;margin-top:5px;font-size:14px;color:var(--faint);font-variant-numeric:tabular-nums}
+
+.chart-grid{flex:1;min-height:0;display:grid;grid-template-columns:repeat(12,minmax(0,1fr));grid-template-rows:minmax(0,1fr);gap:16px}
+.chart-card{grid-column:span var(--span,6);min-width:0;min-height:0;display:flex;flex-direction:column;padding:16px 22px 12px;border-radius:18px;border:1px solid var(--line);background:var(--surface);overflow:hidden;transition:opacity .25s var(--ease),border-color .25s var(--ease)}
+.chart-card.is-dim{opacity:.55}
+.chart-card.is-focus{border-color:rgba(91,157,255,.55)}
+.fig-top{display:flex;align-items:center;justify-content:space-between;gap:12px;flex:none}
+.fig-title{font-size:22px;font-weight:700;line-height:1.3;color:var(--ink)}
+.fig-badge{font-size:14px;color:var(--faint);white-space:nowrap}
+.legend{display:flex;align-items:center;gap:16px}
+.legend-item{display:inline-flex;align-items:center;gap:7px;font-size:14px;color:var(--muted);white-space:nowrap}
+.legend-swatch{width:22px;height:0;border-top-width:3px;border-top-style:solid;border-radius:2px}
+.legend-swatch.cool{border-top-color:var(--primary)}
+.legend-swatch.warm{border-top-color:var(--accent);border-top-style:dashed}
+.fig-takeaway{margin-top:3px;font-size:17px;line-height:1.45;color:var(--muted);flex:none}
+.chart-canvas{position:relative;flex:1;min-height:0;margin-top:6px}
+.chart-canvas.is-table{display:flex;flex-direction:column;justify-content:center}
+.fig-source{flex:none;margin-top:4px;font-size:14px;line-height:1.4;color:var(--faint)}
+
+/* SVG 图表语义 */
+.chart-canvas svg{width:100%;height:100%;display:block;overflow:visible}
+.chart-canvas text{font-family:var(--sans);font-variant-numeric:tabular-nums}
+.axis-label{fill:var(--faint);font-size:14px}
+.grid-line{stroke:rgba(148,163,184,.14);stroke-width:1}
+.base-line{stroke:rgba(148,163,184,.36);stroke-width:1.5}
+.line-path{fill:none;stroke-width:3.2;stroke-linecap:round;stroke-linejoin:round}
+.line-path.is-actual{stroke:var(--primary)}
+.line-path.is-target{stroke:var(--accent);stroke-width:2.4;stroke-dasharray:7 7}
+.line-path.draw{stroke-dasharray:1;stroke-dashoffset:1;animation:drawLine 1.1s var(--ease) forwards}
+.line-path.is-target.draw{stroke-dasharray:7 7}
+.area-fill{fill:rgba(91,157,255,.1)}
+.pt{stroke:var(--bg);stroke-width:2;transform-box:fill-box;transform-origin:center}
+.pt.is-actual{fill:var(--primary)}
+.pt.is-target{fill:var(--accent)}
+.pt.pop{animation:ptIn .35s ease both}
+.end-label{fill:var(--ink);font-size:16px;font-weight:700}
+.bar-bar{fill:var(--primary);opacity:.88}
+.bar-bar.is-peak{fill:var(--accent);opacity:1}
+.bar-bar.grow{transform-box:fill-box;transform-origin:bottom;animation:growBar .7s var(--ease) both}
+.bar-val{fill:var(--ink);font-size:16px;font-weight:700}
+.bar-label{fill:var(--muted);font-size:15px}
+.donut-name{fill:var(--ink);font-size:19px}
+.donut-pct{fill:var(--ink);font-size:22px;font-weight:700}
+.donut-center-label{fill:var(--faint);font-size:14px;letter-spacing:.04em}
+.donut-center-value{fill:var(--ink);font-size:38px;font-weight:700}
+.donut-center-unit{fill:var(--faint);font-size:14px}
+.donut-seg.sweep{animation:segIn .55s ease both}
+@keyframes drawLine{to{stroke-dashoffset:0}}
+@keyframes ptIn{from{opacity:0;transform:scale(.4)}to{opacity:1;transform:none}}
+@keyframes growBar{from{transform:scaleY(0)}to{transform:scaleY(1)}}
+@keyframes segIn{from{opacity:0}to{opacity:1}}
+
+.metric-table{width:100%;border-collapse:collapse;font-size:17px;margin-top:4px}
+.metric-table th{font-size:14px;font-weight:500;color:var(--faint);padding:0 0 9px;border-bottom:1px solid var(--line);white-space:nowrap}
+.metric-table td{padding:12px 0;border-bottom:1px solid rgba(148,163,184,.1);color:var(--ink);white-space:nowrap}
+.metric-table tr:last-child td{border-bottom:0}
+.metric-table .left{text-align:left}
+.metric-table .num{text-align:right;font-variant-numeric:tabular-nums}
+.metric-table td.up{color:var(--good);font-weight:600}
+.metric-table td.down{color:var(--bad);font-weight:600}
+
+.insights{flex:none;height:122px;display:grid;grid-template-columns:repeat(var(--n,3),minmax(0,1fr));gap:16px}
+.insight{min-width:0;display:flex;flex-direction:column;justify-content:space-between;padding:12px 16px;border-radius:14px;border:1px solid var(--line);border-left:3px solid var(--primary);background:var(--surface)}
+.insight-head{display:flex;align-items:flex-start;gap:10px;min-width:0}
+.tag{flex:none;margin-top:1px;padding:3px 8px;border-radius:6px;background:var(--accent);color:var(--on-primary);font-size:14px;font-weight:700;line-height:1.3;white-space:nowrap}
+.insight-text{margin:0;font-size:18px;line-height:1.45;color:var(--ink)}
+.insight-evidence{font-size:14px;color:var(--faint)}
+
+/* 底栏 */
+.dash-foot{flex:none;height:26px;display:flex;align-items:center;justify-content:space-between;gap:18px;font-size:14px;color:var(--faint)}
+.foot-left{flex:1;min-width:0;white-space:nowrap}
+.foot-right{flex:none;display:flex;align-items:center;gap:12px}
+.pager{display:flex;gap:6px}
+.pager-btn{appearance:none;display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:99px;border:1px solid var(--line);background:transparent;color:var(--muted);font-size:14px;line-height:1.2;cursor:pointer}
+.pager-btn[aria-current="page"]{color:var(--ink);border-color:var(--line-2);background:rgba(148,163,184,.12)}
+
+@media (prefers-reduced-motion: reduce){
+  *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
+  .line-path.draw{stroke-dashoffset:0}
+  .bar-bar.grow,.pt.pop,.donut-seg.sweep{animation:none!important}
+}
+
+/* 带 hash 深链启动（截图/导出）时以静态终态渲染：关掉过渡与动画，保证每次截图确定性 */
+html.instant *,html.instant *::before,html.instant *::after{animation:none!important;transition:none!important}
+
+/* 打印：按当前筛选导出单屏；舞台回文档流、不依赖 transform，缩放用 zoom 配 @page 1280x720 */
+@media print{
+  @page{size:1280px 720px;margin:0}
+  html,body{width:1280px;height:720px;overflow:hidden!important;background:var(--bg);-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  #stage{position:static;left:auto;top:auto;transform:none!important;width:1920px;height:1080px;zoom:.6666667;overflow:hidden}
+  .seg,.asof,.pager,.page-label,.sr-only{display:none!important}
+  *{animation:none!important;transition:none!important}
+  .line-path.draw{stroke-dasharray:none!important;stroke-dashoffset:0!important}
+  .line-path.is-target{stroke-dasharray:7 7!important}
+  .chart-card.is-dim{opacity:1!important}
+}
+</style>
+</head>
+<body data-form="data-dashboard">
+<div id="stage" data-ppts-stage>
+  <header class="dash-head">
+    <div class="brand">
+      <svg class="brand-mark" viewBox="0 0 54 54" role="img" aria-label="经营看板">
+        <rect width="54" height="54" rx="14" fill="#5B9DFF"/>
+        <rect x="13" y="28" width="7" height="13" rx="2.5" fill="#07101E"/>
+        <rect x="23.5" y="19" width="7" height="22" rx="2.5" fill="#07101E"/>
+        <rect x="34" y="12" width="7" height="29" rx="2.5" fill="#07101E"/>
+        <circle cx="43" cy="12" r="4" fill="#F2B84B"/>
+      </svg>
+      <div>
+        <p class="eyebrow" id="eyebrow">订阅业务 · 经营看板</p>
+        <h1 class="dash-title" id="dashTitle">2026 Q4 增长看板</h1>
+      </div>
+    </div>
+    <div class="head-right">
+      <div class="seg" id="rangeSeg" role="group" aria-label="时间范围"></div>
+      <div class="asof"><span class="dot" aria-hidden="true"></span>数据截至 <b id="asOf">2026-12-20</b></div>
+    </div>
+  </header>
+  <main id="dashMain"></main>
+  <footer class="dash-foot">
+    <div class="foot-left" id="footSources"></div>
+    <div class="foot-right">
+      <span class="page-label" id="pageLabel"></span>
+      <div class="pager" id="pager" role="group" aria-label="看板分页"></div>
+    </div>
+  </footer>
+  <div id="live" class="sr-only" aria-live="polite"></div>
+</div>
+
+<script type="application/json" id="ppts-data">
+{
+  "meta": {
+    "title": "2026 Q4 增长看板",
+    "subtitle": "订阅业务 · 截至 12-20",
+    "asOf": "2026-12-20",
+    "theme": "dark-board",
+    "sourceLine": "口径：付费口径 = 有效订阅，不含试用；金额单位：万元",
+    "sources": [
+      { "label": "财务月结表", "note": "MRR / 目标" },
+      { "label": "计费系统", "note": "套餐与团队数" },
+      { "label": "渠道归因报表", "note": "新增 MRR 来源" }
+    ],
+    "pages": [
+      { "id": "overview", "title": "经营总览" },
+      { "id": "detail", "title": "增长拆解" }
+    ]
+  },
+  "filters": {
+    "timeRanges": [
+      { "id": "q4", "label": "Q4", "default": true },
+      { "id": "y2026", "label": "2026 全年" }
+    ]
+  },
+  "kpis": [
+    {
+      "id": "mrr", "label": "月经常性收入", "unit": "万元", "digits": 1,
+      "deltaLabel": { "q4": "环比", "y2026": "同比" },
+      "byRange": {
+        "q4": { "value": 328.4, "prev": 291.2, "deltaText": "+12.8%", "deltaDir": "up", "deltaGood": true, "target": { "value": 350, "pct": 93.8 }, "spark": [289, 297, 305, 312, 318, 321, 325, 328.4] },
+        "y2026": { "value": 328.4, "prev": 251.0, "deltaText": "+30.9%", "deltaDir": "up", "deltaGood": true, "target": { "value": 350, "pct": 93.8 }, "spark": [251, 258, 264, 271, 279, 285, 291, 299, 306, 312, 321, 328.4] }
+      }
+    },
+    {
+      "id": "paidTeams", "label": "付费团队数", "unit": "个", "digits": 0,
+      "deltaLabel": { "q4": "环比", "y2026": "同比" },
+      "byRange": {
+        "q4": { "value": 1284, "prev": 1152, "deltaText": "+11.5%", "deltaDir": "up", "deltaGood": true, "target": { "value": 1400, "pct": 91.7 }, "spark": [1152, 1170, 1198, 1226, 1248, 1262, 1274, 1284] },
+        "y2026": { "value": 1284, "prev": 964, "deltaText": "+33.2%", "deltaDir": "up", "deltaGood": true, "target": { "value": 1400, "pct": 91.7 }, "spark": [964, 990, 1018, 1048, 1076, 1108, 1140, 1176, 1210, 1236, 1258, 1284] }
+      }
+    },
+    {
+      "id": "arpu", "label": "ARPU", "unit": "元/团队/月", "digits": 0,
+      "deltaLabel": { "q4": "环比", "y2026": "同比" },
+      "byRange": {
+        "q4": { "value": 2558, "prev": 2527, "deltaText": "+1.2%", "deltaDir": "up", "deltaGood": true, "target": { "value": 2600, "pct": 98.4 }, "spark": [2505, 2512, 2518, 2527, 2534, 2542, 2550, 2558] },
+        "y2026": { "value": 2558, "prev": 2604, "deltaText": "-1.8%", "deltaDir": "down", "deltaGood": false, "target": { "value": 2600, "pct": 98.4 }, "spark": [2604, 2596, 2588, 2580, 2572, 2566, 2560, 2552, 2546, 2544, 2548, 2558] }
+      }
+    },
+    {
+      "id": "churn", "label": "团队流失率", "unit": "%", "digits": 1,
+      "deltaLabel": { "q4": "环比", "y2026": "同比" },
+      "byRange": {
+        "q4": { "value": 2.1, "prev": 2.7, "deltaText": "-0.6 pt", "deltaDir": "down", "deltaGood": true, "spark": [2.7, 2.6, 2.5, 2.4, 2.3, 2.2, 2.2, 2.1] },
+        "y2026": { "value": 2.1, "prev": 3.4, "deltaText": "-1.3 pt", "deltaDir": "down", "deltaGood": true, "spark": [3.4, 3.3, 3.1, 3.0, 2.9, 2.8, 2.7, 2.6, 2.5, 2.4, 2.2, 2.1] }
+      }
+    }
+  ],
+  "series": {
+    "mrrTrend": {
+      "byRange": {
+        "q4": {
+          "category": ["10月", "11月", "12月"],
+          "series": [
+            { "name": "实际", "values": [305, 318, 328.4], "kind": "line" },
+            { "name": "目标", "values": [316.7, 333.3, 350], "kind": "line-dashed" }
+          ]
+        },
+        "y2026": {
+          "category": ["1月", "2月", "3月", "4月", "5月", "6月", "7月", "8月", "9月", "10月", "11月", "12月"],
+          "series": [
+            { "name": "实际", "values": [251, 258, 264, 271, 279, 285, 291, 299, 306, 312, 321, 328.4], "kind": "line" },
+            { "name": "目标", "values": [260, 266, 272, 278, 284, 290, 296, 302, 308, 320, 335, 350], "kind": "line-dashed" }
+          ]
+        }
+      }
+    }
+  },
+  "bars": {
+    "channels": {
+      "unit": "万元",
+      "byRange": {
+        "q4": { "labels": ["团队版", "专业版", "渠道合作", "内容获客", "老客增购"], "values": [18.4, 9.2, 5.1, 3.1, 1.4] },
+        "y2026": { "labels": ["团队版", "专业版", "渠道合作", "内容获客", "老客增购"], "values": [38.6, 19.2, 10.4, 6.0, 3.2] }
+      }
+    }
+  },
+  "donut": {
+    "planMix": {
+      "byRange": {
+        "q4": {
+          "center": { "label": "12月 MRR", "value": "328.4", "unit": "万元" },
+          "items": [{ "label": "团队版", "value": 54 }, { "label": "专业版", "value": 31 }, { "label": "基础版", "value": 15 }]
+        },
+        "y2026": {
+          "center": { "label": "12月 MRR", "value": "328.4", "unit": "万元" },
+          "items": [{ "label": "团队版", "value": 48 }, { "label": "专业版", "value": 33 }, { "label": "基础版", "value": 19 }]
+        }
+      }
+    }
+  },
+  "tables": {
+    "planDetail": {
+      "columns": ["套餐", "付费团队", "收入占比", "ARPU（元）", "环比"],
+      "rows": [
+        ["团队版", "462", "54%", "3,838", "+4.1%"],
+        ["专业版", "498", "31%", "2,044", "+2.3%"],
+        ["基础版", "324", "15%", "1,522", "-1.2%"]
+      ]
+    }
+  },
+  "charts": [
+    {
+      "id": "mrrTrend", "page": 0, "title": "MRR 趋势", "type": "line", "dataset": "mrrTrend", "span": 8,
+      "takeaway": { "q4": "连续 3 个月环比正增长，12 月距目标还差 6.2%", "y2026": "全年增长 30.9%，12 月完成目标的 93.8%" },
+      "source": "财务月结表", "unit": "万元", "focus": "mrr"
+    },
+    {
+      "id": "planMix", "page": 0, "title": "套餐收入构成", "type": "donut", "dataset": "planMix", "span": 4,
+      "takeaway": { "q4": "团队版贡献 54% 收入，仍是基本盘", "y2026": "全年平均：团队版 48%，专业版 33%" },
+      "source": "计费系统", "focus": "mrr"
+    },
+    {
+      "id": "channelBar", "page": 1, "title": "新增 MRR 来源", "type": "bar", "dataset": "channels", "span": 7,
+      "takeaway": { "q4": "团队版贡献 49% 的净新增，渠道合作是第二曲线", "y2026": "全年净新增 77.4 万元，团队版占一半" },
+      "source": "渠道归因报表", "unit": "万元", "focus": "mrr"
+    },
+    {
+      "id": "planDetail", "page": 1, "title": "套餐明细", "type": "table", "dataset": "planDetail", "span": 5,
+      "takeaway": { "q4": "团队版 ARPU 最高，基础版环比下滑 1.2%", "y2026": "三档套餐结构稳定，基础版仍是流失主要来源" },
+      "source": "计费系统", "focus": "paidTeams"
+    }
+  ],
+  "insights": [
+    { "page": 0, "tag": "增长", "text": { "q4": "团队版净新增 18.4 万元，占 Q4 净增的 49%", "y2026": "全年净新增 77.4 万元，团队版贡献一半" }, "evidence": "新增 MRR 来源 × 套餐构成" },
+    { "page": 0, "tag": "效率", "text": { "q4": "ARPU 环比 +1.2%，主要由团队版提价贡献", "y2026": "ARPU 同比 -1.8%，套餐结构下移拖累" }, "evidence": "ARPU × 套餐明细" },
+    { "page": 0, "tag": "风险", "text": { "q4": "基础版收入占比 15%，环比 -1.2%", "y2026": "基础版全年占比 19%，流失需持续关注" }, "evidence": "套餐明细 × 流失率" },
+    { "page": 1, "tag": "渠道", "text": { "q4": "渠道合作贡献 5.1 万元，排名第三", "y2026": "渠道合作全年 10.4 万元，占比 13%" }, "evidence": "渠道归因报表" },
+    { "page": 1, "tag": "效率", "text": { "q4": "团队版 ARPU 3,838 元，环比 +4.1%", "y2026": "团队版 ARPU 全年提升 4.1%" }, "evidence": "计费系统" },
+    { "page": 1, "tag": "风险", "text": { "q4": "基础版 ARPU 环比 -1.2%，需关注降级流向", "y2026": "基础版全年收入占比 19%，高于年底 15%" }, "evidence": "套餐明细" }
+  ]
+}
+</script>
+
+<script>
+(function () {
+  'use strict';
+  var data = {};
+  try { data = JSON.parse(document.getElementById('ppts-data').textContent); } catch (e) { data = {}; }
+  var meta = data.meta || {};
+  var pages = (meta.pages && meta.pages.length) ? meta.pages : [{ id: 'p1', title: '看板' }];
+  var ranges = (data.filters && data.filters.timeRanges && data.filters.timeRanges.length) ? data.filters.timeRanges : [{ id: 'all', label: '全部', default: true }];
+  var rangeIds = ranges.map(function (r) { return r.id; });
+  var defaultRange = (ranges.filter(function (r) { return r.default; })[0] || ranges[0]).id;
+  var kpisData = Array.isArray(data.kpis) ? data.kpis : [];
+  var chartsAll = Array.isArray(data.charts) ? data.charts : [];
+  var chartsById = {};
+  chartsAll.forEach(function (c) { chartsById[c.id] = c; });
+  var state = { page: 0, range: defaultRange, focus: null };
+  var prevShown = {};
+  var activeVT = null;
+  var booted = false;
+  var reduced = false;
+  try { reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches; var mq = window.matchMedia('(prefers-reduced-motion: reduce)'); if (mq.addEventListener) mq.addEventListener('change', function (ev) { reduced = ev.matches; }); } catch (e) { reduced = false; }
+
+  var stage = document.getElementById('stage');
+  var mainEl = document.getElementById('dashMain');
+  var segEl = document.getElementById('rangeSeg');
+  var pagerEl = document.getElementById('pager');
+  var footSources = document.getElementById('footSources');
+  var pageLabel = document.getElementById('pageLabel');
+  var liveEl = document.getElementById('live');
+  var asOfEl = document.getElementById('asOf');
+  var eyebrowEl = document.getElementById('eyebrow');
+  var titleEl = document.getElementById('dashTitle');
+
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) {
+      return c === '&' ? '&amp;' : c === '<' ? '&lt;' : c === '>' ? '&gt;' : '&quot;';
+    });
+  }
+  function escAttr(s) { return esc(s).replace(/'/g, '&#39;'); }
+  function pick(v, range) {
+    if (v && typeof v === 'object' && !Array.isArray(v)) return v[range] !== undefined ? v[range] : '';
+    return v;
+  }
+  function fmtNum(v, digits) {
+    if (typeof v !== 'number' || !isFinite(v)) return '—';
+    if (digits === undefined || digits === null) digits = Math.abs(v - Math.round(v)) < 0.05 ? 0 : 1;
+    return v.toLocaleString('zh-CN', { minimumFractionDigits: digits, maximumFractionDigits: digits });
+  }
+  function niceStep(maxV, count) {
+    var raw = Math.max(1e-6, maxV / count);
+    var mag = Math.pow(10, Math.floor(Math.log(raw) / Math.LN10));
+    var cands = [1, 2, 2.5, 5, 10];
+    for (var i = 0; i < cands.length; i++) { var step = cands[i] * mag; if (step >= raw) return step; }
+    return 10 * mag;
+  }
+  function arrowSvg(dir) {
+    var pts = dir === 'up' ? '6,2 11,10 1,10' : dir === 'down' ? '6,10 11,2 1,2' : '';
+    if (dir === 'flat') return '<svg viewBox="0 0 12 12" aria-hidden="true"><rect x="1" y="5" width="10" height="2" rx="1" fill="currentColor"/></svg>';
+    return '<svg viewBox="0 0 12 12" aria-hidden="true"><polygon points="' + pts + '" fill="currentColor"/></svg>';
+  }
+  function fit() {
+    var s = Math.min(window.innerWidth / 1920, window.innerHeight / 1080);
+    stage.style.setProperty('--s', String(Math.max(0.2, s)));
+  }
+
+  function legendHtml(c) {
+    var ds = data.series && data.series[c.dataset] ? data.series[c.dataset] : {};
+    var r = ds.byRange ? ds.byRange[state.range] : ds;
+    var series = (r && r.series) || [];
+    return '<div class="legend">' + series.map(function (ser) {
+      var dashed = ser.kind === 'line-dashed';
+      return '<span class="legend-item"><span class="legend-swatch ' + (dashed ? 'warm' : 'cool') + '" aria-hidden="true"></span>' + esc(ser.name) + '</span>';
+    }).join('') + '</div>';
+  }
+
+  function buildPage(pi) {
+    var pageMeta = pages[pi] || { title: '第 ' + (pi + 1) + ' 页' };
+    var html = '<section class="dash-page" data-page="' + pi + '" aria-label="' + escAttr(pageMeta.title) + '">';
+    html += '<div class="kpi-row">';
+    kpisData.forEach(function (k) {
+      var r = k.byRange && k.byRange[state.range] ? k.byRange[state.range] : (k.byRange ? k.byRange[rangeIds[0]] : null);
+      if (!r) return;
+      var key = k.focus || k.id;
+      var pressed = state.focus === key;
+      var dclass = r.deltaDir === 'flat' ? 'flat' : (r.deltaGood === true ? 'good' : (r.deltaGood === false ? 'bad' : (r.deltaDir === 'up' ? 'good' : 'bad')));
+      var deltaLabel = pick(k.deltaLabel, state.range) || '';
+      var digits = k.digits === undefined || k.digits === null ? 1 : k.digits;
+      var targetHtml = '';
+      if (r.target) {
+        var pct = Math.max(0, Math.min(100, Number(r.target.pct) || 0));
+        var tDigits = Math.abs(r.target.value - Math.round(r.target.value)) < 0.05 ? 0 : digits;
+        targetHtml = '<span class="kpi-target"><span class="kpi-track"><span style="width:' + pct + '%"></span></span><span class="kpi-target-text"><span>目标 ' + fmtNum(r.target.value, tDigits) + ' ' + esc(k.unit || '') + '</span><span>' + fmtNum(r.target.pct, 1) + '%</span></span></span>';
+      } else {
+        targetHtml = '<span class="kpi-target"><span class="kpi-target-text"><span>关键指标</span><span>' + esc(pageMeta.title) + '</span></span></span>';
+      }
+      html += '<button type="button" class="kpi" data-focus="' + escAttr(key) + '" aria-pressed="' + (pressed ? 'true' : 'false') + '" aria-label="' + escAttr(k.label + ' ' + fmtNum(r.value, digits) + ' ' + (k.unit || '') + '，' + deltaLabel + ' ' + r.deltaText + '；点击聚焦相关图表') + '">'
+        + '<span class="kpi-top"><span class="kpi-label">' + esc(k.label) + '</span><span class="delta ' + dclass + '">' + arrowSvg(r.deltaDir) + '<span>' + esc(r.deltaText) + '</span><span class="delta-label">' + esc(deltaLabel) + '</span></span></span>'
+        + '<span class="kpi-value"><span class="kpi-num" data-kpi="' + escAttr(k.id) + '" data-target="' + r.value + '" data-digits="' + digits + '">' + fmtNum(r.value, digits) + '</span><span class="kpi-unit">' + esc(k.unit || '') + '</span></span>'
+        + '<span class="kpi-spark" data-spark="' + escAttr(JSON.stringify(r.spark || [])) + '" aria-hidden="true"></span>'
+        + targetHtml
+        + '</button>';
+    });
+    html += '</div>';
+
+    var charts = chartsAll.filter(function (c) { return (c.page || 0) === pi; });
+    html += '<div class="chart-grid">';
+    charts.forEach(function (c) {
+      var focusKey = c.focus || '';
+      var dim = Boolean(state.focus) && focusKey !== state.focus;
+      var badge = c.type === 'line' ? legendHtml(c) : (c.type === 'bar' ? '<span class="fig-badge">单位：' + esc(c.unit || '万元') + '</span>' : '');
+      html += '<figure class="chart-card' + (dim ? ' is-dim' : '') + (Boolean(state.focus) && focusKey === state.focus ? ' is-focus' : '') + '" data-chart="' + escAttr(c.id) + '" data-focus="' + escAttr(focusKey) + '" style="--span:' + (c.span || 6) + '">'
+        + '<div class="fig-top"><h3 class="fig-title">' + esc(c.title) + '</h3>' + badge + '</div>'
+        + '<p class="fig-takeaway">' + esc(pick(c.takeaway, state.range)) + '</p>'
+        + '<div class="chart-canvas' + (c.type === 'table' ? ' is-table' : '') + '" data-canvas="' + escAttr(c.id) + '"></div>'
+        + '<figcaption class="fig-source">来源：' + esc(c.source || '') + '</figcaption>'
+        + '</figure>';
+    });
+    html += '</div>';
+
+    var ins = (data.insights || []).filter(function (x) { return (x.page || 0) === pi; });
+    html += '<div class="insights" style="--n:' + Math.max(1, Math.min(3, ins.length)) + '">';
+    ins.forEach(function (x) {
+      html += '<div class="insight"><div class="insight-head"><span class="tag">' + esc(x.tag) + '</span><p class="insight-text">' + esc(pick(x.text, state.range)) + '</p></div><div class="insight-evidence">依据：' + esc(x.evidence || '') + '</div></div>';
+    });
+    html += '</div></section>';
+    return html;
+  }
+
+  /* ---------- 手写 SVG 图表 ---------- */
+  function sparkline(vals, w, h) {
+    if (!vals || vals.length < 2) return '';
+    var min = Math.min.apply(null, vals), max = Math.max.apply(null, vals);
+    var span = max - min || 1;
+    var pts = vals.map(function (v, i) {
+      var x = 5 + (w - 10) * i / (vals.length - 1);
+      var y = h - 7 - (v - min) / span * (h - 16);
+      return x.toFixed(1) + ',' + y.toFixed(1);
+    });
+    var last = pts[pts.length - 1].split(',');
+    return '<svg viewBox="0 0 ' + w + ' ' + h + '" aria-hidden="true"><polyline class="spark-line" points="' + pts.join(' ') + '"/><circle class="spark-dot" cx="' + last[0] + '" cy="' + last[1] + '" r="3.2"/></svg>';
+  }
+
+  function lineChart(c, W, H, animate) {
+    var ds = (data.series && data.series[c.dataset]) || {};
+    var r = ds.byRange ? ds.byRange[state.range] : ds;
+    r = r || {};
+    var cats = r.category || [];
+    var series = r.series || [];
+    var ml = 58, mr = 20, mt = 14, mb = 34;
+    var plotW = Math.max(10, W - ml - mr), plotH = Math.max(10, H - mt - mb);
+    var allVals = [];
+    series.forEach(function (s) { (s.values || []).forEach(function (v) { allVals.push(v); }); });
+    if (!allVals.length || !cats.length) return '';
+    var min = Math.min.apply(null, allVals), max = Math.max.apply(null, allVals);
+    var span = (max - min) || 1;
+    var stepY = niceStep(span, 4);
+    var lo = Math.floor(min / stepY) * stepY;
+    var hi = lo + stepY * Math.ceil((max + span * 0.08 - lo) / stepY);
+    if (hi <= lo) hi = lo + stepY;
+    var ticks = Math.round((hi - lo) / stepY);
+    function x(i) { return ml + (cats.length <= 1 ? plotW / 2 : plotW * i / (cats.length - 1)); }
+    function y(v) { return mt + plotH - (v - lo) / (hi - lo) * plotH; }
+    var s = '<svg viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="' + escAttr(c.title + '：' + pick(c.takeaway, state.range)) + '"' + (animate ? ' class="anim"' : '') + '>';
+    for (var t = 0; t <= ticks; t++) {
+      var val = lo + (hi - lo) * t / ticks;
+      var yy = y(val);
+      s += '<line class="grid-line" x1="' + ml + '" y1="' + yy.toFixed(1) + '" x2="' + (W - mr) + '" y2="' + yy.toFixed(1) + '"/>';
+      s += '<text class="axis-label" x="' + (ml - 10) + '" y="' + (yy + 5).toFixed(1) + '" text-anchor="end">' + fmtNum(val, 0) + '</text>';
+    }
+    var stepX = cats.length > 8 ? 2 : 1;
+    cats.forEach(function (lab, i) {
+      if (i % stepX !== 0 && i !== cats.length - 1) return;
+      s += '<text class="axis-label" x="' + x(i).toFixed(1) + '" y="' + (H - 10) + '" text-anchor="middle">' + esc(lab) + '</text>';
+    });
+    series.forEach(function (ser, si) {
+      var vals = ser.values || [];
+      if (!vals.length) return;
+      var pts = vals.map(function (v, i) { return x(i).toFixed(1) + ',' + y(v).toFixed(1); });
+      var dashed = ser.kind === 'line-dashed';
+      if (!dashed && si === 0) {
+        var area = 'M' + x(0).toFixed(1) + ',' + (mt + plotH).toFixed(1) + ' L' + pts.join(' L') + ' L' + x(vals.length - 1).toFixed(1) + ',' + (mt + plotH).toFixed(1) + ' Z';
+        s += '<path class="area-fill" d="' + area + '"/>';
+      }
+      s += '<path class="line-path ' + (dashed ? 'is-target' : 'is-actual') + (animate ? ' draw' : '') + '" pathLength="1" d="M' + pts.join(' L') + '"/>';
+      vals.forEach(function (v, i) {
+        s += '<circle class="pt ' + (dashed ? 'is-target' : 'is-actual') + (animate ? ' pop' : '') + '" cx="' + x(i).toFixed(1) + '" cy="' + y(v).toFixed(1) + '" r="' + (dashed ? 3.2 : 4.4) + '" style="animation-delay:' + (si * 100 + i * 35) + 'ms"/>';
+      });
+      if (!dashed && si === 0) {
+        var lastV = vals[vals.length - 1];
+        s += '<text class="end-label" x="' + (x(vals.length - 1) - 6).toFixed(1) + '" y="' + (y(lastV) - 13).toFixed(1) + '" text-anchor="end">' + fmtNum(lastV, 1) + '</text>';
+      }
+    });
+    s += '</svg>';
+    return s;
+  }
+
+  function barChart(c, W, H, animate) {
+    var ds = (data.bars && data.bars[c.dataset]) || {};
+    var r = ds.byRange ? ds.byRange[state.range] : ds;
+    r = r || {};
+    var labels = r.labels || [], values = r.values || [];
+    if (!values.length) return '';
+    var ml = 56, mr = 14, mt = 26, mb = 42;
+    var plotW = Math.max(10, W - ml - mr), plotH = Math.max(10, H - mt - mb);
+    var maxV = Math.max.apply(null, values.concat([1]));
+    var step = niceStep(maxV * 1.2, 4), top = step * 4;
+    if (top < maxV * 1.1) { step = niceStep(maxV * 1.3, 4); top = step * 4; }
+    var band = plotW / Math.max(1, values.length), bw = Math.min(74, band * 0.52);
+    var maxIdx = values.indexOf(Math.max.apply(null, values));
+    var s = '<svg viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="' + escAttr(c.title + '：' + pick(c.takeaway, state.range)) + '"' + (animate ? ' class="anim"' : '') + '>';
+    for (var t = 0; t <= 4; t++) {
+      var val = top * t / 4, yy = mt + plotH - plotH * t / 4;
+      if (t > 0) s += '<line class="grid-line" x1="' + ml + '" y1="' + yy.toFixed(1) + '" x2="' + (W - mr) + '" y2="' + yy.toFixed(1) + '"/>';
+      s += '<text class="axis-label" x="' + (ml - 10) + '" y="' + (yy + 5).toFixed(1) + '" text-anchor="end">' + fmtNum(val, 0) + '</text>';
+      if (t === 0) s += '<line class="base-line" x1="' + ml + '" y1="' + yy.toFixed(1) + '" x2="' + (W - mr) + '" y2="' + yy.toFixed(1) + '"/>';
+    }
+    values.forEach(function (v, i) {
+      var bh = Math.max(3, plotH * v / top);
+      var x = ml + band * i + (band - bw) / 2;
+      var y = mt + plotH - bh;
+      s += '<rect class="bar-bar' + (i === maxIdx ? ' is-peak' : '') + (animate ? ' grow' : '') + '" x="' + x.toFixed(1) + '" y="' + y.toFixed(1) + '" width="' + bw.toFixed(1) + '" height="' + bh.toFixed(1) + '" rx="7" style="animation-delay:' + (i * 70) + 'ms"/>';
+      s += '<text class="bar-val" x="' + (x + bw / 2).toFixed(1) + '" y="' + (y - 9).toFixed(1) + '" text-anchor="middle">' + fmtNum(v, 1) + '</text>';
+      s += '<text class="bar-label" x="' + (ml + band * i + band / 2).toFixed(1) + '" y="' + (mt + plotH + 26) + '" text-anchor="middle">' + esc(labels[i] || '') + '</text>';
+    });
+    s += '</svg>';
+    return s;
+  }
+
+  function donutChart(c, W, H, animate) {
+    var ds = (data.donut && data.donut[c.dataset]) || {};
+    var r = ds.byRange ? ds.byRange[state.range] : ds;
+    r = r || {};
+    var items = r.items || [], center = r.center || {};
+    var total = 0;
+    items.forEach(function (it) { total += it.value; });
+    if (!items.length || !total) return '';
+    var donutW = Math.min(W * 0.5, H * 0.86);
+    var cx = 16 + donutW / 2, cy = H / 2, R = donutW / 2, r0 = R * 0.64;
+    var palette = ['#5B9DFF', '#F2B84B', '#34D3B4', '#C084FC', '#FB7185'];
+    var s = '<svg viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="' + escAttr(c.title + '：' + pick(c.takeaway, state.range)) + '"' + (animate ? ' class="anim"' : '') + '>';
+    var acc = 0;
+    items.forEach(function (it, i) {
+      var frac = it.value / total;
+      var a0 = -Math.PI / 2 + acc * Math.PI * 2;
+      var a1 = -Math.PI / 2 + (acc + frac) * Math.PI * 2;
+      acc += frac;
+      var g = 0.02;
+      var b0 = a0 + g, b1 = a1 - g;
+      if (b1 <= b0) { b0 = a0; b1 = a1; }
+      var large = (b1 - b0) > Math.PI ? 1 : 0;
+      var x0 = cx + R * Math.cos(b0), y0 = cy + R * Math.sin(b0);
+      var x1 = cx + R * Math.cos(b1), y1 = cy + R * Math.sin(b1);
+      var x2 = cx + r0 * Math.cos(b1), y2 = cy + r0 * Math.sin(b1);
+      var x3 = cx + r0 * Math.cos(b0), y3 = cy + r0 * Math.sin(b0);
+      var d = 'M' + x0.toFixed(1) + ',' + y0.toFixed(1) + ' A' + R.toFixed(1) + ',' + R.toFixed(1) + ' 0 ' + large + ' 1 ' + x1.toFixed(1) + ',' + y1.toFixed(1) + ' L' + x2.toFixed(1) + ',' + y2.toFixed(1) + ' A' + r0.toFixed(1) + ',' + r0.toFixed(1) + ' 0 ' + large + ' 0 ' + x3.toFixed(1) + ',' + y3.toFixed(1) + ' Z';
+      s += '<path class="donut-seg' + (animate ? ' sweep' : '') + '" d="' + d + '" fill="' + palette[i % palette.length] + '" style="animation-delay:' + (i * 110) + 'ms"/>';
+    });
+    s += '<text class="donut-center-label" x="' + cx.toFixed(1) + '" y="' + (cy - 16).toFixed(1) + '" text-anchor="middle">' + esc(center.label || '') + '</text>';
+    s += '<text class="donut-center-value" x="' + cx.toFixed(1) + '" y="' + (cy + 24).toFixed(1) + '" text-anchor="middle">' + esc(center.value || '') + '</text>';
+    s += '<text class="donut-center-unit" x="' + cx.toFixed(1) + '" y="' + (cy + 46).toFixed(1) + '" text-anchor="middle">' + esc(center.unit || '') + '</text>';
+    var lx = cx + R + 36;
+    var ly = cy - (items.length - 1) * 32;
+    items.forEach(function (it, i) {
+      var yy = ly + i * 64;
+      s += '<rect x="' + lx.toFixed(1) + '" y="' + (yy - 12).toFixed(1) + '" width="12" height="12" rx="3" fill="' + palette[i % palette.length] + '"/>';
+      s += '<text class="donut-name" x="' + (lx + 22).toFixed(1) + '" y="' + yy.toFixed(1) + '">' + esc(it.label) + '</text>';
+      s += '<text class="donut-pct" x="' + (W - 14).toFixed(1) + '" y="' + yy.toFixed(1) + '" text-anchor="end">' + it.value + '%</text>';
+    });
+    s += '</svg>';
+    return s;
+  }
+
+  function tableChart(c) {
+    var t = data.tables && data.tables[c.dataset] ? data.tables[c.dataset] : null;
+    if (!t) return '';
+    var cols = t.columns || [], rows = t.rows || [];
+    var s = '<table class="metric-table"><thead><tr>';
+    cols.forEach(function (col, i) { s += '<th scope="col" class="' + (i === 0 ? 'left' : 'num') + '">' + esc(col) + '</th>'; });
+    s += '</tr></thead><tbody>';
+    rows.forEach(function (row) {
+      s += '<tr>';
+      row.forEach(function (cell, i) {
+        var cls = i === 0 ? 'left' : 'num';
+        if (i === row.length - 1) {
+          var tx = String(cell);
+          if (tx.charAt(0) === '+') cls += ' up';
+          else if (tx.charAt(0) === '-') cls += ' down';
+        }
+        s += '<td class="' + cls + '">' + esc(cell) + '</td>';
+      });
+      s += '</tr>';
+    });
+    s += '</tbody></table>';
+    return s;
+  }
+
+  function drawCharts(animate) {
+    animate = Boolean(animate) && !reduced;
+    Array.prototype.forEach.call(mainEl.querySelectorAll('.chart-canvas'), function (cv) {
+      var c = chartsById[cv.getAttribute('data-canvas')];
+      if (!c) return;
+      var W = Math.round(cv.clientWidth), H = Math.round(cv.clientHeight);
+      if (W < 10 || H < 10) return;
+      if (c.type === 'line') cv.innerHTML = lineChart(c, W, H, animate);
+      else if (c.type === 'bar') cv.innerHTML = barChart(c, W, H, animate);
+      else if (c.type === 'donut') cv.innerHTML = donutChart(c, W, H, animate);
+      else if (c.type === 'table') cv.innerHTML = tableChart(c);
+    });
+    Array.prototype.forEach.call(mainEl.querySelectorAll('.kpi-spark'), function (el) {
+      var vals = [];
+      try { vals = JSON.parse(el.getAttribute('data-spark') || '[]'); } catch (e) { vals = []; }
+      el.innerHTML = sparkline(vals, 132, 42);
+    });
+  }
+
+  function animateNumber(el, from, to, digits, duration) {
+    if (reduced || !isFinite(duration) || duration <= 0) { el.textContent = fmtNum(to, digits); return; }
+    var start = null;
+    var finish = function () { el.textContent = fmtNum(to, digits); };
+    function tick(ts) {
+      if (start === null) start = ts;
+      var t = Math.min(1, (ts - start) / duration);
+      var e = 1 - Math.pow(1 - t, 3);
+      el.textContent = fmtNum(from + (to - from) * e, digits);
+      if (t < 1) requestAnimationFrame(tick); else finish();
+    }
+    requestAnimationFrame(tick);
+    /* 兜底：rAF 在无头虚拟时间/后台标签页可能不跑满，定时器强制落到精确终值。 */
+    setTimeout(finish, duration + 120);
+  }
+
+  function renderChrome() {
+    segEl.innerHTML = ranges.map(function (r) {
+      return '<button type="button" class="seg-btn" data-range="' + escAttr(r.id) + '" aria-pressed="' + (r.id === state.range ? 'true' : 'false') + '">' + esc(r.label) + '</button>';
+    }).join('');
+    Array.prototype.forEach.call(segEl.querySelectorAll('button'), function (b) {
+      b.addEventListener('click', function () { applyRange(b.getAttribute('data-range'), {}); });
+    });
+    pagerEl.innerHTML = pages.map(function (p, i) {
+      return '<button type="button" class="pager-btn" data-page="' + i + '" aria-label="第 ' + (i + 1) + ' 页：' + escAttr(p.title) + '"' + (i === state.page ? ' aria-current="page"' : '') + '><span>' + String(i + 1).padStart(2, '0') + '</span><span>' + esc(p.title) + '</span></button>';
+    }).join('');
+    Array.prototype.forEach.call(pagerEl.querySelectorAll('button'), function (b) {
+      b.addEventListener('click', function () { goto(parseInt(b.getAttribute('data-page'), 10), {}); });
+    });
+    asOfEl.textContent = meta.asOf || '';
+    eyebrowEl.textContent = meta.subtitle || '经营看板';
+    titleEl.textContent = meta.title || '数据看板';
+    pageLabel.textContent = '第 ' + (state.page + 1) + ' / ' + pages.length + ' 页';
+    var src = (meta.sources || []).map(function (s) { return s.label; }).join(' / ');
+    footSources.textContent = (meta.sourceLine ? meta.sourceLine + ' · ' : '') + '来源：' + src;
+  }
+
+  function render(opts) {
+    opts = opts || {};
+    var animate = opts.animate !== false && !reduced;
+    mainEl.innerHTML = buildPage(state.page);
+    renderChrome();
+    Array.prototype.forEach.call(mainEl.querySelectorAll('.kpi-num'), function (el) {
+      var id = el.getAttribute('data-kpi');
+      var to = parseFloat(el.getAttribute('data-target'));
+      var digits = parseInt(el.getAttribute('data-digits'), 10);
+      if (isNaN(digits)) digits = 1;
+      var from = prevShown[id] === undefined ? (animate ? 0 : to) : prevShown[id];
+      animateNumber(el, from, to, digits, animate ? 700 : 0);
+      prevShown[id] = to;
+    });
+    drawCharts(animate);
+    syncHash();
+    if (opts.announce) {
+      liveEl.textContent = '第 ' + (state.page + 1) + ' / ' + pages.length + ' 页：' + ((pages[state.page] || {}).title || '') + '，时间范围 ' + ((ranges.filter(function (r) { return r.id === state.range; })[0] || {}).label || state.range);
+    }
+  }
+
+  function syncHash() {
+    var parts = ['p=' + (state.page + 1), 'range=' + state.range];
+    if (state.focus) parts.push('focus=' + encodeURIComponent(state.focus));
+    try { history.replaceState(null, '', '#' + parts.join('&')); } catch (e) { /* ignore */ }
+  }
+  function parseHash() {
+    var h = String(location.hash || '').replace(/^#/, '');
+    if (!h) return null;
+    var out = {};
+    h.split('&').forEach(function (kv) {
+      var p = kv.split('=');
+      if (p.length >= 2) out[decodeURIComponent(p[0])] = decodeURIComponent(p.slice(1).join('='));
+    });
+    return out;
+  }
+
+  function withTransition(run) {
+    if (reduced || !document.startViewTransition) { run(); return; }
+    try {
+      var vt = document.startViewTransition(run);
+      activeVT = vt;
+      vt.finished.catch(function () {});
+    } catch (e) { run(); }
+  }
+
+  function applyRange(id, opts) {
+    opts = opts || {};
+    if (rangeIds.indexOf(id) < 0) return Promise.resolve();
+    if (state.range === id && !opts.force) return Promise.resolve();
+    state.range = id;
+    var run = function () { render({ animate: !opts.instant }); };
+    if (opts.instant) run(); else withTransition(run);
+    var rl = ranges.filter(function (r) { return r.id === id; })[0];
+    liveEl.textContent = '时间范围已切换为 ' + (rl ? rl.label : id);
+    return settle();
+  }
+
+  function setFocus(key) {
+    state.focus = key || null;
+    Array.prototype.forEach.call(mainEl.querySelectorAll('.kpi'), function (b) {
+      b.setAttribute('aria-pressed', b.getAttribute('data-focus') === state.focus ? 'true' : 'false');
+    });
+    Array.prototype.forEach.call(mainEl.querySelectorAll('.chart-card'), function (f) {
+      var cf = f.getAttribute('data-focus') || '';
+      f.classList.toggle('is-dim', Boolean(state.focus) && cf !== state.focus);
+      f.classList.toggle('is-focus', Boolean(state.focus) && cf === state.focus);
+    });
+    syncHash();
+  }
+
+  function goto(i, opts) {
+    opts = opts || {};
+    var n = parseInt(i, 10);
+    if (isNaN(n)) n = 0;
+    state.page = Math.max(0, Math.min(pages.length - 1, n));
+    var run = function () { render({ animate: !opts.instant, announce: true }); };
+    if (opts.instant) run(); else withTransition(run);
+    return settle();
+  }
+
+  var ready = (document.fonts && document.fonts.ready) ? document.fonts.ready.catch(function () {}) : Promise.resolve();
+  function settle() {
+    return new Promise(function (resolve) {
+      var wait = activeVT && activeVT.finished ? activeVT.finished : Promise.resolve();
+      var done = function () { setTimeout(resolve, reduced ? 40 : 1150); };
+      Promise.resolve(wait).catch(function () {}).then(function () {
+        try { if (document.fonts && document.fonts.ready) document.fonts.ready.then(done, done); else done(); } catch (e) { done(); }
+      });
+    });
+  }
+
+  function boot() {
+    var h = parseHash();
+    var usedHash = Boolean(h);
+    if (h) {
+      document.documentElement.classList.add('instant');
+      if (h.range && rangeIds.indexOf(h.range) >= 0) state.range = h.range;
+      if (h.focus) state.focus = h.focus;
+      if (h.p) {
+        var n = parseInt(h.p, 10) - 1;
+        if (!isNaN(n)) state.page = Math.max(0, Math.min(pages.length - 1, n));
+      }
+    }
+    fit();
+    render({ animate: !usedHash });
+    booted = true;
+  }
+
+  window.addEventListener('hashchange', function () {
+    var h = parseHash();
+    if (!h) return;
+    document.documentElement.classList.add('instant');
+    if (h.range && rangeIds.indexOf(h.range) >= 0) state.range = h.range;
+    state.focus = h.focus || null;
+    if (h.p) {
+      var n = parseInt(h.p, 10) - 1;
+      if (!isNaN(n)) state.page = Math.max(0, Math.min(pages.length - 1, n));
+    }
+    render({ animate: false });
+  });
+  window.addEventListener('keydown', function (e) {
+    if (e.ctrlKey || e.metaKey || e.altKey) return;
+    if (e.key === 'ArrowRight' || e.key === 'PageDown') {
+      if (state.page < pages.length - 1) { e.preventDefault(); goto(state.page + 1, {}); }
+    } else if (e.key === 'ArrowLeft' || e.key === 'PageUp') {
+      if (state.page > 0) { e.preventDefault(); goto(state.page - 1, {}); }
+    } else if (e.key === 'Escape') {
+      if (state.focus) { e.preventDefault(); setFocus(null); }
+    }
+  });
+  window.addEventListener('resize', function () {
+    fit();
+    if (booted) drawCharts(false);
+  });
+  try {
+    if (window.ResizeObserver) {
+      var ro = new ResizeObserver(function () { if (booted) drawCharts(false); });
+      ro.observe(mainEl);
+    }
+  } catch (e) { /* ignore */ }
+  document.addEventListener('click', function (e) {
+    var k = e.target && e.target.closest ? e.target.closest('.kpi') : null;
+    if (k) setFocus(state.focus === k.getAttribute('data-focus') ? null : k.getAttribute('data-focus'));
+  });
+
+  boot();
+  if (document.fonts && document.fonts.ready) {
+    document.fonts.ready.then(function () { if (booted) drawCharts(false); }, function () {});
+  }
+
+  window.__ppts = {
+    version: '1.0',
+    kind: 'stage',
+    pages: pages.map(function (p) { return { id: p.id, title: p.title }; }),
+    ready: ready,
+    goto: goto,
+    step: function (n) { return goto((parseInt(n, 10) || 1) - 1, { instant: true }); },
+    setState: function (patch) {
+      patch = patch || {};
+      if (patch.range !== undefined && rangeIds.indexOf(patch.range) >= 0) { state.range = patch.range; activeVT = null; }
+      if (patch.page !== undefined) {
+        var n = parseInt(patch.page, 10);
+        if (!isNaN(n)) state.page = Math.max(0, Math.min(pages.length - 1, n));
+      }
+      if (patch.focus !== undefined) state.focus = patch.focus || null;
+      if (patch.page !== undefined || patch.range !== undefined) render({ animate: false });
+      else setFocus(state.focus);
+      return settle();
+    },
+    settle: settle,
+    printMode: function () {}
+  };
+})();
+</script>
+</body>
+</html>

@@ -13,7 +13,8 @@
 产出两类信息：
 1. `levelRules` —— 从模板文字里解析出的**分层排版规则**（字体/字号/行距/颜色），
    px 一律按 0.75 折算成 pt（PPTX 内部单位是 pt；人工标注常写 px）；
-2. `observed`  —— 模板**实际使用**的字体与字号分布，用作规则缺省时的参照。
+2. `observed`  —— 模板**实际使用**的字体与字号分布（含 `eaFonts` 东亚字体观测），
+   用作规则缺省时的参照。
 
 用法：
     python3 template_spec.py <template.pptx> [--json] [--rules]
@@ -27,6 +28,7 @@ import argparse
 import json
 import os
 import re
+import sys
 import zipfile
 
 # 1 px = 0.75 pt（96dpi CSS 像素 → 72dpi 磅）
@@ -35,6 +37,7 @@ PX_TO_PT = 0.75
 TEXT_RE = re.compile(r"<a:t>([^<]*)</a:t>")
 SIZE_RE = re.compile(r'\bsz="(\d+)"')
 TYPEFACE_RE = re.compile(r'\btypeface="([^"]*)"')
+EA_RE = re.compile(r'<a:ea\s+typeface="([^"]*)"')
 SLIDE_RE = re.compile(r"^ppt/slides/slide(\d+)\.xml$")
 
 # 规则线索词：命中即认为这段文字在陈述排版规范（而非正文内容）
@@ -148,6 +151,7 @@ def extract_spec(path: str) -> dict:
             raise ValueError("包内没有 ppt/slides/slideN.xml——不是合法 PPTX")
         per_slide: list[dict] = []
         font_counts: dict[str, int] = {}
+        ea_counts: dict[str, int] = {}
         size_counts: dict[int, int] = {}
         all_segments: list[str] = []
         for index in sorted(slides):
@@ -157,15 +161,19 @@ def extract_spec(path: str) -> dict:
             segments = _split_rule_segments(_join_runs_for_parse(runs))
             all_segments.extend(segments)
             fonts = [f for f in TYPEFACE_RE.findall(xml)]
+            ea_fonts = EA_RE.findall(xml)
             sizes = [int(s) for s in SIZE_RE.findall(xml)]
             for font in fonts:
                 font_counts[font] = font_counts.get(font, 0) + 1
+            for font in ea_fonts:
+                ea_counts[font] = ea_counts.get(font, 0) + 1
             for size in sizes:
                 size_counts[size] = size_counts.get(size, 0) + 1
             per_slide.append({
                 "index": index,
                 "text": joined[:600],
                 "fonts": sorted(set(fonts)),
+                "eaFonts": sorted(set(ea_fonts)),
                 "sizesPt": sorted({round(s / 100, 1) for s in sizes}),
             })
 
@@ -182,9 +190,13 @@ def extract_spec(path: str) -> dict:
         "ruleSentencesFound": rule_sentences[:40],
         "observed": {
             "fonts": dict(sorted(font_counts.items(), key=lambda kv: -kv[1])),
+            "eaFonts": dict(sorted(ea_counts.items(), key=lambda kv: -kv[1])),
             "sizesPt": size_hist,
             "nonThemeFonts": sorted(
                 f for f in font_counts if not THEME_FONT_RE.match(f)
+            ),
+            "nonThemeEaFonts": sorted(
+                f for f in ea_counts if not THEME_FONT_RE.match(f)
             ),
             "minSizePt": min((round(s / 100, 1) for s in size_counts), default=None),
         },
@@ -216,6 +228,7 @@ def render_text(spec: dict) -> None:
         print("  分层排版规则：未在模板文字中解析到（不代表没有；请看 ruleSentencesFound）")
     observed = spec["observed"]
     print(f"  模板实际字体分布：{json.dumps(observed['fonts'], ensure_ascii=False)}")
+    print(f"  模板实际东亚字体（a:ea）分布：{json.dumps(observed.get('eaFonts') or {}, ensure_ascii=False)}")
     print(f"  模板实际字号分布(pt)：{json.dumps(observed['sizesPt'], ensure_ascii=False)}")
     if observed["minSizePt"] is not None:
         print(f"  模板最小字号：{observed['minSizePt']}pt")
@@ -227,6 +240,12 @@ def render_text(spec: dict) -> None:
 
 
 def main() -> None:
+    # Windows 控制台/管道默认 GBK，模板文本里的特殊字符（如 ‹#›）会让 --json 输出失败；
+    # 统一按 UTF-8 输出（重定向到文件或宿主解析都安全）。
+    try:
+        sys.stdout.reconfigure(encoding="utf-8", errors="replace")
+    except Exception:
+        pass
     parser = argparse.ArgumentParser(description="PPTX 模板规范提取（分层字号/字体/行距/颜色）")
     parser.add_argument("pptx", nargs="?", help="模板 PPTX 路径")
     parser.add_argument("--json", action="store_true", help="以 JSON 输出（供程序消费）")

@@ -1,0 +1,123 @@
+{
+  "id": "builtin-annual-report-healthcare",
+  "name": "年度报告 · 医疗行业",
+  "description": "年度 KPI、大事记、致辞与分部数据，适合企业年报与年度总结。（医疗行业）",
+  "scenario": "医疗 · 年度报告 / 年度总结",
+  "tags": [
+    "商务",
+    "年报",
+    "年度报告",
+    "医疗"
+  ],
+  "accent": "#0E7C72",
+  "dark_mode": false,
+  "framework_roles": [
+    "cover",
+    "section",
+    "closing"
+  ],
+  "layouts": [
+    "agenda-2col",
+    "agenda-rows",
+    "ann-letter",
+    "ann-milestones",
+    "ann-segment-table",
+    "ann-year-hero",
+    "bullets-1col",
+    "bullets-2col",
+    "cards-3",
+    "cards-4",
+    "chart-takeaway",
+    "code-block",
+    "compare-2",
+    "funnel-4",
+    "gantt-h",
+    "image-right",
+    "kpi-hero-2",
+    "kpi-row-3",
+    "matrix-2x2",
+    "persona-1",
+    "process-h-4",
+    "process-h-5",
+    "pyramid-4",
+    "quote-center",
+    "quote-wall-6",
+    "statement-center",
+    "swot-2x2",
+    "table-4x3",
+    "team-3",
+    "timeline-h"
+  ],
+  "families": [
+    "agenda",
+    "bullets",
+    "cards",
+    "chart",
+    "code",
+    "compare",
+    "funnel",
+    "image-text",
+    "matrix",
+    "metrics",
+    "persona",
+    "process",
+    "pyramid",
+    "quote",
+    "statement",
+    "table",
+    "team",
+    "timeline"
+  ],
+  "narratives": {
+    "annual-review": {
+      "title": "年度经营复盘",
+      "pages": [
+        "cover",
+        "agenda",
+        "statement",
+        "metrics",
+        "chart",
+        "timeline",
+        "table",
+        "cards",
+        "quote",
+        "closing"
+      ]
+    },
+    "annual-report": {
+      "title": "年度报告",
+      "pages": [
+        "cover",
+        "agenda",
+        "statement",
+        "metrics",
+        "timeline",
+        "chart",
+        "table",
+        "matrix",
+        "process",
+        "closing"
+      ]
+    }
+  },
+  "sample_pages": 33,
+  "engine": {
+    "version": "1.0.0b11",
+    "min": "1.0.0b11"
+  },
+  "industries": [
+    "医疗",
+    "企业服务",
+    "金融",
+    "消费"
+  ],
+  "styles": [
+    "商务",
+    "正式",
+    "年报"
+  ],
+  "colorBucket": "blue",
+  "tone": "light",
+  "variantOf": "builtin-annual-report",
+  "variantKind": "industry"
+}

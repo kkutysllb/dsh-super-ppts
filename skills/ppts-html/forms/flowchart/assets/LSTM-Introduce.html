@@ -4,7 +4,6 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>LSTM长短期记忆网络 - 首页展示</title>
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <style>
         * {
             margin: 0;
@@ -21,6 +20,22 @@
             --accent-orange: #ff6b35;
             --text-light: #e8e8f0;
             --text-muted: #a0a0b8;
+        }
+
+        .icon-inline {
+            width: 1em;
+            height: 1em;
+            display: inline-block;
+            vertical-align: -0.125em;
+            fill: currentColor;
+        }
+
+        .icon-inline.icon-stroke {
+            fill: none;
+            stroke: currentColor;
+            stroke-width: 2;
+            stroke-linecap: round;
+            stroke-linejoin: round;
         }
 
         body {
@@ -1020,7 +1035,7 @@
         <section class="hero">
             <div class="hero-content">
                 <div class="badge">
-                    <i class="fas fa-star"></i>
+                    <svg class="icon-inline" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l2.9 6.26 6.85.62-5.18 4.55 1.54 6.72L12 16.77 5.89 20.15l1.54-6.72L2.25 8.88l6.85-.62L12 2z"/></svg>
                     深度学习核心技术
                 </div>
                 <h1>
@@ -1038,7 +1053,7 @@
             <div class="hero-visual">
                 <div class="lstm-diagram">
                     <div class="diagram-title">
-                        <i class="fas fa-project-diagram"></i>
+                        <svg class="icon-inline icon-stroke" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="6" height="6" rx="1"/><rect x="15" y="15" width="6" height="6" rx="1"/><rect x="15" y="3" width="6" height="6" rx="1"/><path d="M6 9v3a3 3 0 0 0 3 3h6"/><path d="M9 6h6"/></svg>
                         LSTM 记忆传送带结构
                     </div>
                     <div class="lstm-structure">

@@ -3,7 +3,8 @@
 
 Checks every text element of a .pptx against a materialized template contract:
 - role comes from shape.name prefix "sp:" first, then placeholder type;
-- declared levels are strict (font/size/line-spacing/color);
+- declared levels are strict (font/size/line-spacing/color; optional fontEa/ea =
+  a:ea east-asian typeface, checked only when the contract level declares it);
 - observed-only roles are advisory but must stay inside the observed font/size set;
 - untagged text is UNVERIFIED and fails the gate;
 - "sp:decoration" is exempt (counted and ratio-warned).
@@ -211,6 +212,32 @@ def effective_font(shape, paragraph, run, theme):
     return None
 
 
+def effective_ea_font(shape, paragraph, run, theme):
+    """取 run 的 a:ea（东亚字体）：run → paragraph defRPr；主题别名按 theme 解析。"""
+    candidates = []
+    if run is not None:
+        rPr = run._r.find(qn('a:rPr'))
+        if rPr is not None:
+            ea = rPr.find(qn('a:ea'))
+            if ea is not None:
+                candidates.append(ea.get('typeface'))
+    if paragraph is not None:
+        pPr = paragraph._p.find(qn('a:pPr'))
+        if pPr is not None:
+            ea = pPr.find(qn('a:defRPr'))
+            if ea is not None:
+                ea_el = ea.find(qn('a:ea'))
+                if ea_el is not None:
+                    candidates.append(ea_el.get('typeface'))
+    for candidate in candidates:
+        if not candidate:
+            continue
+        resolved = resolve_theme_font(candidate, theme)
+        if resolved:
+            return resolved
+    return None
+
+
 def effective_color(run):
     if run is None:
         return None
@@ -304,6 +331,7 @@ def check(deck_path, contract):
                     total_text += 1
                     actual_size = effective_size(shape, paragraph, run)
                     actual_font = effective_font(shape, paragraph, run, theme)
+                    actual_ea = effective_ea_font(shape, paragraph, run, theme)
                     actual_color = effective_color(run)
                     level = levels.get(role)
                     if role and level is not None and level.get('enforced', True):
@@ -323,6 +351,14 @@ def check(deck_path, contract):
                                 report.add('FAIL', page_index, shape.name, role, 'font', expected_font, actual_font, '字体与模板规范不一致')
                             else:
                                 report.add('PASS', page_index, shape.name, role, 'font', expected_font, actual_font)
+                        expected_ea = level.get('fontEa') or level.get('ea')
+                        if expected_ea:
+                            if actual_ea is None:
+                                report.add('UNVERIFIED', page_index, shape.name, role, 'fontEa', expected_ea, None, '东亚字体 a:ea 无法解析（run/段落均未给出）')
+                            elif normalize_font(actual_ea).lower() != normalize_font(expected_ea).lower():
+                                report.add('FAIL', page_index, shape.name, role, 'fontEa', expected_ea, actual_ea, '东亚字体（a:ea）与模板规范不一致')
+                            else:
+                                report.add('PASS', page_index, shape.name, role, 'fontEa', expected_ea, actual_ea)
                         expected_color = normalize_color(level.get('color'))
                         if expected_color and actual_color:
                             actual_hex = normalize_color(actual_color)

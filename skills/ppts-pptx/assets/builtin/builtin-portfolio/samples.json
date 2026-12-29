@@ -1,0 +1,78 @@
+{
+  "framework": {
+    "cover": {
+      "kicker": "PORTFOLIO · 2026",
+      "title": "把复杂问题，做成简单好用的产品",
+      "subtitle": "产品设计 · 品牌视觉 · 交互体验",
+      "meta": "林知夏 · 上海 · 2026"
+    },
+    "section": {
+      "number": "01",
+      "title": "精选项目"
+    },
+    "closing": {
+      "title": "一起做点有意思的事",
+      "subtitle": "hi@zhixia.design"
+    }
+  },
+  "layouts": {
+    "pf-profile-hero": {
+      "name": "林知夏",
+      "role": "产品设计师 · 独立创作者",
+      "tagline": "专注 B 端产品体验与品牌视觉，习惯把模糊的需求拆成清晰的系统。",
+      "contact": "hi@zhixia.design · 上海 · 作品集 2026"
+    },
+    "pf-project-hero": {
+      "kicker": "精选项目",
+      "title": "为 300 家门店重做订货系统",
+      "image": "__SAMPLE_IMAGE__",
+      "points": [
+        "主导体验设计与组件规范",
+        "订货耗时从 25 分钟降到 6 分钟",
+        "上线首月错单率下降 82%",
+        "方案被复用为集团统一设计语言"
+      ],
+      "caption": "零售订货系统 · 2025"
+    },
+    "pf-case-study": {
+      "kicker": "案例复盘",
+      "title": "一次从 0 到 1 的改版：背景、行动与结果",
+      "items": [
+        {
+          "title": "背景",
+          "body": "门店订货靠电话与表格，错单率达 12%"
+        },
+        {
+          "title": "行动",
+          "body": "走访 12 家门店，重构架构与组件库"
+        },
+        {
+          "title": "结果",
+          "body": "订货耗时降 76%，错单率降至 2%"
+        }
+      ]
+    },
+    "pf-gallery": {
+      "kicker": "作品墙",
+      "title": "六个季度里的品牌与产品视觉",
+      "images": [
+        {
+          "image": "__SAMPLE_IMAGE__",
+          "caption": "品牌升级 · 2025"
+        },
+        {
+          "image": "__SAMPLE_IMAGE__",
+          "caption": "移动端改版"
+        },
+        {
+          "image": "__SAMPLE_IMAGE__",
+          "caption": "数据大屏"
+        },
+        {
+          "image": "__SAMPLE_IMAGE__",
+          "caption": "包装设计"
+        }
+      ]
+    }
+  }
+}

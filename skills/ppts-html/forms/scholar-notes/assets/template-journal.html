@@ -5,7 +5,6 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>HTTP/2 攻击链笔记</title>
     <link href="https://fonts.googleapis.com/css2?family=Kalam:wght@300;400;700&family=Ma+Shan+Zheng&family=Zeyada&display=swap" rel="stylesheet">
-    <link href="https://cdn.jsdelivr.net/npm/remixicon@3.5.0/fonts/remixicon.css" rel="stylesheet">
     <style>
         :root {
             --paper-color: #fdfbf7;
@@ -21,6 +20,19 @@
         }
 
         * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        /* 内联 SVG 图标（替代图标字体；尺寸随 font-size，颜色随 currentColor） */
+        .icon {
+            width: 1em;
+            height: 1em;
+            display: inline-block;
+            vertical-align: -0.125em;
+            fill: none;
+            stroke: currentColor;
+            stroke-width: 2;
+            stroke-linecap: round;
+            stroke-linejoin: round;
+        }
 
         body {
             font-family: 'Kalam', 'Ma Shan Zheng', cursive;
@@ -662,6 +674,25 @@
     </style>
 </head>
 <body>
+
+<!-- 内联 SVG sprite（图标基线：remixicon-line 风格手写等价，禁止外链图标字体与 emoji） -->
+<svg xmlns="http://www.w3.org/2000/svg" style="display:none" aria-hidden="true">
+<defs>
+<symbol id="i-shield-flash" viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m13 7-3 5h4l-3 5"/></symbol>
+<symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></symbol>
+<symbol id="i-bomb" viewBox="0 0 24 24"><circle cx="11" cy="13" r="7"/><path d="m16 8 1.5-1.5"/><path d="M18 5c1-1 2-1 3 0"/><path d="m19 8 2-1"/></symbol>
+<symbol id="i-lock" viewBox="0 0 24 24"><rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></symbol>
+<symbol id="i-skull" viewBox="0 0 24 24"><path d="M12 2a8 8 0 0 0-8 8c0 2.5 1.2 4.6 3 5.9V20a1 1 0 0 0 1 1h8a1 1 0 0 0 1-1v-4.1c1.8-1.3 3-3.4 3-5.9a8 8 0 0 0-8-8z"/><circle cx="9" cy="11" r="1.2"/><circle cx="15" cy="11" r="1.2"/><path d="M10 16v5"/><path d="M14 16v5"/></symbol>
+<symbol id="i-upload-cloud" viewBox="0 0 24 24"><path d="M12 13v8"/><path d="m8 17 4-4 4 4"/><path d="M4 14.9A7 7 0 1 1 15.7 8h1.8a4.5 4.5 0 0 1 2.5 8.2"/></symbol>
+<symbol id="i-database" viewBox="0 0 24 24"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5v14a9 3 0 0 0 18 0V5"/><path d="M3 12a9 3 0 0 0 18 0"/></symbol>
+<symbol id="i-forbid" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="m4.9 4.9 14.2 14.2"/></symbol>
+<symbol id="i-close-circle" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="m15 9-6 6"/><path d="m9 9 6 6"/></symbol>
+<symbol id="i-alert" viewBox="0 0 24 24"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/><path d="M12 9v4"/><path d="M12 17h.01"/></symbol>
+<symbol id="i-server" viewBox="0 0 24 24"><rect width="20" height="8" x="2" y="2" rx="2" ry="2"/><rect width="20" height="8" x="2" y="14" rx="2" ry="2"/><path d="M6 6h.01"/><path d="M6 18h.01"/></symbol>
+<symbol id="i-terminal-box" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="m7 9 3 3-3 3"/><path d="M13 15h4"/></symbol>
+</defs>
+</svg>
+<!-- 图标说明：全部为内联 SVG sprite，无外链图标字体。用法：<svg class="icon" aria-hidden="true"><use href="#i-lock"/></svg>；可用 id：i-shield-flash / i-check / i-bomb / i-lock / i-skull / i-upload-cloud / i-database / i-forbid / i-close-circle / i-alert / i-server / i-terminal-box -->
     <div class="notebook">
         <div class="rings">
             <div class="ring"></div>
@@ -677,7 +708,7 @@
         <div class="pages-container" id="pagesContainer">
             <!-- 封面 -->
             <div class="page cover active" data-page="0">
-                <div class="cover-decoration"><i class="ri-shield-flash-line"></i></div>
+                <div class="cover-decoration"><svg class="icon" aria-hidden="true"><use href="#i-shield-flash"/></svg></div>
                 <div class="cover-title">HTTP/2 攻击链笔记</div>
                 <div class="cover-subtitle">防御绕过与影响范围分析</div>
                 <svg class="cover-doodle" viewBox="0 0 200 150">
@@ -695,9 +726,9 @@
                     </defs>
                 </svg>
                 <div style="font-size: 1rem; color: var(--ink-light); margin-top: 20px;">
-                    <span style="display: block; margin: 5px 0;"><i class="ri-check-line"></i> 攻击链组合</span>
-                    <span style="display: block; margin: 5px 0;"><i class="ri-check-line"></i> 防御绕过</span>
-                    <span style="display: block; margin: 5px 0;"><i class="ri-check-line"></i> 影响范围</span>
+                    <span style="display: block; margin: 5px 0;"><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg> 攻击链组合</span>
+                    <span style="display: block; margin: 5px 0;"><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg> 防御绕过</span>
+                    <span style="display: block; margin: 5px 0;"><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg> 影响范围</span>
                 </div>
                 <div class="cover-hint">点击翻页开始阅读 ↓</div>
             </div>
@@ -718,34 +749,34 @@
                     <!-- 攻击链可视化 -->
                     <div class="attack-chain">
                         <div class="chain-node">
-                            <div class="node-icon"><i class="ri-bomb-line"></i></div>
+                            <div class="node-icon"><svg class="icon" aria-hidden="true"><use href="#i-bomb"/></svg></div>
                             <div class="node-label">HPACK<br>炸弹</div>
                         </div>
                         <div class="chain-arrow">→</div>
                         <div class="chain-node">
-                            <div class="node-icon"><i class="ri-lock-line"></i></div>
+                            <div class="node-icon"><svg class="icon" aria-hidden="true"><use href="#i-lock"/></svg></div>
                             <div class="node-label">窗口<br>停滞</div>
                         </div>
                         <div class="chain-arrow">→</div>
                         <div class="chain-result">
-                            <i class="ri-skull-line"></i> 内存永久锁定
+                            <svg class="icon" aria-hidden="true"><use href="#i-skull"/></svg> 内存永久锁定
                         </div>
                     </div>
 
                     <!-- 核心概念卡片 -->
                     <div class="concept-cards">
                         <div class="concept-card">
-                            <div class="card-icon"><i class="ri-upload-cloud-2-line"></i></div>
+                            <div class="card-icon"><svg class="icon" aria-hidden="true"><use href="#i-upload-cloud"/></svg></div>
                             <div class="card-title">极小流量</div>
                             <div class="card-desc">攻击者仅需发送少量数据</div>
                         </div>
                         <div class="concept-card">
-                            <div class="card-icon"><i class="ri-database-2-line"></i></div>
+                            <div class="card-icon"><svg class="icon" aria-hidden="true"><use href="#i-database"/></svg></div>
                             <div class="card-title">大量内存</div>
                             <div class="card-desc">触发服务器大量内存分配</div>
                         </div>
                         <div class="concept-card">
-                            <div class="card-icon"><i class="ri-forbid-line"></i></div>
+                            <div class="card-icon"><svg class="icon" aria-hidden="true"><use href="#i-forbid"/></svg></div>
                             <div class="card-title">无法释放</div>
                             <div class="card-desc">窗口为0导致内存永不回收</div>
                         </div>
@@ -784,17 +815,17 @@
                             <tbody>
                                 <tr>
                                     <td>头部数量限制</td>
-                                    <td class="bypass-yes"><i class="ri-close-circle-line"></i> 绕过</td>
+                                    <td class="bypass-yes"><svg class="icon" aria-hidden="true"><use href="#i-close-circle"/></svg> 绕过</td>
                                     <td>解码后服务器认为只有 <span class="highlight">1个</span> 合并后的 Cookie 头部</td>
                                 </tr>
                                 <tr>
                                     <td>头部大小限制</td>
-                                    <td class="bypass-yes"><i class="ri-close-circle-line"></i> 绕过</td>
+                                    <td class="bypass-yes"><svg class="icon" aria-hidden="true"><use href="#i-close-circle"/></svg> 绕过</td>
                                     <td>解码后单个头部值大小在 <span class="highlight">正常范围</span> 内，放大来源于重复引用</td>
                                 </tr>
                                 <tr>
                                     <td>请求阈值防御</td>
-                                    <td class="bypass-yes"><i class="ri-close-circle-line"></i> 绕过</td>
+                                    <td class="bypass-yes"><svg class="icon" aria-hidden="true"><use href="#i-close-circle"/></svg> 绕过</td>
                                     <td>攻击的请求 <span class="highlight">体积和频率</span> 都非常低，与正常流量难以区分</td>
                                 </tr>
                             </tbody>
@@ -802,7 +833,7 @@
                     </div>
 
                     <div class="key-point-box" style="border-color: var(--accent-red);">
-                        <div class="box-title" style="color: var(--accent-red);"><i class="ri-alert-line"></i> 防御失效</div>
+                        <div class="box-title" style="color: var(--accent-red);"><svg class="icon" aria-hidden="true"><use href="#i-alert"/></svg> 防御失效</div>
                         <div class="box-content">
                             <span class="warning-text">WAF？无效。</span> 
                             <span class="warning-text">基于请求特征的检测？无效。</span><br>
@@ -825,23 +856,23 @@
                         <div class="diagram-title">受影响服务器列表</div>
                         <div class="concept-cards">
                             <div class="concept-card">
-                                <div class="card-icon"><i class="ri-server-line"></i></div>
+                                <div class="card-icon"><svg class="icon" aria-hidden="true"><use href="#i-server"/></svg></div>
                                 <div class="card-title">NGINX</div>
                             </div>
                             <div class="concept-card">
-                                <div class="card-icon"><i class="ri-server-line"></i></div>
+                                <div class="card-icon"><svg class="icon" aria-hidden="true"><use href="#i-server"/></svg></div>
                                 <div class="card-title">Apache httpd</div>
                             </div>
                             <div class="concept-card">
-                                <div class="card-icon"><i class="ri-server-line"></i></div>
+                                <div class="card-icon"><svg class="icon" aria-hidden="true"><use href="#i-server"/></svg></div>
                                 <div class="card-title">Microsoft IIS</div>
                             </div>
                             <div class="concept-card">
-                                <div class="card-icon"><i class="ri-server-line"></i></div>
+                                <div class="card-icon"><svg class="icon" aria-hidden="true"><use href="#i-server"/></svg></div>
                                 <div class="card-title">Envoy</div>
                             </div>
                             <div class="concept-card">
-                                <div class="card-icon"><i class="ri-server-line"></i></div>
+                                <div class="card-icon"><svg class="icon" aria-hidden="true"><use href="#i-server"/></svg></div>
                                 <div class="card-title">Cloudflare Pingora</div>
                             </div>
                         </div>
@@ -902,7 +933,7 @@
                     </div>
 
                     <div class="key-point-box" style="border-color: var(--accent-red);">
-                        <div class="box-title" style="color: var(--accent-red);"><i class="ri-alert-line"></i> 攻击成本极低</div>
+                        <div class="box-title" style="color: var(--accent-red);"><svg class="icon" aria-hidden="true"><use href="#i-alert"/></svg> 攻击成本极低</div>
                         <div class="box-content">
                             仅需 <span class="underline-wavy">一行 Python 命令</span>，
                             指定目标并保持 30 秒，服务器内存即被<span class="warning-text">永久锁死</span>。
@@ -910,7 +941,7 @@
                         </div>
                     </div>
 
-                    <div class="doodle doodle-1"><i class="ri-terminal-box-line"></i></div>
+                    <div class="doodle doodle-1"><svg class="icon" aria-hidden="true"><use href="#i-terminal-box"/></svg></div>
                 </div>
                 <div class="page-number">4</div>
             </div>

@@ -5,10 +5,11 @@ import { readFileSync } from 'node:fs'
 const manifest = JSON.parse(readFileSync(new URL('../package.json', import.meta.url), 'utf8'))
 const { registerPptsRoutes } = await import('../lib/routes.js')
 
-test('manifest pins DSH 0.3.0-rc.2+ (0.3 line) via engines.dsh and peers', () => {
-  assert.equal(manifest.engines.dsh, '^0.3.0-rc.2')
+test('manifest declares DSH 0.3 and 0.4 lines via engines.dsh and peers', () => {
+  assert.equal(manifest.engines.dsh, '^0.3.0-rc.2 || ^0.4.0-rc.1')
   for (const name of ['@deepseek-ai/dsh', '@deepseek-ai/dsh-client-locale', '@deepseek-ai/dsh-client-ui-slots', '@deepseek-ai/dsh-client-ui-conversation', '@deepseek-ai/dsh-client-ui-workspace']) {
     assert.match(manifest.peerDependencies[name], /0\.3\.0-rc\.2/, name)
+    assert.match(manifest.peerDependencies[name], /<0\.5\.0$/, name)
   }
 })
 

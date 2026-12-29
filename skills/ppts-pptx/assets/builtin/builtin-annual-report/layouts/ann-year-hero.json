@@ -1,0 +1,91 @@
+{
+  "schema": "ppts-layout/1.0",
+  "variant_id": "ann-year-hero",
+  "density": "medium",
+  "header": true,
+  "fixed_base": "chrome",
+  "id": "ann-year-hero",
+  "family": "metrics",
+  "title": "年度数字（四枚 KPI + 年度亮点）",
+  "goals": [
+    "annual",
+    "year-hero",
+    "年度数字",
+    "年度KPI",
+    "全年",
+    "关键指标"
+  ],
+  "slots": {
+    "items": {
+      "type": "array",
+      "min": 2,
+      "max": 4,
+      "required": true,
+      "desc": "年度 KPI（4 枚最佳）",
+      "item": {
+        "number": {
+          "type": "string",
+          "max_chars": 7,
+          "required": true
+        },
+        "label": {
+          "type": "string",
+          "max_chars": 10,
+          "required": true
+        },
+        "trend": {
+          "type": "string",
+          "max_chars": 8,
+          "optional": true
+        },
+        "trend_up": {
+          "type": "boolean",
+          "optional": true
+        }
+      }
+    },
+    "points": {
+      "type": "array",
+      "min": 2,
+      "max": 4,
+      "optional": true,
+      "item": {
+        "type": "string",
+        "max_chars": 26
+      }
+    }
+  },
+  "atoms": [
+    {
+      "id": "kpis",
+      "macro": "kpi_card",
+      "bind": "slots.items",
+      "grid": {
+        "box": [
+          0.8,
+          2.3,
+          11.73,
+          2.3
+        ],
+        "cols": 4,
+        "gap": 0.24
+      }
+    },
+    {
+      "id": "points",
+      "macro": "bullet",
+      "bind": "slots.points",
+      "optional": true,
+      "grid": {
+        "box": [
+          0.8,
+          4.95,
+          11.73,
+          1.85
+        ],
+        "cols": 2,
+        "gap": 0.25
+      }
+    }
+  ]
+}

@@ -137,11 +137,20 @@ def build_deck(
     Path(output).parent.mkdir(parents=True, exist_ok=True)
     prs = engine.open_presentation(pack.base_pptx)
     context = pack.context
-    typography_locked = any(isinstance(lock, dict) and lock.get("field") == "typography" and lock.get("mode") == "template-locked" for lock in (context.get("locks") or []))
-    if context.get("ppts_platform_font") and not typography_locked:
-        from . import theme as theme_mod
+    from . import theme as theme_mod
 
-        context = engine.merge_vi_context(context, {"typography": theme_mod.platform_typography_override()})
+    typography_locked = any(isinstance(lock, dict) and lock.get("field") == "typography" and lock.get("mode") == "template-locked" for lock in (context.get("locks") or []))
+    overrides: dict[str, Any] = {}
+    # 旧包 context.json 的 atom_styles 是构建时快照：新版式命名样式在渲染期补齐（不改包文件），
+    # 这样 16 个既有基包无需在 Windows 重建也能使用新增核心版式。
+    styles_now = dict(context.get("atom_styles") or {})
+    missing_styles = {k: v for k, v in theme_mod.fallback_extra_atom_styles().items() if k not in styles_now}
+    if missing_styles:
+        overrides["atom_styles"] = {**missing_styles, **styles_now}
+    if context.get("ppts_platform_font") and not typography_locked:
+        overrides["typography"] = theme_mod.platform_typography_override()
+    if overrides:
+        context = engine.merge_vi_context(context, overrides)
     adapter = engine.make_adapter(context, assets=assets)
     delivery = engine.new_delivery(prs, adapter)
     for page, record in zip(pages, records):

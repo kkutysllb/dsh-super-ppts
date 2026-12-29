@@ -1,0 +1,178 @@
+{
+  "schema": "ppts-layout/1.0",
+  "variant_id": "cns-value-bridge",
+  "density": "medium",
+  "header": true,
+  "fixed_base": "chrome",
+  "id": "cns-value-bridge",
+  "family": "metrics",
+  "title": "价值桥（现状 → 目标 + 三大抓手）",
+  "goals": [
+    "value",
+    "value-bridge",
+    "价值",
+    "价值桥",
+    "收益",
+    "ROI"
+  ],
+  "slots": {
+    "before": {
+      "type": "object",
+      "required": true,
+      "desc": "现状",
+      "fields": {
+        "label": {
+          "type": "string",
+          "max_chars": 12,
+          "required": true
+        },
+        "value": {
+          "type": "string",
+          "max_chars": 8,
+          "required": true
+        }
+      }
+    },
+    "after": {
+      "type": "object",
+      "required": true,
+      "desc": "目标",
+      "fields": {
+        "label": {
+          "type": "string",
+          "max_chars": 12,
+          "required": true
+        },
+        "value": {
+          "type": "string",
+          "max_chars": 8,
+          "required": true
+        }
+      }
+    },
+    "levers": {
+      "type": "array",
+      "min": 2,
+      "max": 3,
+      "required": true,
+      "desc": "价值抓手",
+      "item": {
+        "heading": {
+          "type": "string",
+          "max_chars": 10,
+          "required": true
+        },
+        "body": {
+          "type": "string",
+          "max_chars": 22,
+          "optional": true
+        }
+      }
+    }
+  },
+  "atoms": [
+    {
+      "id": "before.panel",
+      "kind": "shape",
+      "style_ref": "panel.card",
+      "box": [
+        0.8,
+        2.3,
+        4.4,
+        1.9
+      ],
+      "z": 0
+    },
+    {
+      "id": "before.label",
+      "kind": "text",
+      "bind": "slots.before.label",
+      "style_ref": "kpi.label",
+      "box": [
+        1.05,
+        2.48,
+        3.9,
+        0.36
+      ],
+      "z": 1
+    },
+    {
+      "id": "before.value",
+      "kind": "text",
+      "bind": "slots.before.value",
+      "style_ref": "kpi.number.ink",
+      "box": [
+        1.05,
+        2.9,
+        3.9,
+        0.9
+      ],
+      "z": 1
+    },
+    {
+      "id": "arrow",
+      "kind": "shape",
+      "style_ref": "flow.chevron",
+      "box": [
+        5.45,
+        2.95,
+        0.75,
+        0.55
+      ],
+      "z": 1
+    },
+    {
+      "id": "after.panel",
+      "kind": "shape",
+      "style_ref": "panel.outlined",
+      "box": [
+        6.65,
+        2.3,
+        4.4,
+        1.9
+      ],
+      "z": 0
+    },
+    {
+      "id": "after.label",
+      "kind": "text",
+      "bind": "slots.after.label",
+      "style_ref": "kpi.label",
+      "box": [
+        6.9,
+        2.48,
+        3.9,
+        0.36
+      ],
+      "z": 1
+    },
+    {
+      "id": "after.value",
+      "kind": "text",
+      "bind": "slots.after.value",
+      "style_ref": "kpi.number",
+      "box": [
+        6.9,
+        2.9,
+        3.9,
+        0.9
+      ],
+      "z": 1
+    },
+    {
+      "id": "levers",
+      "macro": "card",
+      "bind": "slots.levers",
+      "grid": {
+        "box": [
+          0.8,
+          4.5,
+          11.73,
+          2.2
+        ],
+        "cols": 3,
+        "gap": 0.3
+      }
+    }
+  ]
+}

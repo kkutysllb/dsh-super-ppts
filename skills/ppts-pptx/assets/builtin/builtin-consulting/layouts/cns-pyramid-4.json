@@ -1,0 +1,70 @@
+{
+  "schema": "ppts-layout/1.0",
+  "variant_id": "cns-pyramid-4",
+  "density": "medium",
+  "header": true,
+  "fixed_base": "chrome",
+  "id": "cns-pyramid-4",
+  "family": "pyramid",
+  "title": "结论金字塔（四层表达）",
+  "goals": [
+    "pyramid",
+    "conclusion",
+    "结论金字塔",
+    "观点",
+    "叙事结构"
+  ],
+  "slots": {
+    "levels": {
+      "type": "array",
+      "min": 3,
+      "max": 4,
+      "required": true,
+      "desc": "层级（自顶向下：结论→论据→数据→材料）",
+      "item": {
+        "label": {
+          "type": "string",
+          "max_chars": 8,
+          "required": true
+        },
+        "body": {
+          "type": "string",
+          "max_chars": 18,
+          "optional": true
+        }
+      }
+    },
+    "takeaway": {
+      "type": "string",
+      "max_chars": 24,
+      "optional": true
+    }
+  },
+  "atoms": [
+    {
+      "id": "pyramid",
+      "macro": "pyramid",
+      "bind": "slots.levels",
+      "gap": 0.12,
+      "box": [
+        0.8,
+        2.25,
+        11.73,
+        3.9
+      ]
+    },
+    {
+      "id": "takeaway",
+      "kind": "text",
+      "bind": "slots.takeaway",
+      "style_ref": "chart.takeaway",
+      "box": [
+        0.8,
+        6.35,
+        11.73,
+        0.42
+      ],
+      "optional": true
+    }
+  ]
+}

@@ -112,6 +112,18 @@ def check_slots(schema: Mapping[str, Any] | None, values: Mapping[str, Any] | No
         elif kind == "object":
             if isinstance(value, Mapping) and isinstance(spec.get("fields"), Mapping):
                 issues.extend(check_slots(spec["fields"], value, path=f"{full}."))
+        elif kind == "number":
+            if isinstance(value, bool) or not isinstance(value, (int, float)):
+                issues.append(_issue("wrong_type", full, f"「{name}」应为数字", field=name))
+                continue
+            lo, hi = spec.get("min"), spec.get("max")
+            if lo is not None and float(value) < float(lo):
+                issues.append(_issue("under_min", full, f"「{name}」不能小于 {lo}（现 {value}）", field=name, actual=value, limit=lo))
+            if hi is not None and float(value) > float(hi):
+                issues.append(_issue("over_max", full, f"「{name}」不能大于 {hi}（现 {value}）", field=name, actual=value, limit=hi))
+        elif kind == "boolean":
+            if not isinstance(value, bool):
+                issues.append(_issue("wrong_type", full, f"「{name}」应为布尔值", field=name))
     return issues
 
 

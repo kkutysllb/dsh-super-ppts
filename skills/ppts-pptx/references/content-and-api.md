@@ -4,6 +4,10 @@
 **不要**使用私有模块或凭记忆捏造签名——以安装包的文档与示例为准。
 本文件与技能工作流（SKILL.md 七步）配套：输入怎么组织、库在哪个时刻调用。
 
+> 页面叙事/大纲与行动标题见 [storyline-and-outline.md](storyline-and-outline.md)；
+> 数据页选型与叙事规则见 [data-and-charts.md](data-and-charts.md)；中文 run 的
+> a:latin/a:ea/a:cs 落地见 [pptx-cjk-typography.md](pptx-cjk-typography.md)。
+
 ## 结构化输入（content 模式）
 
 页面结构已知但不需要逐元素控制时，用 `generate_ppt(content={...})`：
@@ -109,35 +113,11 @@ from pptx_designer.diagrams import ...   # 图示类，实例化后 .render(slid
 
 ## 数据与图表（数据页决策树）
 
-**能原生不落图**：图表必须是用户拿到后还能编辑数据的原生对象，而不是
-像素。数据页按三级优先级取用，高级别可行就不降级：
+**完整规则见 [data-and-charts.md](data-and-charts.md)**（数据关系→图型矩阵、数据叙事六条、原生 chart 能力边界、防坑 15 条、验收清单）。三条底线不变：
 
-1. **原生 chart 组件**（首选）——`pptx_designer.tools.charts`：
-   `bar_chart / comparison_bars`（签名以安装包文档为准）。产出可编辑图表，
-   用户在 PowerPoint/WPS 里能改数据。
-2. **`svg_chart()`**——受支持的可编辑 SVG 图表（复杂图型时）；**务必检查
-   `warnings`**，非法输入用 `SVGCompileError` 捕获。
-3. **自绘形状示意**（rect/arrow 等拼装）——只允许非精确数据的示意图/关系图；
-   精确数据走形状绘制 = 缺陷，标 `NEEDS_REVISION`。
-
-**禁止**：把数据画成图片/截图贴入；为省事把图表降级为纯文字 bullets。
-
-**吃任务素材数据**（Brief 素材清单里的 CSV/数据文件）：
-
-- CSV：标准库 `csv` 直接读，列名即类目/系列名；
-- Excel（.xlsx）：`pptx-designer` 环境若带 openpyxl 则直接读；没有时向用户
-  说明并请其提供 CSV 或贴文本数据——**不得**凭空编造数值；
-- 数据条目 > 6 个类目时先做归并/取 Top N（图上类别越多越不可读），
-  详见下方防坑清单。
-
-**图表防坑清单**（每张图交付前自查）：
-
-- 每张图必须有明确结论（takeaway 写进页标题或图注，不是「各季度数据如下」）；
-- 类目 ≤ 6；超了合并/取 Top N/改横向条形；
-- 双轴/组合图是库级高危区：引擎 API 不明确支持时改用两张并列图，不硬造；
-- 坐标轴有单位、数据有时间范围的标注时间范围；
-- 数据墨水比：去掉网格线噪音、图例冗余（单系列不配图例）；
-- 色彩走 `C` 字典/主题 token，强调色只给「结论指向」的那根柱/那条线。
+1. **能原生不落图**：原生 chart 组件（`pptx_designer.tools.charts` 的 `bar_chart / comparison_bars`，签名以安装包为准）→ `svg_chart()`（务必检查 `warnings`，非法输入用 `SVGCompileError` 捕获）→ 自绘形状示意（只允许非精确数据的示意图/关系图；精确数据走形状绘制 = 缺陷，标 `NEEDS_REVISION`）。
+2. **禁止**把数据画成图片/截图贴入，或降级为纯文字 bullets。
+3. **素材数据不编造**：CSV 用标准库 `csv`、.xlsx 由 openpyxl 读取（缺库请用户提供 CSV/文本）；类目 >6 先归并/取 Top N 或改横向条形；每张图必须有结论、带单位/时间窗/来源。
 
 ## 图片策略（三级通道，按序取用）
 

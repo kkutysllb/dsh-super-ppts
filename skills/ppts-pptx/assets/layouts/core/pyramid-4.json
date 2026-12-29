@@ -1,0 +1,71 @@
+{
+  "schema": "ppts-layout/1.0",
+  "id": "pyramid-4",
+  "family": "pyramid",
+  "variant_id": "pyramid-4",
+  "title": "金字塔（层级结构）",
+  "goals": [
+    "pyramid",
+    "layered",
+    "金字塔",
+    "层级",
+    "层次"
+  ],
+  "density": "medium",
+  "header": true,
+  "slots": {
+    "levels": {
+      "type": "array",
+      "min": 3,
+      "max": 5,
+      "required": true,
+      "desc": "层级（自顶向下）",
+      "item": {
+        "label": {
+          "type": "string",
+          "max_chars": 8,
+          "required": true
+        },
+        "body": {
+          "type": "string",
+          "max_chars": 18,
+          "optional": true
+        }
+      }
+    },
+    "takeaway": {
+      "type": "string",
+      "max_chars": 24,
+      "optional": true,
+      "desc": "结论行"
+    }
+  },
+  "atoms": [
+    {
+      "id": "pyramid",
+      "macro": "pyramid",
+      "bind": "slots.levels",
+      "gap": 0.12,
+      "box": [
+        0.8,
+        2.25,
+        11.73,
+        3.9
+      ]
+    },
+    {
+      "id": "takeaway",
+      "kind": "text",
+      "bind": "slots.takeaway",
+      "style_ref": "chart.takeaway",
+      "box": [
+        0.8,
+        6.35,
+        11.73,
+        0.42
+      ],
+      "optional": true
+    }
+  ],
+  "fixed_base": "chrome"
+}

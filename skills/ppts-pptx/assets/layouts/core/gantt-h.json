@@ -1,0 +1,109 @@
+{
+  "schema": "ppts-layout/1.0",
+  "id": "gantt-h",
+  "family": "timeline",
+  "variant_id": "gantt-h",
+  "title": "甘特图 / 实施路线图",
+  "goals": [
+    "gantt",
+    "roadmap",
+    "甘特",
+    "路线图",
+    "排期",
+    "进度计划",
+    "里程碑"
+  ],
+  "density": "high",
+  "header": true,
+  "slots": {
+    "gantt": {
+      "type": "object",
+      "required": true,
+      "desc": "甘特图 {periods[], tasks[]}",
+      "fields": {
+        "periods": {
+          "type": "array",
+          "min": 3,
+          "max": 6,
+          "required": true,
+          "item": {
+            "type": "string",
+            "max_chars": 6
+          }
+        },
+        "tasks": {
+          "type": "array",
+          "min": 2,
+          "max": 6,
+          "required": true,
+          "item": {
+            "name": {
+              "type": "string",
+              "max_chars": 10,
+              "required": true
+            },
+            "start": {
+              "type": "number",
+              "min": 1,
+              "max": 6,
+              "required": true
+            },
+            "end": {
+              "type": "number",
+              "min": 1,
+              "max": 6,
+              "required": true
+            },
+            "owner": {
+              "type": "string",
+              "max_chars": 4,
+              "optional": true
+            },
+            "progress": {
+              "type": "number",
+              "min": 0,
+              "max": 100,
+              "optional": true
+            }
+          }
+        }
+      }
+    },
+    "takeaway": {
+      "type": "string",
+      "max_chars": 24,
+      "optional": true,
+      "desc": "结论行"
+    }
+  },
+  "atoms": [
+    {
+      "id": "gantt",
+      "macro": "gantt",
+      "bind": "slots.gantt",
+      "label_w": 2.8,
+      "owner_w": 1,
+      "head_h": 0.42,
+      "box": [
+        0.8,
+        2.3,
+        11.73,
+        3.85
+      ]
+    },
+    {
+      "id": "takeaway",
+      "kind": "text",
+      "bind": "slots.takeaway",
+      "style_ref": "chart.takeaway",
+      "box": [
+        0.8,
+        6.3,
+        11.73,
+        0.42
+      ],
+      "optional": true
+    }
+  ],
+  "fixed_base": "chrome"
+}

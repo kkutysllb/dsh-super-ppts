@@ -1,0 +1,172 @@
+{
+  "pack": "builtin-career-review",
+  "ok": true,
+  "gates": {
+    "coverage": {
+      "ok": true,
+      "missing": [],
+      "families": [
+        "agenda",
+        "bullets",
+        "cards",
+        "chart",
+        "code",
+        "compare",
+        "funnel",
+        "image-text",
+        "matrix",
+        "metrics",
+        "persona",
+        "process",
+        "pyramid",
+        "quote",
+        "statement",
+        "table",
+        "team",
+        "timeline"
+      ]
+    },
+    "contrast": {
+      "ok": true,
+      "ratios": {
+        "ink/bg": 17.74,
+        "muted/bg": 5.807,
+        "on_primary/accent": 7.903,
+        "accent-text/surface": 9.262,
+        "success/bg": 5.016,
+        "warning/bg": 5.022,
+        "danger/bg": 6.47
+      },
+      "min": 4.5
+    },
+    "theme": {
+      "ok": true,
+      "slots": 12,
+      "ea_font": true
+    },
+    "ids": {
+      "ok": true,
+      "missing_slots": [],
+      "missing_chrome": [],
+      "index_drift": []
+    },
+    "ceiling": {
+      "ok": true,
+      "results": {
+        "agenda-2col": "PASS",
+        "agenda-rows": "PASS",
+        "bullets-1col": "PASS",
+        "bullets-2col": "PASS",
+        "car-90day-plan": "PASS",
+        "car-achievements": "PASS",
+        "car-profile-hero": "PASS",
+        "cards-3": "PASS",
+        "cards-4": "PASS",
+        "chart-takeaway": "PASS",
+        "code-block": "PASS",
+        "compare-2": "PASS",
+        "funnel-4": "PASS",
+        "gantt-h": "PASS",
+        "image-right": "PASS",
+        "kpi-hero-2": "PASS",
+        "kpi-row-3": "PASS",
+        "matrix-2x2": "PASS",
+        "persona-1": "PASS",
+        "process-h-4": "PASS",
+        "process-h-5": "PASS",
+        "pyramid-4": "PASS",
+        "quote-center": "PASS",
+        "quote-wall-6": "PASS",
+        "statement-center": "PASS",
+        "swot-2x2": "PASS",
+        "table-4x3": "PASS",
+        "team-3": "PASS",
+        "timeline-h": "PASS"
+      }
+    },
+    "floor": {
+      "ok": true,
+      "results": {
+        "agenda-2col": "PASS",
+        "agenda-rows": "PASS",
+        "bullets-1col": "PASS",
+        "bullets-2col": "PASS",
+        "car-90day-plan": "PASS",
+        "car-achievements": "PASS",
+        "car-profile-hero": "PASS",
+        "cards-3": "PASS",
+        "cards-4": "PASS",
+        "chart-takeaway": "PASS",
+        "code-block": "PASS",
+        "compare-2": "PASS",
+        "funnel-4": "PASS",
+        "gantt-h": "PASS",
+        "image-right": "PASS",
+        "kpi-hero-2": "PASS",
+        "kpi-row-3": "PASS",
+        "matrix-2x2": "PASS",
+        "persona-1": "PASS",
+        "process-h-4": "PASS",
+        "process-h-5": "PASS",
+        "pyramid-4": "PASS",
+        "quote-center": "PASS",
+        "quote-wall-6": "PASS",
+        "statement-center": "PASS",
+        "swot-2x2": "PASS",
+        "table-4x3": "PASS",
+        "team-3": "PASS",
+        "timeline-h": "PASS"
+      }
+    },
+    "framework": {
+      "ok": true,
+      "status": "PASS",
+      "issues": []
+    },
+    "leak": {
+      "ok": true,
+      "leaked": []
+    },
+    "ok": true
+  },
+  "failures": [],
+  "thumbs": {
+    "ok": true,
+    "count": 32,
+    "labels": [
+      "framework-cover",
+      "framework-section",
+      "framework-closing",
+      "agenda-2col",
+      "agenda-rows",
+      "bullets-1col",
+      "bullets-2col",
+      "car-90day-plan",
+      "car-achievements",
+      "car-profile-hero",
+      "cards-3",
+      "cards-4",
+      "chart-takeaway",
+      "code-block",
+      "compare-2",
+      "funnel-4",
+      "gantt-h",
+      "image-right",
+      "kpi-hero-2",
+      "kpi-row-3",
+      "matrix-2x2",
+      "persona-1",
+      "process-h-4",
+      "process-h-5",
+      "pyramid-4",
+      "quote-center",
+      "quote-wall-6",
+      "statement-center",
+      "swot-2x2",
+      "table-4x3",
+      "team-3",
+      "timeline-h"
+    ]
+  },
+  "publishable": true
+}

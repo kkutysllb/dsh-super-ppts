@@ -102,4 +102,23 @@ def align_h(area: Box, boxes: Sequence[Box], align: str = "left") -> list[Box]:
     return out
 
 
-__all__ = ["SLIDE_H", "SLIDE_W", "align_h", "box", "from_list", "grid_boxes", "inset", "safe_box", "split_cols", "split_rows"]
+def band(area: Box, index: int, count: int, *, gap: float = 0.0) -> Box:
+    """第 index 行（count 行均分、行间留 gap）的全宽盒子；越界自动夹到首/末行。"""
+    n = max(1, int(count))
+    i = max(0, min(int(index), n - 1))
+    height = (area["height"] - gap * (n - 1)) / n
+    return box(area["left"], area["top"] + i * (height + gap), area["width"], height)
+
+
+def centered(target: Box, width: float) -> Box:
+    """在 target 宽度内水平居中、给定宽度的盒子（宽度夹到 [0.05, target.width]）。"""
+    w = max(0.05, min(float(target["width"]), float(width)))
+    return box(target["left"] + (target["width"] - w) / 2, target["top"], w, target["height"])
+
+
+def frac(area: Box, ratio: float) -> float:
+    """按占比取宽/高（夹到 0..1）；funnel/pyramid 的带宽与 slide 无关，只算长度。"""
+    return max(0.0, min(1.0, float(ratio)))
+
+
+__all__ = ["SLIDE_H", "SLIDE_W", "align_h", "band", "box", "centered", "frac", "from_list", "grid_boxes", "inset", "safe_box", "split_cols", "split_rows"]

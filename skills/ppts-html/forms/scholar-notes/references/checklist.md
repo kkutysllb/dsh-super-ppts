@@ -4,12 +4,21 @@
 
 ---
 
+## 通用交付红线（两条模板，P0）
+
+- [ ] 零外链：仅 Google Fonts（`display=swap`）且断网可降级；无 CDN 框架/图标字体
+- [ ] 无 emoji 作图标；图标为内联 SVG sprite
+- [ ] 终态静帧可读：动画/翻页结束后的静止画面信息完整
+- [ ] 无重叠遮挡、无滚动条穿帮（正文不被便签/装饰压住）
+- [ ] `prefers-reduced-motion` 降级：`write-in` 直接可见、翻页不做 3D 翻转
+- [ ] hash 深链可用：刷新后保持当前页（Style B `#p=n`；Style A `#s=n`）
+
 ## P0 · 必须通过（两条模板通用）
 
 - [ ] `<title>` 标签已替换为笔记标题（不含占位符）
-- [ ] HTML 文件可在浏览器中正常打开
+- [ ] HTML 文件可在浏览器中正常打开；**断网打开**样式与图标仍完整（除 Google Fonts 渐进增强外零外链）
 - [ ] 所有中文内容使用 `lang="zh-CN"`
-- [ ] **没有使用 emoji 作为任何图标**（Style A 用 Lucide，Style B 用 Remix Icon）
+- [ ] **没有使用 emoji 作为任何图标**；图标一律来自模板内联 SVG sprite（`<svg class="icon" aria-hidden="true"><use href="#i-…"/></svg>`），无外链图标字体
 - [ ] **内容页纸的高度没有超过皮革封面的高度**（Style B 专项）
 
 ---
@@ -17,19 +26,19 @@
 ## Style A 专项检查
 
 - [ ] 字体加载正常（Kalam, Patrick Hand, Zeyada）
-- [ ] Lucide CSS 引入正确（`https://unpkg.com/lucide-static@latest/font/lucide.min.css`）
+- [ ] 图标为内联 SVG、无外链图标字体（Style A sprite 可用 id：`i-bug` / `i-alert-triangle` / `i-lightbulb` / `i-check` / `i-x` / `i-book-open` / `i-shield-alert` / `i-shield` / `i-lock` / `i-code` / `i-database` / `i-zap` / `i-search` / `i-user`；缺图标时手写等价 SVG symbol 追加进 sprite，不得引回图标字体）
 - [ ] 螺旋装订孔正常显示
 - [ ] 纸质背景（横线 + 红色装订线）正常显示
 - [ ] 所有 `.write-in` 元素的 `animation-delay` 按顺序递增
 - [ ] 便签 `.side-note` 位置合理，不遮挡正文
-- [ ] Lucide 装饰图标不超过 3 个，且 opacity ≤ 0.15
+- [ ] 装饰图标不超过 3 个，且 opacity ≤ 0.15
 
 ---
 
 ## Style B 专项检查
 
 - [ ] 字体加载正常（Kalam, Ma Shan Zheng, Zeyada）
-- [ ] Remix Icon CSS 引入正确（`https://cdn.jsdelivr.net/npm/remixicon@3.5.0/fonts/remixicon.css`）
+- [ ] 图标为内联 SVG、无外链图标字体（Style B sprite 可用 id：`i-shield-flash` / `i-check` / `i-bomb` / `i-lock` / `i-skull` / `i-upload-cloud` / `i-database` / `i-forbid` / `i-close-circle` / `i-alert` / `i-server` / `i-terminal-box`；尺寸随父级 `font-size`、颜色随 `currentColor`）
 - [ ] 皮革封面正常显示（棕色背景 + 金属环）
 - [ ] 翻页交互正常（键盘←→ / 点击封面）
 - [ ] 封面 `.page.cover` 有 `active` 类

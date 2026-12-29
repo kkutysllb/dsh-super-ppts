@@ -30,6 +30,10 @@ FIX_HINTS: dict[str, str] = {
     "missing_required": "缺必填字段：补齐内容",
     "estimated_overflow": "按字号估算装不下：精炼文案或换版式（禁止缩字号）",
     "wrong_type": "字段类型不符：按 schema 给数组/对象/字符串",
+    "under_min": "数值低于下限：start 从 1 起、progress 在 0–100",
+    "over_max": "数值高于上限：start/end 不超过期间数、progress 不超过 100",
+    "gantt_range": "甘特图范围越界：1≤start≤end≤期间数，progress 在 0–100",
+    "code_lines_overflow": "代码行数超出本页上限：精炼代码或拆页",
 }
 
 

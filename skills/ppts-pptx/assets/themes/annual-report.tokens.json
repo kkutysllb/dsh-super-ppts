@@ -1,0 +1,297 @@
+{
+  "id": "builtin-annual-report",
+  "name": "年度报告",
+  "description": "年度 KPI、大事记、致辞与分部数据，适合企业年报与年度总结。",
+  "scenario": "年度报告 / 年度总结",
+  "tags": [
+    "商务",
+    "年报",
+    "年度报告"
+  ],
+  "accent": "#A61B29",
+  "dark_mode": false,
+  "palette": {
+    "primary": "#1F3A5F",
+    "accent": "#A61B29",
+    "accent_text": "#8C1622",
+    "on_primary": "#FFFFFF",
+    "bg": "#FAF7F1",
+    "surface": "#FFFFFF",
+    "ink": "#1B2430",
+    "muted": "#5F6B7A",
+    "border": "#DCD4C6"
+  },
+  "semantic_roles": {
+    "data-series-2": "#2F6B8F",
+    "data-series-3": "#8A5D12",
+    "data-series-4": "#2F6B3A",
+    "data-series-5": "#6B4FA0",
+    "data-series-6": "#A63232",
+    "success": "#1E6B3A",
+    "warning": "#8A5A12",
+    "danger": "#B42318"
+  },
+  "typography": {
+    "heading": "Microsoft YaHei",
+    "body": "Microsoft YaHei",
+    "cjk_fallback": "PingFang SC",
+    "mono": "Consolas"
+  },
+  "type_scale": {
+    "display": 40,
+    "title": 28,
+    "subtitle": 18,
+    "heading": 16,
+    "body": 14,
+    "caption": 12,
+    "micro": 11
+  },
+  "decoration": {
+    "top_bar": true,
+    "top_bar_height": 0.06,
+    "cover_ghost": false,
+    "card_radius": true,
+    "panel_fill": "surface",
+    "card_outline": true
+  },
+  "layout_variant": {
+    "name": "annual-report",
+    "safe_area": {
+      "left": 0.7,
+      "top": 0.45,
+      "width": 11.93,
+      "height": 6.55
+    },
+    "content_top": 2.2,
+    "header": {
+      "atoms": [
+        {
+          "id": "kicker",
+          "kind": "text",
+          "bind": "slots.kicker",
+          "style_ref": "kicker",
+          "box": [
+            0.8,
+            0.55,
+            11.7,
+            0.4
+          ],
+          "optional": true
+        },
+        {
+          "id": "title",
+          "kind": "text",
+          "bind": "slots.title",
+          "style_ref": "title",
+          "box": [
+            0.8,
+            0.95,
+            11.7,
+            0.85
+          ]
+        },
+        {
+          "id": "title.rule",
+          "kind": "rect",
+          "style_ref": "rule.accent",
+          "box": [
+            0.8,
+            1.84,
+            0.9,
+            0.05
+          ]
+        }
+      ],
+      "slots": {
+        "kicker": {
+          "type": "string",
+          "max_chars": 30,
+          "optional": true,
+          "desc": "页眉小标签（章节 · 主题）"
+        },
+        "title": {
+          "type": "string",
+          "max_chars": 28,
+          "desc": "结论式标题（一句话说清本页主张）"
+        }
+      }
+    }
+  },
+  "framework": {
+    "pages": [
+      {
+        "role": "cover",
+        "slots": [
+          {
+            "id": "kicker",
+            "box": [
+              0.8,
+              1.55,
+              9.5,
+              0.45
+            ],
+            "size": 12,
+            "cap": 30,
+            "optional": true
+          },
+          {
+            "id": "title",
+            "box": [
+              0.8,
+              2.05,
+              11.7,
+              1.7
+            ],
+            "size": 40,
+            "lines": 2,
+            "cap": 32
+          },
+          {
+            "id": "subtitle",
+            "box": [
+              0.8,
+              4.15,
+              10.5,
+              0.8
+            ],
+            "size": 18,
+            "lines": 2,
+            "cap": 40
+          },
+          {
+            "id": "meta",
+            "box": [
+              0.8,
+              6.55,
+              11.7,
+              0.4
+            ],
+            "size": 12,
+            "cap": 40,
+            "optional": true
+          }
+        ]
+      },
+      {
+        "role": "section",
+        "slots": [
+          {
+            "id": "number",
+            "box": [
+              0.8,
+              1.75,
+              4.5,
+              1.8
+            ],
+            "size": 96,
+            "cap": 3
+          },
+          {
+            "id": "title",
+            "box": [
+              0.8,
+              3.7,
+              11.7,
+              1.3
+            ],
+            "size": 36,
+            "lines": 1,
+            "cap": 22
+          }
+        ]
+      },
+      {
+        "role": "closing",
+        "slots": [
+          {
+            "id": "title",
+            "box": [
+              0.8,
+              2.7,
+              11.73,
+              1.3
+            ],
+            "size": 44,
+            "cap": 16
+          },
+          {
+            "id": "subtitle",
+            "box": [
+              0.8,
+              4.35,
+              11.73,
+              0.7
+            ],
+            "size": 18,
+            "cap": 40,
+            "optional": true
+          }
+        ]
+      }
+    ]
+  },
+  "visual_grammar": {
+    "allowed_atom_kinds": [
+      "text",
+      "multiline_text",
+      "rect",
+      "shape",
+      "native_chart",
+      "code_block",
+      "photo_panel",
+      "image"
+    ],
+    "forbidden_zones": [],
+    "min_font_size": 11
+  },
+  "locks": [
+    {
+      "field": "colors.background",
+      "mode": "template-locked"
+    }
+  ],
+  "narratives": {
+    "annual-review": {
+      "title": "年度经营复盘",
+      "pages": [
+        "cover",
+        "agenda",
+        "statement",
+        "metrics",
+        "chart",
+        "timeline",
+        "table",
+        "cards",
+        "quote",
+        "closing"
+      ]
+    },
+    "annual-report": {
+      "title": "年度报告",
+      "pages": [
+        "cover",
+        "agenda",
+        "statement",
+        "metrics",
+        "timeline",
+        "chart",
+        "table",
+        "matrix",
+        "process",
+        "closing"
+      ]
+    }
+  },
+  "industries": [
+    "企业服务",
+    "金融",
+    "消费"
+  ],
+  "styles": [
+    "商务",
+    "正式",
+    "年报"
+  ],
+  "colorBucket": "red",
+  "tone": "light"
+}

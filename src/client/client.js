@@ -4976,14 +4976,63 @@ window.__ModuleLoader__.load({
 			orange: "tplColorOrange", purple: "tplColorPurple", neutral: "tplColorNeutral" };
 
 		/** 单个内置 pack 是否命中四维筛选（全空 = 命中全部）。 */
+		/** 显式筛选字段（宿主 index meta 投影的 industries/styles/colorBucket/tone，item 或
+		 *  item.pack 任一层）；旧包无字段时各维度为空，由 builtinDimensions 回落推导。 */
+		function builtinExplicitFields(item) {
+			var pack = item && item.pack && typeof item.pack === "object" ? item.pack : {};
+			var src = item && (Array.isArray(item.industries) || Array.isArray(item.styles)) ? item
+				: (Array.isArray(pack.industries) || Array.isArray(pack.styles)) ? pack : null;
+			if (!src) return { industries: [], styles: [], colorBucket: "", tone: "" };
+			return {
+				industries: Array.isArray(src.industries) ? src.industries.map(String) : [],
+				styles: Array.isArray(src.styles) ? src.styles.map(String) : [],
+				colorBucket: String(src.colorBucket || ""),
+				tone: String(src.tone || ""),
+			};
+		}
+
+		/** 主场景：行业变体的 scenario 形如「<行业> · <基包 scenario>」，筛选按基包场景归并。 */
+		function builtinMainScenario(item) {
+			var text = String((item && item.scenario) || "");
+			var sep = text.indexOf(" · ");
+			if (item && item.variantOf && sep !== -1) return text.slice(sep + 3);
+			return text;
+		}
+
+		/** 旧包回落：tags 按风格词表切分 + accent 色相桶 + darkMode/dark_mode 明暗。 */
+		function builtinFallbackDimensions(item) {
+			var tags = Array.isArray(item && item.tags) ? item.tags.map(String) : [];
+			var industries = [];
+			var styles = [];
+			tags.forEach(function (tag) { (isStyleTag(tag) ? styles : industries).push(tag); });
+			return {
+				industries: industries,
+				styles: styles,
+				colorBucket: builtinAccentBucket(item && item.accent),
+				tone: item && (item.darkMode || item.dark_mode) ? "dark" : "light",
+			};
+		}
+
+		/** 四维归并：显式字段优先，缺失的维度逐个回落推导（v2.3.3：21 基包/231 外观带字段，旧包兼容）。 */
+		function builtinDimensions(item) {
+			var explicit = builtinExplicitFields(item);
+			var fallback = builtinFallbackDimensions(item);
+			return {
+				industries: explicit.industries.length > 0 ? explicit.industries : fallback.industries,
+				styles: explicit.styles.length > 0 ? explicit.styles : fallback.styles,
+				colorBucket: explicit.colorBucket !== "" ? explicit.colorBucket : fallback.colorBucket,
+				tone: explicit.tone !== "" ? explicit.tone : fallback.tone,
+			};
+		}
+
 		function builtinFilterMatches(item, dims) {
 			var filter = dims && typeof dims === "object" ? dims : {};
 			if (!item || typeof item !== "object") return false;
-			var tags = Array.isArray(item.tags) ? item.tags.map(String) : [];
-			if (filter.industry && !tags.some(function (tag) { return !isStyleTag(tag) && tag === filter.industry; })) return false;
-			if (filter.style && !tags.some(function (tag) { return isStyleTag(tag) && tag === filter.style; })) return false;
-			if (filter.color && builtinAccentBucket(item.accent) !== filter.color) return false;
-			if (filter.scenario && String(item.scenario || "").indexOf(String(filter.scenario)) === -1) return false;
+			var d = builtinDimensions(item);
+			if (filter.industry && d.industries.indexOf(String(filter.industry)) === -1) return false;
+			if (filter.style && d.styles.indexOf(String(filter.style)) === -1) return false;
+			if (filter.color && d.colorBucket !== filter.color) return false;
+			if (filter.scenario && builtinMainScenario(item).indexOf(String(filter.scenario)) === -1) return false;
 			return true;
 		}
 
@@ -4999,10 +5048,11 @@ window.__ModuleLoader__.load({
 				if (text !== "" && list.indexOf(text) === -1) list.push(text);
 			};
 			packs.forEach(function (item) {
-				var tags = Array.isArray(item && item.tags) ? item.tags : [];
-				tags.forEach(function (tag) { push(isStyleTag(tag) ? styles : industries, tag); });
-				push(scenarios, item && item.scenario);
-				var bucket = builtinAccentBucket(item && item.accent);
+				var d = builtinDimensions(item);
+				d.industries.forEach(function (tag) { push(industries, tag); });
+				d.styles.forEach(function (tag) { push(styles, tag); });
+				push(scenarios, builtinMainScenario(item));
+				var bucket = d.colorBucket;
 				if (bucket !== "" && colors.indexOf(bucket) === -1) colors.push(bucket);
 			});
 			return { industries: industries, styles: styles, scenarios: scenarios, colors: colors };

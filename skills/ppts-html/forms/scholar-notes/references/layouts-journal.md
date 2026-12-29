@@ -2,6 +2,8 @@
 
 每种布局都是一个可复用的页面骨架。Style B 使用翻页交互，每个 `.page` 是一页。
 
+图标一律内联 SVG sprite：`<svg class="icon" aria-hidden="true"><use href="#i-…"/></svg>`；可用 id 见模板 body 顶部 sprite 注释（`i-shield-flash` / `i-check` / `i-bomb` / `i-lock` / `i-skull` / `i-upload-cloud` / `i-database` / `i-forbid` / `i-close-circle` / `i-alert` / `i-server` / `i-terminal-box`），不得外链图标字体或使用 emoji。
+
 ---
 
 ## L01 · 封面
@@ -10,7 +12,7 @@
 
 ```html
 <div class="page cover active" data-page="0">
-    <div class="cover-decoration"><i class="ri-shield-flash-line"></i></div>
+    <div class="cover-decoration"><svg class="icon" aria-hidden="true"><use href="#i-shield-flash"/></svg></div>
     <div class="cover-title">[笔记标题]</div>
     <div class="cover-subtitle">[副标题]</div>
     <svg class="cover-doodle" viewBox="0 0 200 150">
@@ -18,9 +20,9 @@
         <path d="M30,75 Q60,30 100,75 T170,75" fill="none" stroke="#c53030" stroke-width="2" stroke-dasharray="5,5" opacity="0.5"/>
     </svg>
     <div style="font-size: 1rem; color: var(--ink-light); margin-top: 20px;">
-        <span style="display: block; margin: 5px 0;"><i class="ri-check-line"></i> 要点1</span>
-        <span style="display: block; margin: 5px 0;"><i class="ri-check-line"></i> 要点2</span>
-        <span style="display: block; margin: 5px 0;"><i class="ri-check-line"></i> 要点3</span>
+        <span style="display: block; margin: 5px 0;"><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg> 要点1</span>
+        <span style="display: block; margin: 5px 0;"><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg> 要点2</span>
+        <span style="display: block; margin: 5px 0;"><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg> 要点3</span>
     </div>
     <div class="cover-hint">点击翻页开始阅读 ↓</div>
 </div>
@@ -35,7 +37,7 @@
 ```html
 <div class="page" data-page="1">
     <div class="content-wrapper">
-        <div class="page-header"><i class="ri-xxx-line"></i> [页面标题]</div>
+        <div class="page-header"><svg class="icon" aria-hidden="true"><use href="#i-book-open"/></svg> [页面标题]</div>
         <p class="handwriting">[正文内容]</p>
     </div>
     <div class="page-number">1</div>
@@ -54,7 +56,7 @@
         <div class="page-header">[页面标题]</div>
         <p class="handwriting">[正文内容]</p>
         <div class="key-point-box">
-            <div class="box-title"><i class="ri-xxx-line"></i> [重点标题]</div>
+            <div class="box-title"><svg class="icon" aria-hidden="true"><use href="#i-alert"/></svg> [重点标题]</div>
             <div class="box-content">[重点内容]</div>
         </div>
     </div>
@@ -74,12 +76,12 @@
         <div class="page-header">[页面标题]</div>
         <div class="concept-cards">
             <div class="concept-card">
-                <div class="card-icon"><i class="ri-xxx-line"></i></div>
+                <div class="card-icon"><svg class="icon" aria-hidden="true"><use href="#i-lightbulb"/></svg></div>
                 <div class="card-title">[概念1]</div>
                 <div class="card-desc">[描述]</div>
             </div>
             <div class="concept-card">
-                <div class="card-icon"><i class="ri-xxx-line"></i></div>
+                <div class="card-icon"><svg class="icon" aria-hidden="true"><use href="#i-zap"/></svg></div>
                 <div class="card-title">[概念2]</div>
                 <div class="card-desc">[描述]</div>
             </div>
@@ -101,17 +103,17 @@
         <div class="page-header">[页面标题]</div>
         <div class="attack-chain">
             <div class="chain-node">
-                <div class="node-icon"><i class="ri-bomb-line"></i></div>
+                <div class="node-icon"><svg class="icon" aria-hidden="true"><use href="#i-bomb"/></svg></div>
                 <div class="node-label">[节点1]</div>
             </div>
             <div class="chain-arrow">→</div>
             <div class="chain-node">
-                <div class="node-icon"><i class="ri-lock-line"></i></div>
+                <div class="node-icon"><svg class="icon" aria-hidden="true"><use href="#i-lock"/></svg></div>
                 <div class="node-label">[节点2]</div>
             </div>
             <div class="chain-arrow">→</div>
             <div class="chain-result">
-                <i class="ri-skull-line"></i> [结果]
+                <svg class="icon" aria-hidden="true"><use href="#i-skull"/></svg> [结果]
             </div>
         </div>
     </div>
@@ -195,7 +197,7 @@
             </div>
         </div>
         <div class="key-point-box" style="border-color: var(--accent-red);">
-            <div class="box-title" style="color: var(--accent-red);"><i class="ri-alert-line"></i> [警告标题]</div>
+            <div class="box-title" style="color: var(--accent-red);"><svg class="icon" aria-hidden="true"><use href="#i-alert"/></svg> [警告标题]</div>
             <div class="box-content">[警告内容]</div>
         </div>
     </div>

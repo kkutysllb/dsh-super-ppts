@@ -1,0 +1,60 @@
+{
+  "schema": "ppts-layout/1.0",
+  "variant_id": "car-achievements",
+  "density": "medium",
+  "header": true,
+  "fixed_base": "chrome",
+  "id": "car-achievements",
+  "family": "cards",
+  "title": "业绩三亮点（编号卡 + 量化结果）",
+  "goals": [
+    "achievement",
+    "highlight",
+    "业绩",
+    "亮点",
+    "成果"
+  ],
+  "slots": {
+    "items": {
+      "type": "array",
+      "min": 2,
+      "max": 3,
+      "required": true,
+      "desc": "业绩亮点",
+      "item": {
+        "number": {
+          "type": "string",
+          "max_chars": 2,
+          "optional": true
+        },
+        "heading": {
+          "type": "string",
+          "max_chars": 10,
+          "required": true
+        },
+        "body": {
+          "type": "string",
+          "max_chars": 28,
+          "required": true
+        }
+      }
+    }
+  },
+  "atoms": [
+    {
+      "id": "cards",
+      "macro": "card",
+      "bind": "slots.items",
+      "grid": {
+        "box": [
+          0.8,
+          2.3,
+          11.73,
+          3.8
+        ],
+        "cols": 3,
+        "gap": 0.3
+      }
+    }
+  ]
+}

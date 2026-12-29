@@ -1,0 +1,87 @@
+{
+  "schema": "ppts-layout/1.0",
+  "variant_id": "pf-project-hero",
+  "density": "medium",
+  "header": true,
+  "fixed_base": "chrome",
+  "id": "pf-project-hero",
+  "family": "image-text",
+  "title": "项目主视觉（左要点右大图）",
+  "goals": [
+    "project",
+    "case",
+    "项目",
+    "案例",
+    "作品",
+    "作品集"
+  ],
+  "requires": [
+    "image"
+  ],
+  "slots": {
+    "image": {
+      "type": "string",
+      "required": true,
+      "desc": "项目主图路径"
+    },
+    "points": {
+      "type": "array",
+      "min": 2,
+      "max": 4,
+      "required": true,
+      "desc": "角色与成果",
+      "item": {
+        "type": "string",
+        "max_chars": 26
+      }
+    },
+    "caption": {
+      "type": "string",
+      "max_chars": 30,
+      "optional": true,
+      "desc": "项目名与年份"
+    }
+  },
+  "atoms": [
+    {
+      "id": "points",
+      "macro": "bullet",
+      "bind": "slots.points",
+      "grid": {
+        "box": [
+          0.8,
+          2.3,
+          5.73,
+          4
+        ],
+        "cols": 1,
+        "gap": 0.3
+      }
+    },
+    {
+      "id": "caption",
+      "kind": "text",
+      "bind": "slots.caption",
+      "style_ref": "caption",
+      "box": [
+        0.8,
+        6.3,
+        5.73,
+        0.4
+      ],
+      "optional": true
+    },
+    {
+      "id": "image",
+      "kind": "photo_panel",
+      "bind": "slots.image",
+      "box": [
+        6.9,
+        2.2,
+        5.63,
+        4.5
+      ],
+      "z": 0
+    }
+  ]
+}

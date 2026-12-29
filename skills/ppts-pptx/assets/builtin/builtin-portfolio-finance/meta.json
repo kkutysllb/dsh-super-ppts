@@ -1,0 +1,117 @@
+{
+  "id": "builtin-portfolio-finance",
+  "name": "作品集 · 金融行业",
+  "description": "项目大图、案例叙事与图库网格，适合作品集、个人简历与个人品牌。（金融行业）",
+  "scenario": "金融 · 作品集 / 个人简历",
+  "tags": [
+    "极简",
+    "作品集",
+    "个人简历",
+    "金融"
+  ],
+  "accent": "#D4A24E",
+  "dark_mode": true,
+  "framework_roles": [
+    "cover",
+    "section",
+    "closing"
+  ],
+  "layouts": [
+    "agenda-2col",
+    "agenda-rows",
+    "bullets-1col",
+    "bullets-2col",
+    "cards-3",
+    "cards-4",
+    "chart-takeaway",
+    "code-block",
+    "compare-2",
+    "funnel-4",
+    "gantt-h",
+    "image-right",
+    "kpi-hero-2",
+    "kpi-row-3",
+    "matrix-2x2",
+    "persona-1",
+    "pf-case-study",
+    "pf-gallery",
+    "pf-profile-hero",
+    "pf-project-hero",
+    "process-h-4",
+    "process-h-5",
+    "pyramid-4",
+    "quote-center",
+    "quote-wall-6",
+    "statement-center",
+    "swot-2x2",
+    "table-4x3",
+    "team-3",
+    "timeline-h"
+  ],
+  "families": [
+    "agenda",
+    "bullets",
+    "cards",
+    "chart",
+    "code",
+    "compare",
+    "funnel",
+    "image-text",
+    "matrix",
+    "metrics",
+    "persona",
+    "process",
+    "pyramid",
+    "quote",
+    "statement",
+    "table",
+    "team",
+    "timeline"
+  ],
+  "narratives": {
+    "portfolio-showcase": {
+      "title": "作品集展示",
+      "pages": [
+        "cover",
+        "statement",
+        "image-text",
+        "cards",
+        "process",
+        "quote",
+        "metrics",
+        "closing"
+      ]
+    },
+    "resume": {
+      "title": "个人简历",
+      "pages": [
+        "cover",
+        "persona",
+        "timeline",
+        "bullets",
+        "quote",
+        "closing"
+      ]
+    }
+  },
+  "sample_pages": 33,
+  "engine": {
+    "version": "1.0.0b11",
+    "min": "1.0.0b11"
+  },
+  "industries": [
+    "金融",
+    "文化创意",
+    "设计",
+    "互联网"
+  ],
+  "styles": [
+    "极简",
+    "作品集",
+    "现代"
+  ],
+  "colorBucket": "orange",
+  "tone": "dark",
+  "variantOf": "builtin-portfolio",
+  "variantKind": "industry"
+}

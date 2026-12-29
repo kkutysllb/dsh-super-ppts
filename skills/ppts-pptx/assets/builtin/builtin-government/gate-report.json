@@ -56,7 +56,10 @@
         "cards-3": "PASS",
         "cards-4": "PASS",
         "chart-takeaway": "PASS",
+        "code-block": "PASS",
         "compare-2": "PASS",
+        "funnel-4": "PASS",
+        "gantt-h": "PASS",
         "gov-livelihood-kpi": "PASS",
         "gov-measure-effect": "PASS",
         "gov-priority-cards": "PASS",
@@ -64,10 +67,14 @@
         "kpi-hero-2": "PASS",
         "kpi-row-3": "PASS",
         "matrix-2x2": "PASS",
+        "persona-1": "PASS",
         "process-h-4": "PASS",
         "process-h-5": "PASS",
+        "pyramid-4": "PASS",
         "quote-center": "PASS",
+        "quote-wall-6": "PASS",
         "statement-center": "PASS",
+        "swot-2x2": "PASS",
         "table-4x3": "PASS",
         "team-3": "PASS",
         "timeline-h": "PASS"
@@ -83,7 +90,10 @@
         "cards-3": "PASS",
         "cards-4": "PASS",
         "chart-takeaway": "PASS",
+        "code-block": "PASS",
         "compare-2": "PASS",
+        "funnel-4": "PASS",
+        "gantt-h": "PASS",
         "gov-livelihood-kpi": "PASS",
         "gov-measure-effect": "PASS",
         "gov-priority-cards": "PASS",
@@ -91,10 +101,14 @@
         "kpi-hero-2": "PASS",
         "kpi-row-3": "PASS",
         "matrix-2x2": "PASS",
+        "persona-1": "PASS",
         "process-h-4": "PASS",
         "process-h-5": "PASS",
+        "pyramid-4": "PASS",
         "quote-center": "PASS",
+        "quote-wall-6": "PASS",
         "statement-center": "PASS",
+        "swot-2x2": "PASS",
         "table-4x3": "PASS",
         "team-3": "PASS",
         "timeline-h": "PASS"
@@ -114,6 +128,10 @@
   "failures": [],
   "thumbs": {
     "ok": true,
-    "count": 25
-  }
+    "count": 32,
+    "labels": [],
+    "note": "无缺失缩略图",
+    "missing": []
+  },
+  "publishable": true
 }

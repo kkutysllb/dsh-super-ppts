@@ -27,12 +27,12 @@
 
 ## L02 · 标准段落
 
-小节标题 + 正文内容，最常用的布局。标题前可加 Lucide 图标。
+小节标题 + 正文内容，最常用的布局。标题前可加内联 SVG 图标（`<svg class="icon" aria-hidden="true"><use href="#i-zap"/></svg>`，可用 id 见 components.md「内联 SVG 图标」）。
 
 ```html
 <div class="section">
   <div class="section-title write-in" style="animation-delay:Xs">
-    <i class="lucide-zap"></i> [小节标题]
+    <svg class="icon" aria-hidden="true"><use href="#i-zap"/></svg> [小节标题]
     <div class="marker-underline"></div>
   </div>
   <div class="content write-in" style="animation-delay:Xs">

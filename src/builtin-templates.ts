@@ -49,6 +49,14 @@ export interface BuiltinTemplate {
   pack?: BuiltinPack
   /** 真缩略图路由路径（thumbs/framework-cover.jpg；缺失时不出现，client 回落 thumbSvg）。 */
   thumb?: string
+  /** 显式筛选字段：行业维度（来自 index meta.industries；旧包由 tags 按风格词表回落推导）。 */
+  industries?: string[]
+  /** 显式筛选字段：风格维度（来自 index meta.styles；旧包由 tags 按风格词表回落推导）。 */
+  styles?: string[]
+  /** 显式筛选字段：强调色色相桶 blue/red/green/orange/purple/neutral（来自 meta.colorBucket；旧包按 accent 计算）。 */
+  colorBucket?: string
+  /** 显式筛选字段：明暗 light/dark（来自 meta.tone；旧包按 dark_mode 推导）。 */
+  tone?: string
 }
 
 /* ── 模板包（ppts-builtin/2.0） ── */
@@ -91,6 +99,11 @@ export interface BuiltinPack {
   variantOf?: string
   /** 变体类型：color（颜色变体）/ industry（行业变体）。 */
   variantKind?: string
+  /** 显式筛选字段（index meta 优先；缺失由 tags/accent/dark_mode 回落推导）。 */
+  industries?: string[]
+  styles?: string[]
+  colorBucket?: string
+  tone?: string
 }
 
 /** 公共字体栈（SVG text 统一使用；data URI 内引号经 encodeURIComponent 转义）。 */
@@ -600,6 +613,12 @@ interface RawIndexPack {
   engine?: unknown
   variantOf?: unknown
   variantKind?: unknown
+  tags?: unknown
+  accent?: unknown
+  industries?: unknown
+  styles?: unknown
+  colorBucket?: unknown
+  tone?: unknown
 }
 
 function asString(value: unknown): string {
@@ -608,6 +627,64 @@ function asString(value: unknown): string {
 
 function asStringArray(value: unknown): string[] {
   return Array.isArray(value) ? value.filter((item): item is string => typeof item === 'string') : []
+}
+
+/** 与 client.js SP_STYLE_TAG_WORDS 同一风格词表（旧包无显式 fields 时的回落口径）。 */
+const STYLE_TAG_WORDS = ['暗', '黑', '深', '浅', '简约', '极简', '科技', '商务', '清爽', '暖', '手绘', '手写', '期刊', '报纸', '渐变', '学术', '复古', '清新', '活力', '国风', '水墨', '手账']
+
+/** tag 是否风格词（命中词表即风格，否则归行业；与客户端旧逻辑一致）。 */
+export function isStyleTag(tag: string): boolean {
+  return STYLE_TAG_WORDS.some(word => tag.includes(word))
+}
+
+/** accent 色相 → 桶（blue/red/green/orange/purple/neutral）。 */
+export function accentColorBucket(accent: string): string {
+  let hex = String(accent || '').replace('#', '').trim()
+  if (hex.length === 3) hex = hex[0] + hex[0] + hex[1] + hex[1] + hex[2] + hex[2]
+  if (hex.length < 6 || /[^0-9a-fA-F]/.test(hex.slice(0, 6))) return 'neutral'
+  const r = parseInt(hex.slice(0, 2), 16) / 255
+  const g = parseInt(hex.slice(2, 4), 16) / 255
+  const b = parseInt(hex.slice(4, 6), 16) / 255
+  const max = Math.max(r, g, b)
+  const min = Math.min(r, g, b)
+  if (max <= 0) return 'neutral'
+  const saturation = (max - min) / max
+  if (saturation < 0.15 || max < 0.08) return 'neutral'
+  const delta = max - min
+  let hue = 0
+  if (max === r) hue = 60 * (((g - b) / delta) % 6)
+  else if (max === g) hue = 60 * ((b - r) / delta + 2)
+  else hue = 60 * ((r - g) / delta + 4)
+  if (hue < 0) hue += 360
+  if (hue < 20 || hue >= 330) return 'red'
+  if (hue < 65) return 'orange'
+  if (hue < 170) return 'green'
+  if (hue < 260) return 'blue'
+  return 'purple'
+}
+
+/** 显式筛选字段：meta 有则优先；缺失按旧逻辑（tags 词表 / accent 色相 / dark_mode）回落推导。 */
+function filterFieldsOf(raw: Record<string, unknown> | null): { industries: string[]; styles: string[]; colorBucket?: string; tone?: string } {
+  const record = raw ?? {}
+  let industries = asStringArray(record.industries)
+  let styles = asStringArray(record.styles)
+  if (industries.length === 0 && styles.length === 0) {
+    industries = []
+    styles = []
+    for (const tag of asStringArray(record.tags)) {
+      if (isStyleTag(tag)) styles.push(tag)
+      else industries.push(tag)
+    }
+  }
+  const accent = asString(record.accent)
+  const colorBucket = asString(record.colorBucket) || (accent !== '' ? accentColorBucket(accent) : '')
+  const tone = asString(record.tone) || (typeof record.dark_mode === 'boolean' ? (record.dark_mode ? 'dark' : 'light') : '')
+  return {
+    industries,
+    styles,
+    ...(colorBucket !== '' ? { colorBucket } : {}),
+    ...(tone !== '' ? { tone } : {}),
+  }
 }
 
 /** 槽位 schema 投影（context.json content_slots 条目 / header.slots 条目共用；userpacks 复用）。 */
@@ -708,6 +785,7 @@ function packOf(raw: RawIndexPack): BuiltinPack | null {
   }
   const engine = raw.engine !== null && typeof raw.engine === 'object' ? (raw.engine as Record<string, unknown>) : {}
   const context = readPackContext(directory)
+  const filterFields = filterFieldsOf(raw as Record<string, unknown>)
   return {
     directory,
     layouts,
@@ -720,6 +798,7 @@ function packOf(raw: RawIndexPack): BuiltinPack | null {
     samplesPath: SAMPLES_FILE,
     ...(asString(raw.variantOf) !== '' ? { variantOf: asString(raw.variantOf) } : {}),
     ...(asString(raw.variantKind) !== '' ? { variantKind: asString(raw.variantKind) } : {}),
+    ...filterFields,
   }
 }
 
@@ -747,10 +826,18 @@ export function builtinTemplatesFromIndex(indexText: string | null): readonly Bu
   }
   const merged = BUILTIN_TEMPLATES.map(template => {
     const pack = packById.get(template.id)
-    if (pack === undefined) return template
+    if (pack === undefined) {
+      // 无包（仅硬编码兜底）：同样按旧逻辑推导筛选字段，client 可统一优先读字段
+      const fallbackFields = filterFieldsOf({ tags: template.tags, accent: template.accent })
+      return { ...template, ...fallbackFields }
+    }
     const thumbPath = join(pack.directory, 'thumbs', 'framework-cover.jpg')
     return {
       ...template,
+      industries: pack.industries ?? [],
+      styles: pack.styles ?? [],
+      ...(pack.colorBucket !== undefined ? { colorBucket: pack.colorBucket } : {}),
+      ...(pack.tone !== undefined ? { tone: pack.tone } : {}),
       pack,
       ...(existsSync(thumbPath) ? { thumb: '/super-ppts/templates/builtin-thumb/' + template.id + '/thumbs/framework-cover.jpg' } : {}),
     }
@@ -760,6 +847,7 @@ export function builtinTemplatesFromIndex(indexText: string | null): readonly Bu
     const baseTemplate = BUILTIN_TEMPLATES.find(template => template.id === id)
     if (baseTemplate !== undefined) continue
     const meta = packs.find(raw => asString(raw.id) === id) as Record<string, unknown>
+    const filterFields = filterFieldsOf(meta)
     const thumbPath = join(pack.directory, 'thumbs', 'framework-cover.jpg')
     const variantAccent = asString(meta.accent) || '#2F6FEB'
     const variantName = asString(meta.name) || id
@@ -783,6 +871,7 @@ export function builtinTemplatesFromIndex(indexText: string | null): readonly Bu
       accent: variantAccent,
       samplePages: typeof meta.sample_pages === 'number' ? meta.sample_pages : 0,
       thumbSvg: fallbackSvg,
+      ...filterFields,
       pack,
       ...(existsSync(thumbPath) ? { thumb: '/super-ppts/templates/builtin-thumb/' + id + '/thumbs/framework-cover.jpg' } : {}),
     })

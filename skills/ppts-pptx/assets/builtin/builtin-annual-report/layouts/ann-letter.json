@@ -1,0 +1,75 @@
+{
+  "schema": "ppts-layout/1.0",
+  "variant_id": "ann-letter",
+  "density": "medium",
+  "header": true,
+  "fixed_base": "chrome",
+  "id": "ann-letter",
+  "family": "quote",
+  "title": "致辞（引言 + 三条寄语）",
+  "goals": [
+    "letter",
+    "chairman",
+    "致辞",
+    "董事长致辞",
+    "寄语"
+  ],
+  "slots": {
+    "quote": {
+      "type": "object",
+      "required": true,
+      "desc": "致辞摘录",
+      "fields": {
+        "text": {
+          "type": "string",
+          "max_chars": 60,
+          "required": true
+        },
+        "attr": {
+          "type": "string",
+          "max_chars": 20,
+          "optional": true
+        }
+      }
+    },
+    "points": {
+      "type": "array",
+      "min": 2,
+      "max": 3,
+      "required": true,
+      "item": {
+        "type": "string",
+        "max_chars": 26
+      }
+    }
+  },
+  "atoms": [
+    {
+      "id": "quote",
+      "macro": "quote",
+      "bind": "slots.quote",
+      "box": [
+        0.8,
+        2.3,
+        11.73,
+        1.9
+      ]
+    },
+    {
+      "id": "points",
+      "macro": "bullet",
+      "bind": "slots.points",
+      "grid": {
+        "box": [
+          0.8,
+          4.4,
+          11.73,
+          2.2
+        ],
+        "cols": 3,
+        "gap": 0.25,
+        "max_row": 0.85
+      }
+    }
+  ]
+}

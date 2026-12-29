@@ -2,13 +2,11 @@ import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { createHash } from 'node:crypto'
 import { mkdtempSync, mkdirSync, writeFileSync, rmSync, readFileSync, existsSync } from 'node:fs'
+import { isolateHome } from './_home.mjs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 
-const HOME = mkdtempSync(join(tmpdir(), 'ppts-pipeline-qc-'))
-process.env.HOME = HOME
-delete process.env.DSH_HOME
-delete process.env.QILIN_HOME
+const HOME = isolateHome('ppts-pipeline-qc-')
 
 const jobs = await import('../lib/jobs.js')
 const { contractContentHash } = await import('../lib/contracts.js')
@@ -109,7 +107,7 @@ test('builtin template job runs structure + typography (not skipped) and binds e
   assert.equal(after.gates.G3.checks[0].revision, 1)
   assert.match(after.gates.G3.checks[0].sha256, /^sha256:/)
   const sha12 = after.artifacts.at(-1).sha256.slice(7, 19)
-  assert.match(seenOutDir, new RegExp('qc/r1-' + sha12 + '-generic$'))
+  assert.match(seenOutDir, new RegExp('[\\\\/]qc[\\\\/]r1-' + sha12 + '-generic$'))
   assert.equal(after.gates.G4.status, 'pending')
   assert.equal(after.gates.G4.checks[0].id, 'render')
   assert.equal(after.gates.G4.checks[0].status, 'PASS')

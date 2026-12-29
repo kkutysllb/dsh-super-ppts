@@ -1,0 +1,77 @@
+{
+  "schema": "ppts-layout/1.0",
+  "id": "funnel-4",
+  "family": "funnel",
+  "variant_id": "funnel-4",
+  "title": "转化漏斗（阶段 × 数值）",
+  "goals": [
+    "funnel",
+    "conversion",
+    "漏斗",
+    "转化",
+    "流失",
+    "管道"
+  ],
+  "density": "medium",
+  "header": true,
+  "slots": {
+    "stages": {
+      "type": "array",
+      "min": 3,
+      "max": 5,
+      "required": true,
+      "desc": "漏斗阶段（自上而下）",
+      "item": {
+        "label": {
+          "type": "string",
+          "max_chars": 8,
+          "required": true
+        },
+        "value": {
+          "type": "string",
+          "max_chars": 9,
+          "required": true
+        },
+        "note": {
+          "type": "string",
+          "max_chars": 10,
+          "optional": true
+        }
+      }
+    },
+    "takeaway": {
+      "type": "string",
+      "max_chars": 24,
+      "optional": true,
+      "desc": "结论行"
+    }
+  },
+  "atoms": [
+    {
+      "id": "funnel",
+      "macro": "funnel",
+      "bind": "slots.stages",
+      "gap": 0.14,
+      "box": [
+        0.8,
+        2.25,
+        11.73,
+        3.85
+      ]
+    },
+    {
+      "id": "takeaway",
+      "kind": "text",
+      "bind": "slots.takeaway",
+      "style_ref": "chart.takeaway",
+      "box": [
+        0.8,
+        6.3,
+        11.73,
+        0.42
+      ],
+      "optional": true
+    }
+  ],
+  "fixed_base": "chrome"
+}

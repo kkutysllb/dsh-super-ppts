@@ -1,0 +1,8 @@
+{
+  "sample-photo.png": {
+    "provider": "generated",
+    "creator": "dsh-super-ppts build script",
+    "license": "CC0",
+    "source": "programmatic gradient"
+  }
+}

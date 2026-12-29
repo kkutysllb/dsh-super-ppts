@@ -1,13 +1,31 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { existsSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs'
+import { isolateHome } from './_home.mjs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
+import { resolve } from 'node:path'
 
-const HOME = mkdtempSync(join(tmpdir(), 'ppts-builtin-pack-'))
-process.env.HOME = HOME
-delete process.env.DSH_HOME
-delete process.env.QILIN_HOME
+const HOME = isolateHome('ppts-builtin-pack-')
+
+/** 计数一律由仓库真源推导：index.json（包清单）/ themes 目录（基包数）/ core 版式目录（核心版式数）。 */
+function builtinAssetsRoot() {
+  const list = bt.loadBuiltinTemplates()
+  const sample = list.find(item => item.pack) ?? list[0]
+  return resolve(sample.pack.directory, '..')
+}
+function readIndex() {
+  return JSON.parse(readFileSync(resolve(builtinAssetsRoot(), 'index.json'), 'utf8'))
+}
+function coreLayoutIds() {
+  return readdirSync(resolve(builtinAssetsRoot(), '..', 'layouts', 'core')).filter(name => name.endsWith('.json')).map(name => name.replace(/\.json$/, '')).sort()
+}
+function themeBaseCount() {
+  return readdirSync(resolve(builtinAssetsRoot(), '..', 'themes')).filter(name => name.endsWith('.tokens.json')).length
+}
+function featureLayoutCount(packDir) {
+  try { return readdirSync(join(packDir, 'layouts')).filter(name => name.endsWith('.json')).length } catch { return 0 }
+}
 
 const bt = await import('../lib/builtin-templates.js')
 const routes = await import('../lib/routes.js')
@@ -45,7 +63,7 @@ test('loadBuiltinTemplates merges pack projection from assets/builtin/index.json
 test('builtinTemplatesFromIndex falls back to hardcoded entries on missing/corrupt index', () => {
   for (const text of [null, '', 'not-json', JSON.stringify({ schema: 'legacy' }), JSON.stringify({ schema: 'ppts-builtin/2.0', packs: 'x' })]) {
     const list = bt.builtinTemplatesFromIndex(text)
-    assert.equal(list.length, 16)
+    assert.equal(list.length, bt.BUILTIN_TEMPLATES.length)
     assert.ok(list.every((item) => item.pack === undefined), 'fallback entries carry no pack')
   }
 })
@@ -56,7 +74,7 @@ test('builtinTemplatesFromIndex merges index packs onto matching hardcoded entri
     packs: [{ id: 'builtin-exec-review', name: '硬编码名兜底', layouts: [], families: [], framework_roles: ['cover'], narratives: {}, dark_mode: false, engine: { min: '1.0.0b11' } }],
   })
   const list = bt.builtinTemplatesFromIndex(raw)
-  assert.equal(list.length, 16)
+  assert.equal(list.length, bt.BUILTIN_TEMPLATES.length)
   const merged = list.find((item) => item.id === 'builtin-exec-review')
   assert.ok(merged && merged.pack, 'pack attaches when base.pptx exists on disk')
   assert.equal(merged.name, '高管经营汇报', 'hardcoded metadata stays the display source of truth')
@@ -65,7 +83,7 @@ test('builtinTemplatesFromIndex merges index packs onto matching hardcoded entri
     schema: 'ppts-builtin/2.0',
     packs: [{ id: 'builtin-brand-new', name: '新包', layouts: [], families: [], framework_roles: [], narratives: {}, dark_mode: false, engine: { min: 'x' } }],
   })
-  assert.equal(bt.builtinTemplatesFromIndex(rawMissing).length, 16)
+  assert.equal(bt.builtinTemplatesFromIndex(rawMissing).length, bt.BUILTIN_TEMPLATES.length)
 })
 
 /* ── builtin-thumb 路由白名单 ── */
@@ -90,13 +108,14 @@ test('resolveBuiltinThumbPath whitelists pack thumbs and rejects traversal', () 
 /* ── findEnginePython 回落 ── */
 
 test('engineVenvPython resolves from QILIN_HOME/DSH_HOME/~/.dsh', () => {
+  const rel = pythonMod.VENV_PYTHON_REL
   process.env.QILIN_HOME = '/tmp/qilin-home'
-  assert.equal(pythonMod.engineVenvPython(), join('/tmp/qilin-home', 'venvs', 'dsh-super-ppts', 'bin', 'python'))
+  assert.equal(pythonMod.engineVenvPython(), join(resolve('/tmp/qilin-home'), 'venvs', 'dsh-super-ppts', ...rel))
   delete process.env.QILIN_HOME
   process.env.DSH_HOME = '/tmp/dsh-home'
-  assert.equal(pythonMod.engineVenvPython(), join('/tmp/dsh-home', 'venvs', 'dsh-super-ppts', 'bin', 'python'))
+  assert.equal(pythonMod.engineVenvPython(), join(resolve('/tmp/dsh-home'), 'venvs', 'dsh-super-ppts', ...rel))
   delete process.env.DSH_HOME
-  assert.ok(pythonMod.engineVenvPython().includes('venvs/dsh-super-ppts/bin/python'))
+  assert.ok(pythonMod.engineVenvPython().includes(join('venvs', 'dsh-super-ppts', ...rel)))
 })
 
 test('findEnginePython falls back to the plugin venv when PATH probing misses', async () => {
@@ -296,28 +315,38 @@ test('variant packs: index exposes variantOf; thumb route falls back to base pac
 })
 
 
-test('feature layouts: base packs carry 3 template-specific layouts; variants inherit them and read JSON from base pack', () => {
+test('feature layouts: base packs carry core + template-specific layouts; variants inherit them and read JSON from base pack', () => {
   const list = bt.loadBuiltinTemplates()
+  const coreCount = coreLayoutIds().length
   const base = list.find((item) => item.id === 'builtin-exec-review')
-  assert.equal(base.pack.layouts.length, 22, '19 core + 3 feature')
+  const featureCount = featureLayoutCount(base.pack.directory)
+  assert.ok(featureCount >= 3, 'exec-review carries template-specific layouts')
+  assert.equal(base.pack.layouts.length, coreCount + featureCount, coreCount + ' core + ' + featureCount + ' feature')
+  for (const coreId of coreLayoutIds()) assert.ok(base.pack.layouts.some((item) => item.id === coreId), 'core layout projected: ' + coreId)
   const feat = base.pack.layouts.find((item) => item.id === 'exr-verdict-signals')
   assert.ok(feat, 'feature layout in base pack')
   assert.equal(feat.family, 'cards')
   assert.ok(feat.title.length > 0, 'feature layout title read from pack-local layouts JSON')
   const variant = list.find((item) => item.id === 'builtin-exec-review-light')
-  assert.equal(variant.pack.layouts.length, 22, 'variant inherits base feature layouts')
+  assert.equal(variant.pack.layouts.length, coreCount + featureCount, 'variant inherits base feature layouts and core layouts')
   const vfeat = variant.pack.layouts.find((item) => item.id === 'exr-verdict-signals')
   assert.ok(vfeat && vfeat.title === feat.title && vfeat.family === 'cards', 'variant reads feature layout JSON from base pack')
   const thumb = routes.resolveBuiltinThumbPath('builtin-exec-review-light/thumbs/exr-verdict-signals.jpg')
   assert.ok(thumb && thumb.includes(join('builtin-exec-review', 'thumbs', 'exr-verdict-signals.jpg')))
   const allBase = list.filter((item) => item.pack && !item.pack.variantOf)
-  assert.equal(allBase.length, 16)
-  for (const item of allBase) assert.equal(item.pack.layouts.length, 22, item.id + ' has 19 core + 3 feature layouts')
+  assert.equal(allBase.length, themeBaseCount(), '基包数 = themes/*.tokens.json 数')
+  for (const item of allBase) {
+    const expected = coreCount + featureLayoutCount(item.pack.directory)
+    assert.equal(item.pack.layouts.length, expected, item.id + ' has ' + expected + ' layouts')
+  }
 })
 
-test('builtin thumbnails: all 160 packs expose a real cover thumb route; variant fallback SVG inherits base sketch', () => {
+test('builtin thumbnails: every indexed pack exposes a real cover thumb route; variant fallback SVG inherits base sketch', () => {
   const list = bt.loadBuiltinTemplates()
-  assert.equal(list.length, 160)
+  const index = readIndex()
+  const indexIds = index.packs.map((pack) => pack.id)
+  assert.equal(list.length, indexIds.length, '内置模板数 = index.json 包数')
+  for (const id of indexIds) assert.ok(list.some((item) => item.id === id), 'index pack projected: ' + id)
   let thumbs = 0
   for (const item of list) {
     assert.equal(typeof item.thumb, 'string', item.id + ' has thumb route')
@@ -328,7 +357,12 @@ test('builtin thumbnails: all 160 packs expose a real cover thumb route; variant
     assert.ok(file && existsSync(file), item.id + ' cover thumb exists on disk: ' + rest)
     thumbs += 1
   }
-  assert.equal(thumbs, 160)
+  assert.equal(thumbs, list.length, '每个包都有封面缩略图路由')
+  const baseIds = new Set(index.packs.filter((pack) => !pack.variantOf).map((pack) => pack.id))
+  assert.equal(baseIds.size, themeBaseCount(), '基包数 = themes/*.tokens.json 数')
+  const variantCounts = [...baseIds].map((id) => index.packs.filter((pack) => pack.variantOf === id).length)
+  assert.ok(variantCounts.every((count) => count === variantCounts[0]), '每个基包的变体数一致')
+  assert.equal(list.length, baseIds.size * (1 + variantCounts[0]), '包总数 = 基包数 × (1 + 每基包变体数)')
   // 旧形状（无 item.thumb 的兜底条目）仍走旧样例路由
   const legacy = routes.resolveBuiltinThumbPath('builtin-exec-review')
   assert.ok(legacy && existsSync(legacy) && legacy.includes('builtin-thumbs'))
@@ -344,6 +378,48 @@ test('builtin thumbnails: all 160 packs expose a real cover thumb route; variant
   assert.ok(variant, 'variant entry synthesized from index')
   assert.equal(variant.thumbSvg, base.thumbSvg, 'variant fallback inherits base VI sketch')
   assert.ok(variant.thumbSvg.includes('<text'), 'fallback is not a flat color block')
+})
+
+test('filter fields: explicit industries/styles/colorBucket/tone from meta; old packs fall back to tag/accent/dark_mode derivation', () => {
+  const list = bt.loadBuiltinTemplates()
+  const consulting = list.find((item) => item.id === 'builtin-consulting')
+  assert.ok(consulting, 'new pack builtin-consulting present')
+  assert.deepEqual(consulting.industries, ['咨询', '企业服务', '战略'])
+  assert.deepEqual(consulting.styles, ['商务', '专业', '克制'])
+  assert.equal(consulting.colorBucket, 'orange')
+  assert.equal(consulting.tone, 'light')
+  assert.equal(consulting.pack.colorBucket, 'orange')
+  assert.equal(consulting.pack.tone, 'light')
+  const finance = list.find((item) => item.id === 'builtin-consulting-finance')
+  assert.ok(finance, 'consulting industry variant present')
+  assert.ok(finance.industries.includes('金融'), 'industry variant adds its industry')
+  assert.equal(finance.tone, 'dark')
+  assert.equal(finance.pack.variantKind, 'industry')
+  const themeCount = themeBaseCount()
+  for (const pack of readIndex().packs) {
+    const item = list.find((entry) => entry.id === pack.id)
+    assert.ok(item, pack.id)
+    assert.ok(Array.isArray(item.industries) && item.industries.length > 0, pack.id + ' has industries')
+    assert.ok(Array.isArray(item.styles), pack.id + ' has styles array')
+    assert.ok(item.industries.length + item.styles.length > 0, pack.id + ' has tag-derived filter values')
+    assert.match(item.colorBucket, /^(blue|red|green|orange|purple|neutral)$/, pack.id + ' colorBucket')
+    assert.match(item.tone, /^(light|dark)$/, pack.id + ' tone')
+    assert.equal(item.pack.colorBucket, item.colorBucket, pack.id + ' pack/template colorBucket aligned')
+  }
+  assert.equal(readIndex().packs.length % themeCount, 0, 'index 包数应是基包数的整数倍（每基包同构变体）')
+  const exec = list.find((item) => item.id === 'builtin-exec-review')
+  assert.ok(exec.styles.includes('商务'))
+  assert.ok(exec.industries.includes('数据'), '旧包 tags 按风格词表回落：数据归行业')
+  assert.equal(exec.colorBucket, 'blue')
+  assert.equal(exec.tone, 'dark')
+  // 无 index 的硬编码兜底同样带推导字段
+  const fallback = bt.builtinTemplatesFromIndex(null)
+  assert.equal(fallback.length, bt.BUILTIN_TEMPLATES.length)
+  for (const item of fallback) {
+    assert.ok(Array.isArray(item.industries), item.id + ' fallback industries')
+    assert.ok(Array.isArray(item.styles), item.id + ' fallback styles')
+    assert.match(item.colorBucket, /^(blue|red|green|orange|purple|neutral)$/, item.id + ' fallback colorBucket')
+  }
 })
 
 process.on('exit', () => rmSync(HOME, { recursive: true, force: true }))

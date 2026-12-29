@@ -118,6 +118,133 @@ class ExpanderTests(unittest.TestCase):
         self.assertEqual(theme.contrast_ratio("#000000", "#FFFFFF"), 21.0)
 
 
+NEW_CORE_LAYOUTS = ["funnel-4", "pyramid-4", "gantt-h", "swot-2x2", "persona-1", "quote-wall-6", "code-block"]
+STYLES_NEW = theme.atom_styles_from_tokens({"typography": {"heading": "Microsoft YaHei", "body": "Microsoft YaHei", "cjk_fallback": "PingFang SC"}})
+SAFE = {"left": 0.7, "top": 0.45, "width": 11.93, "height": 6.55}
+
+
+def _load_core(lid: str) -> dict:
+    return L.load_layout(SKILL / "assets" / "layouts" / "core" / f"{lid}.json")
+
+
+class NewLayoutMacroTests(unittest.TestCase):
+    """6 个新核心版式 + code-block 的宏几何：不溢出、文本不重叠、在安全区内、无越界 issue。"""
+
+    def _expand(self, lid: str, values: dict | None = None):
+        layout = _load_core(lid)
+        sample = SAMPLES["layouts"][lid] if values is None else values
+        return layout, L.expand(layout, sample, STYLES_NEW)
+
+    def test_samples_fit_budget_and_safe_area(self):
+        for lid in NEW_CORE_LAYOUTS:
+            layout, result = self._expand(lid)
+            self.assertEqual(result["issues"], [], lid)
+            self.assertEqual(budget.check_slots(L.effective_slots(layout, None), SAMPLES["layouts"][lid]), [], lid)
+            for atom in result["atoms"]:
+                g = atom["geometry"]
+                self.assertGreaterEqual(g["left"], SAFE["left"] - 1e-6, f"{lid}:{atom['id']} left")
+                self.assertGreaterEqual(g["top"], SAFE["top"] - 1e-6, f"{lid}:{atom['id']} top")
+                self.assertLessEqual(g["left"] + g["width"], SAFE["left"] + SAFE["width"] + 1e-6, f"{lid}:{atom['id']} right")
+                self.assertLessEqual(g["top"] + g["height"], SAFE["top"] + SAFE["height"] + 1e-6, f"{lid}:{atom['id']} bottom")
+            bound = {b["relation_id"] for b in result["relation_bindings"]}
+            self.assertEqual(bound, {f"slot:{r['slot']}" for r in result["relations"]}, lid)
+
+    def test_text_atoms_do_not_overlap(self):
+        def overlap(a, b):
+            return (max(a["left"], b["left"]) < min(a["left"] + a["width"], b["left"] + b["width"]) - 1e-6
+                    and max(a["top"], b["top"]) < min(a["top"] + a["height"], b["top"] + b["height"]) - 1e-6)
+        for lid in NEW_CORE_LAYOUTS:
+            _, result = self._expand(lid)
+            texts = [a for a in result["atoms"] if a["kind"] in {"text", "multiline_text"}]
+            for i in range(len(texts)):
+                for j in range(i + 1, len(texts)):
+                    self.assertFalse(overlap(texts[i]["geometry"], texts[j]["geometry"]), f"{lid}: {texts[i]['id']} × {texts[j]['id']}")
+
+    def test_funnel_and_pyramid_widths(self):
+        _, funnel = self._expand("funnel-4")
+        bands = [a["geometry"] for a in funnel["atoms"] if a["id"].endswith(".band")]
+        widths = [b["width"] for b in bands]
+        self.assertEqual(len(widths), 4)
+        self.assertTrue(all(widths[i] >= widths[i + 1] for i in range(len(widths) - 1)), f"漏斗自上而下应收窄：{widths}")
+        _, pyramid = self._expand("pyramid-4")
+        pbands = [a["geometry"] for a in pyramid["atoms"] if a["id"].endswith(".band")]
+        pwidths = [b["width"] for b in pbands]
+        self.assertTrue(all(pwidths[i] <= pwidths[i + 1] for i in range(len(pwidths) - 1)), f"金字塔顶层应最窄：{pwidths}")
+        # 居中：每条色带水平中心一致
+        centers = [round(b["left"] + b["width"] / 2, 2) for b in pbands]
+        self.assertEqual(len(set(centers)), 1, centers)
+
+    def test_gantt_bars_progress_and_range(self):
+        layout = _load_core("gantt-h")
+        good = SAMPLES["layouts"]["gantt-h"]
+        result = L.expand(layout, good, STYLES_NEW)
+        bars = [a["geometry"] for a in result["atoms"] if a["id"].endswith(".bar")]
+        self.assertEqual(len(bars), len(good["gantt"]["tasks"]))
+        for a, b in zip(bars, bars[1:]):
+            self.assertFalse(max(a["top"], b["top"]) < min(a["top"] + a["height"], b["top"] + b["height"]) - 1e-6, "任务条不应重叠")
+        involved = {r["slot"] for r in result["relations"]}
+        self.assertIn("gantt", involved)
+        bad = {"title": "越界测试", "gantt": {"periods": ["P1", "P2", "P3"], "tasks": [
+            {"name": "A", "start": 2, "end": 5}, {"name": "B", "start": 3, "end": 1, "progress": 150}]}}
+        issues = budget.check_slots(L.effective_slots(layout, None), bad)
+        codes = {i["code"] for i in issues}
+        self.assertTrue({"over_max", "gantt_range"} <= codes or "over_max" in codes, codes)
+        bad_result = L.expand(layout, bad, STYLES_NEW)
+        self.assertIn("gantt_range", {i["code"] for i in bad_result["issues"]})
+        for atom in bad_result["atoms"]:
+            g = atom["geometry"]
+            self.assertLessEqual(g["left"] + g["width"], SAFE["left"] + SAFE["width"] + 1e-6, atom["id"])
+
+    def test_persona_and_quote_wall_and_code(self):
+        _, persona = self._expand("persona-1")
+        ids = {a["id"] for a in persona["atoms"]}
+        self.assertIn("persona.avatar", ids)
+        self.assertEqual(sum(1 for i in ids if ".pains-" in i and i.endswith(".text")), 3)
+        self.assertEqual(sum(1 for i in ids if ".gains-" in i and i.endswith(".text")), 3)
+        _, wall = self._expand("quote-wall-6")
+        panels = [a for a in wall["atoms"] if a["id"].endswith(".panel")]
+        self.assertEqual(len(panels), 6)
+        _, code = self._expand("code-block")
+        kinds = {a["id"]: a for a in code["atoms"]}
+        self.assertIn("code.lineno", kinds)
+        self.assertEqual(kinds["code.lineno"]["kind"], "multiline_text")
+        self.assertEqual(kinds["code.code"]["style"].get("font_name"), "Consolas")
+        self.assertEqual(kinds["code.panel"]["style"].get("fill"), "surface")
+        self.assertEqual(len(kinds["code.code"]["data"]), len(SAMPLES["layouts"]["code-block"]["code"].split("\n")))
+        # 行数超限：宏报 code_lines_overflow 并裁剪
+        long_code = "\n".join(f"line_{i}()" for i in range(30))
+        too_long = L.expand(_load_core("code-block"), {"code": long_code, "language": "Python"}, STYLES_NEW)
+        self.assertIn("code_lines_overflow", {i["code"] for i in too_long["issues"]})
+        self.assertLessEqual(len([a for a in too_long["atoms"] if a["id"] == "code.code"][0]["data"]), 14)
+
+    def test_router_new_families_and_code_layout(self):
+        lib = L.load_layout_dir(SKILL / "assets" / "layouts" / "core")
+        by_family = {}
+        for layout in lib.values():
+            by_family.setdefault(layout["family"], []).append(layout)
+        cases = {
+            "代码示例": "code", "API demo": "code",
+            "漏斗": "funnel", "conversion funnel": "funnel",
+            "金字塔": "pyramid", "用户画像": "persona",
+            "甘特图": "timeline", "路线图": "timeline",
+            "SWOT": "matrix", "引用墙": "quote",
+        }
+        for goal, family in cases.items():
+            self.assertEqual(router.family_for(goal), family, goal)
+            layout, _, _ = router.route(goal, by_family, all_layouts=lib)
+            self.assertEqual(layout["family"], family, goal)
+        self.assertEqual(router.family_for("代码"), "code")
+        self.assertTrue(by_family.get("code"), "code family 必须有可路由的版式")
+
+    def test_number_and_boolean_budget_rules(self):
+        schema = {"n": {"type": "number", "min": 1, "max": 6}, "flag": {"type": "boolean", "optional": True}}
+        self.assertEqual(budget.check_slots(schema, {"n": 3}), [])
+        self.assertEqual({i["code"] for i in budget.check_slots(schema, {"n": 9})}, {"over_max"})
+        self.assertEqual({i["code"] for i in budget.check_slots(schema, {"n": 0})}, {"under_min"})
+        self.assertEqual({i["code"] for i in budget.check_slots(schema, {"n": "3"})}, {"wrong_type"})
+        self.assertEqual({i["code"] for i in budget.check_slots(schema, {"n": 2, "flag": "yes"})}, {"wrong_type"})
+
+
 @unittest.skipUnless(HAS_ENGINE and HAS_PACK, "需要引擎与已构建的 exec-review 模板包")
 class EndToEndTests(unittest.TestCase):
     @classmethod
@@ -183,11 +310,12 @@ class VariantTests(unittest.TestCase):
 
         themes = sorted((SKILL / "assets" / "themes").glob("*.tokens.json"))
         self.assertGreaterEqual(len(themes), 16, "16 个基模板 token 应齐全")
+        expected = len(V.COLOR_VARIANTS) + len(V.INDUSTRIES)
         for path in themes:
             base = json.loads(path.read_text(encoding="utf-8"))
             vs = V.all_variants(base)
-            self.assertEqual(len(vs), 9, base["id"])
-            self.assertEqual(len({t["id"] for t in vs}), 9)
+            self.assertEqual(len(vs), expected, base["id"])
+            self.assertEqual(len({t["id"] for t in vs}), expected)
             for t in vs:
                 ctx = theme.tokens_to_context(t)
                 r = ctx["semantic_roles"]
@@ -207,10 +335,28 @@ class VariantTests(unittest.TestCase):
     def test_variant_counts(self):
         from ppts_vi import variants as V
 
-        self.assertEqual(len(V.COLOR_VARIANTS), 2)
-        self.assertEqual(len(V.INDUSTRIES), 7)
-        self.assertEqual(len(V.COLOR_VARIANTS) * 16 + 16, 48)
-        self.assertGreaterEqual(16 * (1 + len(V.COLOR_VARIANTS) + len(V.INDUSTRIES)), 100)
+        base_ids = {json.loads(p.read_text(encoding="utf-8"))["id"] for p in sorted((SKILL / "assets" / "themes").glob("*.tokens.json"))}
+        base_count = len(base_ids)
+        color_keys = [item["key"] for item in V.COLOR_VARIANTS]
+        industry_keys = [item["key"] for item in V.INDUSTRIES]
+        self.assertIn("tone", color_keys)
+        self.assertIn("vivid", color_keys)
+        self.assertIn("calm", color_keys, "低饱和 calm 色变体应已注册")
+        self.assertEqual(len(color_keys), len(set(color_keys)))
+        self.assertEqual(len(industry_keys), len(set(industry_keys)))
+        variants_per_base = len(color_keys) + len(industry_keys)
+        total = base_count * (1 + variants_per_base)
+        self.assertGreaterEqual(total, 160, "扩容只增不减")
+        index_file = SKILL / "assets" / "builtin" / "index.json"
+        self.assertTrue(index_file.is_file(), "index.json 应已生成")
+        index = json.loads(index_file.read_text(encoding="utf-8"))
+        pack_ids = {pack["id"] for pack in index.get("packs", [])}
+        self.assertEqual(len(pack_ids), total, "包总数 = 基包数 × (1 + 颜色变体数 + 行业数)")
+        for path in sorted((SKILL / "assets" / "themes").glob("*.tokens.json")):
+            base = json.loads(path.read_text(encoding="utf-8"))
+            self.assertIn(base["id"], pack_ids)
+            for variant in V.all_variants(base):
+                self.assertIn(variant["id"], pack_ids, "index 应含变体 " + variant["id"])
 
 
 if __name__ == "__main__":

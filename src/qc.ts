@@ -7,7 +7,7 @@
 import { mkdirSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { packageRoot } from './paths.js'
-import { findPythonFor, runPython, type PythonCommand } from './python.js'
+import { findPptxPython, runPython, type PythonCommand } from './python.js'
 import type { TemplateContract } from './contracts.js'
 
 export const VALIDATE_SCRIPT = join(packageRoot, 'skills', 'ppts-pptx', 'scripts', 'validate_pptx.py')
@@ -21,6 +21,8 @@ export interface QcCheck {
   status: QcCheckStatus
   reportPath: string
   detail?: string
+  /** 该检查项的失败条目（与 QcResult.blockers 同一份；PASS 时为空数组）。 */
+  blockers: unknown[]
 }
 
 export interface QcResult {
@@ -66,39 +68,59 @@ export async function runPptxQc(input: {
   qcDir: string
   deps?: QcRunDeps
   genericMinSizePt?: number
+  /** 直接指定 template_spec JSON 路径（typography --spec）；与 contract 的 spec 派生二选一。 */
+  specPath?: string
+  /** typography 阈值覆写（ppts_qc）：最小字号/字体白名单/最大配色数。 */
+  minSizePt?: number
+  fonts?: string[]
+  maxColors?: number
 }): Promise<QcResult> {
   const deps = input.deps ?? {}
-  const python = deps.python ?? await findPythonFor(['pptx'])
+  const python = deps.python ?? await findPptxPython()
   if (python === null) {
-    return { ok: false, checks: [], blockers: [], reports: [], error: '未找到可导入 python-pptx 的 Python 3（已尝试 python3 / /usr/bin/python3 / python / py -3）' }
+    return { ok: false, checks: [], blockers: [], reports: [], error: '未找到可导入 python-pptx 的 Python 3（已尝试 PATH 候选与插件 venv 回落）' }
   }
   mkdirSync(input.qcDir, { recursive: true })
   const contract = input.contract ?? null
   const reports: string[] = []
   let contractPath = ''
-  let typographySpecPath = ''
+  let typographySpecPath = input.specPath !== undefined && input.specPath.trim() !== '' ? input.specPath : ''
   if (contract !== null) {
     contractPath = join(input.qcDir, 'contract.json')
     writeFileSync(contractPath, JSON.stringify(contract, null, 2) + '\n', 'utf8')
     reports.push(contractPath)
-    typographySpecPath = join(input.qcDir, 'typography-spec.json')
-    writeFileSync(typographySpecPath, JSON.stringify({
-      levelRules: contract.levels.map(level => ({
-        level: level.level, font: level.font, sizePt: level.sizePt,
-        lineSpacing: level.lineSpacing, color: level.color,
-      })),
-    }, null, 2) + '\n', 'utf8')
-    reports.push(typographySpecPath)
+    if (typographySpecPath === '') {
+      typographySpecPath = join(input.qcDir, 'typography-spec.json')
+      writeFileSync(typographySpecPath, JSON.stringify({
+        levelRules: contract.levels.map(level => ({
+          level: level.level, font: level.font, sizePt: level.sizePt,
+          lineSpacing: level.lineSpacing, color: level.color,
+        })),
+      }, null, 2) + '\n', 'utf8')
+      reports.push(typographySpecPath)
+    }
   }
 
   const runCheck = deps.runCheck ?? ((cmd: PythonCommand, script: string, args: string[], timeoutMs: number) => runPython(cmd, [script, ...args], timeoutMs))
+  const typographyArgs: string[] = [input.deckPath]
+  if (typographySpecPath !== '') typographyArgs.push('--spec', typographySpecPath)
+  if (typeof input.minSizePt === 'number' && Number.isFinite(input.minSizePt)) {
+    typographyArgs.push('--min-size-pt', String(input.minSizePt))
+  } else if (typographySpecPath === '') {
+    typographyArgs.push('--min-size-pt', String(input.genericMinSizePt ?? GENERIC_MIN_SIZE_PT))
+  }
+  for (const font of input.fonts ?? []) {
+    if (typeof font === 'string' && font.trim() !== '') typographyArgs.push('--font', font.trim())
+  }
+  if (typeof input.maxColors === 'number' && Number.isFinite(input.maxColors)) {
+    typographyArgs.push('--max-colors', String(input.maxColors))
+  }
+  typographyArgs.push('--json')
   const specs: Array<{ id: string; script: string; args: string[]; failStatuses: readonly string[] }> = [
     { id: 'structure', script: VALIDATE_SCRIPT, args: [input.deckPath, '--json'], failStatuses: ['FAIL'] },
     {
       id: 'typography', script: TYPOGRAPHY_SCRIPT,
-      args: contract !== null
-        ? [input.deckPath, '--spec', typographySpecPath, '--json']
-        : [input.deckPath, '--min-size-pt', String(input.genericMinSizePt ?? GENERIC_MIN_SIZE_PT), '--json'],
+      args: typographyArgs,
       failStatuses: ['FAIL'],
     },
   ]
@@ -125,11 +147,13 @@ export async function runPptxQc(input: {
     }
     if (!result.ok || parsed === null || parsed.ok === false) {
       const items = failedItems(parsed, spec.failStatuses)
-      if (items.length > 0) blockers.push(...items)
-      else blockers.push({ check: spec.id, detail: (result.stderr || result.stdout || '检查失败').slice(0, 2000) })
-      checks.push({ id: spec.id, status: parsed === null ? 'ERROR' : 'FAIL', reportPath })
+      const checkBlockers: unknown[] = items.length > 0
+        ? items
+        : [{ check: spec.id, detail: (result.stderr || result.stdout || '检查失败').slice(0, 2000) }]
+      blockers.push(...checkBlockers)
+      checks.push({ id: spec.id, status: parsed === null ? 'ERROR' : 'FAIL', reportPath, blockers: checkBlockers })
     } else {
-      checks.push({ id: spec.id, status: 'PASS', reportPath })
+      checks.push({ id: spec.id, status: 'PASS', reportPath, blockers: [] })
     }
   }
   return { ok: blockers.length === 0, checks, blockers, reports, ...(slideCount !== undefined ? { slideCount } : {}) }

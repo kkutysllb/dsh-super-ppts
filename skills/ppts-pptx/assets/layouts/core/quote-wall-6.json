@@ -1,0 +1,53 @@
+{
+  "schema": "ppts-layout/1.0",
+  "id": "quote-wall-6",
+  "family": "quote",
+  "variant_id": "quote-wall-6",
+  "title": "引用墙（客户证言）",
+  "goals": [
+    "quote-wall",
+    "testimonial",
+    "引用墙",
+    "证言",
+    "客户之声",
+    "口碑"
+  ],
+  "density": "medium",
+  "header": true,
+  "slots": {
+    "quotes": {
+      "type": "array",
+      "min": 3,
+      "max": 6,
+      "required": true,
+      "desc": "证言卡片",
+      "item": {
+        "text": {
+          "type": "string",
+          "max_chars": 40,
+          "required": true
+        },
+        "attr": {
+          "type": "string",
+          "max_chars": 12,
+          "optional": true
+        }
+      }
+    }
+  },
+  "atoms": [
+    {
+      "id": "quotes",
+      "macro": "quote_wall",
+      "bind": "slots.quotes",
+      "gap": 0.26,
+      "box": [
+        0.8,
+        2.3,
+        11.73,
+        4.5
+      ]
+    }
+  ],
+  "fixed_base": "chrome"
+}

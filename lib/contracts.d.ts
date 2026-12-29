@@ -63,6 +63,8 @@ export interface EnsureContractDeps {
 }
 export declare function normalizeFont(value: string | undefined): string | undefined;
 export declare function normalizeColor(value: string | undefined): string | undefined;
+/** 把「模板描述 + 风格备注」拆成逐条硬性约束（tools.ts 与契约共用唯一实现）。 */
+export declare function constraintsFrom(description?: string, styleNotes?: string): ContractConstraint[];
 export declare function contractFile(templateId: string): string;
 /** 契约内容指纹（不含 parsedAt）：模板规则/模式变化时用于让旧门证据失效。 */
 export declare function contractContentHash(contract: TemplateContract): string;

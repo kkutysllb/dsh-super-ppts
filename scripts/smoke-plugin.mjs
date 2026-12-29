@@ -29,7 +29,7 @@ const RUNTIME_NODE_MODULES = process.env.DSH_RUNTIME_NODE_MODULES
   ?? '/Users/libing/Library/Application Support/KCoder/kcoder-runtime/node_modules'
 
 let failures = 0
-const REAL_HOME = process.env.HOME // host/client 测试会重定向 HOME；python 用户站点（pip --user）依赖真实 HOME
+const REAL_HOME = process.env.HOME ?? process.env.USERPROFILE // host/client 测试会重定向 HOME；python 用户站点（pip --user）依赖真实 HOME（Windows 是 USERPROFILE）
 function check(name, condition, detail = '') {
   const mark = condition ? 'PASS' : 'FAIL'
   console.log(`\x1b[${condition ? 32 : 31}m${mark}\x1b[0m  ${name}${detail ? ' — ' + detail : ''}`)
@@ -40,6 +40,8 @@ function check(name, condition, detail = '') {
 
 const fakeHome = mkdtempSync(join(tmpdir(), 'ppts-smoke-'))
 process.env.HOME = fakeHome
+// Windows 上 os.homedir() 读 USERPROFILE 而非 HOME：不改写它，存储层会直接读写真实 ~/.dsh/super-ppts
+if (process.platform === 'win32') process.env.USERPROFILE = fakeHome
 // 关键隔离：本机 shell 可能带着全局 QILIN_HOME/DSH_HOME（如 KCoder 桌面端
 // ~/.kcoder）。存储根跟随宿主 home，不先删掉它们冒烟就会读写真实用户数据
 // （教训：2026-09-16）。
@@ -1225,8 +1227,8 @@ const enDict = () => (dictCalls.find((d) => d.ns === 'superPpts') || {}).dicts?.
   const nonOptional = dshPeers.filter((k) => meta[k]?.optional !== true)
   check('契约层：dsh peer 全部 optional（防 pnpm 自动安装整棵引擎树）', dshPeers.length > 0 && nonOptional.length === 0,
     nonOptional.join(','))
-  check('契约层：版本号 2.3.2（模板 2.0 + 用户模板包审校/Copy to custom + playwright；内置卡真实封面缩略图修复）', manifest.version === '2.3.2', String(manifest.version))
-  check('契约层：engines.dsh 锁定 DSH 0.3 线（^0.3.0-rc.2）', manifest.engines && manifest.engines.dsh === '^0.3.0-rc.2', JSON.stringify(manifest.engines))
+  check('契约层：版本号 2.3.3（DSH 0.4.0-rc.1 兼容：engines.dsh 放宽为 0.3/0.4 双线）', manifest.version === '2.3.3', String(manifest.version))
+  check('契约层：engines.dsh 覆盖 DSH 0.3 与 0.4 双线（^0.3.0-rc.2 || ^0.4.0-rc.1）', manifest.engines && manifest.engines.dsh === '^0.3.0-rc.2 || ^0.4.0-rc.1', JSON.stringify(manifest.engines))
 }
 
 // 工具 schema 合规：优先用运行时 dsh-tools 的真校验器（assertSupportedJsonSchema
@@ -1234,9 +1236,18 @@ const enDict = () => (dictCalls.find((d) => d.ns === 'superPpts') || {}).dicts?.
 // 运行时不在时退回手写静态遍历。
 {
   const { pptsCheckTool, pptsContractTool, pptsJobTool, pptsRenderTool, pptsTemplatesTool, pptsTaskTool } = await import('../lib/tools.js')
-  const tools = [pptsCheckTool, pptsRenderTool, pptsTemplatesTool, pptsContractTool, pptsJobTool, pptsTaskTool]
+const { pptsQcTool } = await import('../lib/qc-tool.js')
+const { pptsThemeTool, pptsIconsTool } = await import('../lib/tools-extra.js')
+  const { pptsSpeakerNotesTool } = await import('../lib/speaker-notes.js')
+  const tools = [pptsCheckTool, pptsRenderTool, pptsTemplatesTool, pptsContractTool, pptsJobTool, pptsTaskTool, pptsQcTool, pptsSpeakerNotesTool, pptsThemeTool, pptsIconsTool]
+  check('ppts_theme / ppts_icons 工具已注册（主题生成 + 内置 SVG 图标）', pptsThemeTool.name === 'ppts_theme' && pptsIconsTool.name === 'ppts_icons')
   check('ppts_contract 工具已注册（模板排版契约）', pptsContractTool.name === 'ppts_contract')
   check('ppts_job 工具已注册（流水线工单桥）', pptsJobTool.name === 'ppts_job')
+  check('ppts_qc 工具已注册（机器质检三道门）', pptsQcTool.name === 'ppts_qc')
+  check('ppts_speaker_notes 工具已注册（写入演讲备注）', pptsSpeakerNotesTool.name === 'ppts_speaker_notes')
+  check('全部工具声明 host=independent（DSH 0.4 多执行主机语义）', tools.every(tool => tool.host === 'independent'))
+  check('工具描述均 ≤ 450 字', tools.every(tool => tool.description.length <= 450),
+    tools.map(tool => tool.name + '=' + tool.description.length).join(' '))
   let validator = null
   try {
     const dshTools = await import(RUNTIME_NODE_MODULES + '/@deepseek-ai/dsh-tools/lib/index.js')
@@ -1387,6 +1398,12 @@ const enDict = () => (dictCalls.find((d) => d.ns === 'superPpts') || {}).dicts?.
     check('能力通告含任务状态桥说明（ppts_task + 大纲确认）',
       typeof sections[0].text === 'string' && sections[0].text.includes('ppts_task') && sections[0].text.includes('大纲'),
       String(sections[0].text ?? '').slice(0, 80))
+    check('能力通告 ≤ 1300 字且点名全部工具/11 形态/模板三路/levels[]',
+      typeof sections[0].text === 'string' && sections[0].text.length <= 1300
+        && ['ppts_render', 'ppts_qc', 'ppts_speaker_notes', 'ppts_theme', 'ppts_icons', '11 种形态', 'levels[]', 'builtin', 'custom', 'FreeStyle'].every(key => sections[0].text.includes(key))
+        && !sections[0].text.includes('levelRules')
+        && !sections[0].text.includes('模板任务在生成前必须先用 ppts_contract'),
+      'len=' + String(sections[0].text?.length))
     check('插件树注册任务素材路由', routes.has('/super-ppts/tasks/upload'))
     check('工具 schema 通告 wire 已建立', wires.length === 1)
     check('设置页路由已注册（api + upload）', routes.has('/super-ppts/api') && routes.has('/super-ppts/upload'))
@@ -1396,7 +1413,7 @@ const enDict = () => (dictCalls.find((d) => d.ns === 'superPpts') || {}).dicts?.
     const message = String(error.message || error)
     // 本机没有 dsh 运行时（kcoder-runtime 路径不存在）时这是环境缺失，不是插件缺陷：
     // 与其它运行时校验一样 SKIP，有运行时的环境仍会真跑 apply。
-    if (message.includes('Cannot find module') && message.includes('@deepseek-ai/')) {
+    if (message.replace(/\\/g, '/').includes('Cannot find module') && message.replace(/\\/g, '/').includes('@deepseek-ai/')) {
       console.log('SKIP  插件树加载（运行时 dsh 不可用）：' + message.slice(0, 160))
     } else {
       check('插件树加载：apply() 全量通过（真 cordis + 真 ToolRuntime）', false, message.slice(0, 300))
@@ -1448,7 +1465,7 @@ const enDict = () => (dictCalls.find((d) => d.ns === 'superPpts') || {}).dicts?.
     'const m = await import(' + JSON.stringify('file://' + join(packageRoot, 'lib/templates.js')) + ');\n' +
     'const r = m.loadRegistry();\n' +
     'console.log(JSON.stringify({ migrated: existsSync(m.REGISTRY_FILE), count: r.templates.length, file: r.templates[0] && r.templates[0].file }))',
-  ], { env: { ...process.env, HOME: legacyHome, DSH_HOME: alt2 }, encoding: 'utf8' })
+  ], { env: { ...process.env, HOME: legacyHome, DSH_HOME: alt2, ...(process.platform === 'win32' ? { USERPROFILE: legacyHome } : {}) }, encoding: 'utf8' })
   let legacyResult = {}
   try { legacyResult = JSON.parse(child2.trim()) } catch { /* 解析失败落 check */ }
   check('旧存储根迁移（$DSH_HOME 读取时搬移 legacy 数据）', legacyResult.migrated === true && legacyResult.count === 1, String(child2.trim()).slice(0, 200))

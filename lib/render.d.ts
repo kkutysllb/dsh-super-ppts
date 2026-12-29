@@ -6,7 +6,9 @@ export interface RenderDeckOutcome {
     ok: boolean;
     pdfPath?: string;
     pngPaths?: string[];
+    outDir?: string;
     error?: string;
+    log?: string;
 }
 export interface ScreenshotOutcome {
     ok: boolean;

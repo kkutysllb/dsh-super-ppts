@@ -47,6 +47,14 @@ export interface BuiltinTemplate {
     pack?: BuiltinPack;
     /** 真缩略图路由路径（thumbs/framework-cover.jpg；缺失时不出现，client 回落 thumbSvg）。 */
     thumb?: string;
+    /** 显式筛选字段：行业维度（来自 index meta.industries；旧包由 tags 按风格词表回落推导）。 */
+    industries?: string[];
+    /** 显式筛选字段：风格维度（来自 index meta.styles；旧包由 tags 按风格词表回落推导）。 */
+    styles?: string[];
+    /** 显式筛选字段：强调色色相桶 blue/red/green/orange/purple/neutral（来自 meta.colorBucket；旧包按 accent 计算）。 */
+    colorBucket?: string;
+    /** 显式筛选字段：明暗 light/dark（来自 meta.tone；旧包按 dark_mode 推导）。 */
+    tone?: string;
 }
 /** 单个版式的投影（供 Agent 选版式与面板出缩略图）。 */
 export interface BuiltinPackLayout {
@@ -87,8 +95,17 @@ export interface BuiltinPack {
     variantOf?: string;
     /** 变体类型：color（颜色变体）/ industry（行业变体）。 */
     variantKind?: string;
+    /** 显式筛选字段（index meta 优先；缺失由 tags/accent/dark_mode 回落推导）。 */
+    industries?: string[];
+    styles?: string[];
+    colorBucket?: string;
+    tone?: string;
 }
 export declare const BUILTIN_TEMPLATES: readonly BuiltinTemplate[];
+/** tag 是否风格词（命中词表即风格，否则归行业；与客户端旧逻辑一致）。 */
+export declare function isStyleTag(tag: string): boolean;
+/** accent 色相 → 桶（blue/red/green/orange/purple/neutral）。 */
+export declare function accentColorBucket(accent: string): string;
 /** 槽位 schema 投影（context.json content_slots 条目 / header.slots 条目共用；userpacks 复用）。 */
 export declare function slotSchemaOf(raw: unknown): BuiltinPackSlotSchema;
 /** 框架页槽位 schema：content_slots[] 按 page_role 分组（内置包与用户包共用）。 */

@@ -3,6 +3,8 @@
 这些原则定义本技能期望的设计判断力。它们是决策框架，不是逐条执行的清单——
 冲突时以「受众能否更好地理解、感受、决策」为准绳。
 
+> 规则化落地：叙事/大纲见 [storyline-and-outline.md](storyline-and-outline.md)，图表见 [data-and-charts.md](data-and-charts.md)，中文排版见 [pptx-cjk-typography.md](pptx-cjk-typography.md)，无障碍/投影见 [accessibility-and-legibility.md](accessibility-and-legibility.md)，配色主题见 [color-and-theme.md](color-and-theme.md)。
+
 ## 设计师心态
 
 - 从受众出发：他们必须理解什么、感受什么、决策什么？
@@ -35,6 +37,7 @@
 - 用整页截图冒充可编辑内容；
 - 指标造假精度（如给估算值标小数点后两位）；
 - 把通用 hero/problem/features/CTA 套在科研、学术、临床素材上。
+- 更多「症状→根因→最小修法→预防门」见 [rework-casebook.md](rework-casebook.md)。
 
 ## 提案规则
 
@@ -48,6 +51,7 @@
 ## 量化护栏（预检默认值，不替代判断）
 
 - 正文投影场景常规不低于 14pt；11pt 是图注/密集参考材料的下限，不是目标值。
+- 宿主机检的 8pt 下限只是兜底，不是设计目标；投影场景的字号/对比/密度见 [accessibility-and-legibility.md](accessibility-and-legibility.md)（正文目标 ≥7:1，绝对下限 4.5:1）。
 - 每页一个主要结论；独立形状超过 ~50 个时，除非密度是有意图的且结果仍可读，
   否则视为超载。
 - 字号层级通常 3-4 级足够；层级不需要时不要为装饰制造尺度变化。
@@ -63,6 +67,7 @@
 
 渲染 PNG 检查项：对比度、字体回退（含 CJK）、阅读顺序、图注清晰度、
 投影可读性、图表脱离颜色是否仍可解读。
+条款级对照（WCAG 2.2）、alt text、色盲安全、投影距离-字号表与验收清单见 [accessibility-and-legibility.md](accessibility-and-legibility.md)；PPTX 的 a:ea 字体落地见 [pptx-cjk-typography.md](pptx-cjk-typography.md)。
 
 ## 重设计协议
 

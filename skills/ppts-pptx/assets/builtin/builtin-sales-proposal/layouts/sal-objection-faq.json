@@ -1,0 +1,55 @@
+{
+  "schema": "ppts-layout/1.0",
+  "variant_id": "sal-objection-faq",
+  "density": "medium",
+  "header": true,
+  "fixed_base": "chrome",
+  "id": "sal-objection-faq",
+  "family": "bullets",
+  "title": "异议处理（顾虑 + 回应）",
+  "goals": [
+    "faq",
+    "objection",
+    "异议",
+    "问答",
+    "顾虑"
+  ],
+  "slots": {
+    "items": {
+      "type": "array",
+      "min": 3,
+      "max": 4,
+      "required": true,
+      "item": {
+        "heading": {
+          "type": "string",
+          "max_chars": 14,
+          "required": true
+        },
+        "body": {
+          "type": "string",
+          "max_chars": 30,
+          "required": true
+        }
+      }
+    }
+  },
+  "atoms": [
+    {
+      "id": "faq",
+      "macro": "bullet",
+      "bind": "slots.items",
+      "grid": {
+        "box": [
+          0.8,
+          2.3,
+          11.73,
+          3.9
+        ],
+        "cols": 1,
+        "gap": 0.18,
+        "max_row": 0.85
+      }
+    }
+  ]
+}

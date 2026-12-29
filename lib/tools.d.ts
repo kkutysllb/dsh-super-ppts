@@ -5,10 +5,14 @@ import { type UserPackSummary } from './userpacks.js';
 import { type QcRunDeps } from './qc.js';
 import { type TemplateContract } from './contracts.js';
 import { type TaskRecord, type OutlinePage, type TaskHistoryInsights, type TaskStatus } from './tasks.js';
+import { renderPptxDeck } from './render.js';
+import { type ErrorCode } from './tool-utils.js';
 export { packageRoot };
+export type { DshToolDefinition } from './tool-utils.js';
 export { findPython } from './python.js';
 export interface PptsCheckResult {
     ok: boolean;
+    code?: ErrorCode;
     message: string;
     report?: string;
 }
@@ -22,36 +26,41 @@ export interface PptsRenderParams {
 }
 export interface PptsRenderResult {
     ok: boolean;
+    code?: ErrorCode;
     message: string;
+    outDir?: string;
+    pdfPath?: string;
+    pngPaths?: string[];
+    pageCount?: number;
     output?: string;
 }
-/** 渲染验收：PPTX → PDF → PNG，供视觉复核与返工。 */
-export declare function runRender(params: PptsRenderParams): Promise<PptsRenderResult>;
-/** dsh tools registry 接受的最小定义形态（见 @deepseek-ai/dsh-tools register()）。 */
-export interface DshToolDefinition {
-    name: string;
-    description: string;
-    parameters: Record<string, unknown>;
-    output: {
-        schema: Record<string, unknown>;
-        render: (args: unknown, value: unknown) => Array<{
-            type: string;
-            text: string;
-        }>;
-    };
-    timeoutMs?: number;
-    execute: (args: any) => Promise<unknown>;
+export interface PptsRenderDeps {
+    /** 注入渲染器（测试用）；缺省 render.ts 的 renderPptxDeck。 */
+    renderDeck?: typeof renderPptxDeck;
 }
-export declare const pptsCheckTool: DshToolDefinition;
-export declare const pptsRenderTool: DshToolDefinition;
+/** 渲染验收：PPTX → PDF → PNG，供视觉复核与返工。 */
+export declare function runRender(params: PptsRenderParams, deps?: PptsRenderDeps): Promise<PptsRenderResult>;
 export interface PptsTemplatesParams {
-    /** list=全部模板+偏好（默认）；detail=单条模板全量；history=生成画像（任务库聚合）。 */
-    action?: 'list' | 'detail' | 'history';
+    /** list=全部模板+偏好（默认）；detail=单条模板全量；history=生成画像；recommend=按场景/行业/受众/基调推荐候选。 */
+    action?: 'list' | 'detail' | 'history' | 'recommend';
     /** action=detail 时必填：模板 id 或名称（名称精确匹配，不区分大小写）。 */
     id?: string;
+    /** recommend：使用场景（如 季度汇报/融资路演/教学培训/技术分享/产品发布）。 */
+    scenario?: string;
+    /** recommend：行业或领域（如 医疗/政务/制造/教育/电商/金融/能源）。 */
+    industry?: string;
+    /** recommend：受众（如 高管/客户/学生/投资人/同行工程师）。 */
+    audience?: string;
+    /** recommend：风格基调（如 克制/活力/庄重/极简/深色）。 */
+    tone?: string;
+    /** recommend：偏好深色（true）或浅色（false）主题。 */
+    dark?: boolean;
+    /** recommend：返回条数（1–5，缺省 3；超界夹紧）。 */
+    limit?: number;
 }
 interface TemplateToolEntry {
     id: string;
+    source: 'user';
     name: string;
     description: string;
     /** .pptx 绝对路径（模板化生成直接用作基底）。 */
@@ -59,52 +68,72 @@ interface TemplateToolEntry {
     sizeMb: number;
     uploadedAt: string;
     isDefault: boolean;
-    /** 逐条硬性约束（模板描述 + 全局风格备注分句）；空数组 = 未声明任何约束。 */
+    /** 该模板自身描述拆出的硬性约束（全局风格备注约束不重复放进每个条目，见 globalConstraints）。 */
     constraints: string[];
     /** 模板排版契约状态；none = 尚未解析。 */
     contract: {
         status: TemplateContract['status'] | 'none';
-        path: string | null;
-        hash: string | null;
+        path?: string;
+        hash?: string;
     };
+}
+export interface TemplateRecommendation {
+    id: string;
+    name: string;
+    source: 'builtin' | 'user' | 'user-pack';
+    scenario?: string;
+    tags: string[];
+    accent?: string;
+    darkMode: boolean;
+    ratio?: string;
+    score: number;
+    reasons: string[];
+    path?: string;
+    thumb?: string;
+    layoutCount?: number;
+    isDefault?: boolean;
 }
 /** 按 id 或名称查用户模板（大小写不敏感；供 detail / ppts_contract 共用）。 */
 export declare function findUserTemplate(key: string): TemplateRecord | null;
 /**
- * 内置模板的工具面投影：元数据 + pack（模板包目录 / layouts（含 thumb 路由） /
- * framework 槽位 schema / samples / narratives / engineMin）。path 指向包内
- * base.pptx（仅信息展示——内置包不走「以模板为基底」路径，走 vi_build outline 生成）。
+ * 内置模板的列表精简投影（选型必需字段）：去 thumbSvg、去 pack 细节（layouts/
+ * frameworkSlots 等留给 detail），保留 id/name/description/scenario/tags/ratio/
+ * accent/darkMode/variantOf/source/path/layoutCount 等。
+ */
+export declare function leanBuiltinEntry(template: BuiltinTemplate): Record<string, unknown>;
+/**
+ * 内置模板的工具面全量投影（detail 用）：元数据 + pack（layouts（含 thumb 路由）/
+ * framework 槽位 schema / samples / narratives / engineMin）。path 指向包内 base.pptx。
  */
 export declare function builtinToolEntry(template: BuiltinTemplate): Record<string, unknown>;
-/** 模板库查询：list 返回全部模板 + 生成偏好 + 内置模板；detail 按 id/名称取单条；history 返回生成画像。 */
-export declare function runTemplates(params?: PptsTemplatesParams): {
-    ok: true;
+export interface PptsTemplatesResult {
+    ok: boolean;
+    code?: ErrorCode;
     message: string;
     count?: number;
-    defaultTemplate?: TemplateToolEntry | null;
+    defaultTemplate?: TemplateToolEntry;
     prefs?: PptsPrefs;
+    globalConstraints?: string[];
     templates?: TemplateToolEntry[];
-    builtinTemplates?: readonly BuiltinTemplate[];
+    builtinTemplates?: Record<string, unknown>[];
     userPacks?: UserPackSummary[];
     template?: TemplateToolEntry | Record<string, unknown>;
     pack?: unknown;
     userPack?: UserPackSummary;
-    path?: string | null;
+    path?: string;
     history?: TaskHistoryInsights;
+    recommendations?: TemplateRecommendation[];
+    gaps?: string[];
     hint?: string;
-} | {
-    ok: false;
-    message: string;
-};
-export declare const pptsTemplatesTool: DshToolDefinition;
+}
+/** 模板库查询：list/detail/history/recommend。 */
+export declare function runTemplates(params?: PptsTemplatesParams): PptsTemplatesResult;
 export interface PptsContractParams {
     /** get=读取（无缓存时物化）；ensure=强制物化；status=只看状态。 */
     action?: 'get' | 'ensure' | 'status';
     /** 模板 id 或名称（精确，不区分大小写）。 */
     id: string;
 }
-/** 模板契约的 agent 侧读取面：生成前拿结构化层级规则，而不是只看模板名。 */
-export declare const pptsContractTool: DshToolDefinition;
 export interface PptsTaskParams {
     action: 'stage' | 'outline' | 'artifact' | 'material' | 'needs-input' | 'fail' | 'done' | 'get';
     /** 任务 id（由工作台创建任务时写入 Brief 的「任务 ID」）。 */
@@ -131,6 +160,7 @@ export interface PptsTaskParams {
 }
 export interface PptsTaskResult {
     ok: boolean;
+    code?: string;
     message: string;
     taskId?: string;
     status?: TaskStatus;
@@ -140,9 +170,7 @@ export interface PptsTaskResult {
     /** action=material：被更新的素材 id 与其新状态（回执，便于 Agent 核对）。 */
     materialId?: string;
     materialStatus?: 'ready' | 'error';
-    /** done 门失败时的稳定错误码。 */
-    code?: string;
-    /** done 门失败时的结构化阻断项（page/shape/role/check/expected/actual）。 */
+    /** done 门失败时的稳定错误码（contract-missing / no-artifact / invalid-artifact / qc-error / qc-blocked）或统一失败码。 */
     blockers?: unknown[];
     /** 本次门生成的报告路径。 */
     reports?: string[];
@@ -182,10 +210,14 @@ export interface PptsJobParams {
     reason?: string;
     kind?: 'pptx' | 'pdf' | 'html' | 'png' | 'report' | 'script';
     path?: string;
-    /** plan：逐页规划 {title,purpose?,bullets[],pageType?}[]。 */
+    /** plan：逐页规划 {title,purpose?,bullets[],pageType?}[]（模板包可带 page_role/layout/slots）。 */
     pages?: Record<string, unknown>[];
     /** plan：视觉方向。 */
     visualDirection?: string;
 }
-export declare const pptsJobTool: DshToolDefinition;
-export declare const pptsTaskTool: DshToolDefinition;
+export declare const pptsCheckTool: import("./tool-utils.js").DshToolDefinition;
+export declare const pptsRenderTool: import("./tool-utils.js").DshToolDefinition;
+export declare const pptsTemplatesTool: import("./tool-utils.js").DshToolDefinition;
+export declare const pptsContractTool: import("./tool-utils.js").DshToolDefinition;
+export declare const pptsJobTool: import("./tool-utils.js").DshToolDefinition;
+export declare const pptsTaskTool: import("./tool-utils.js").DshToolDefinition;

@@ -1,0 +1,121 @@
+{
+  "id": "builtin-consulting-finance",
+  "name": "咨询解决方案 · 金融行业",
+  "description": "议题树、结论金字塔与实施路线图，适合咨询方案与解决方案报告。（金融行业）",
+  "scenario": "金融 · 咨询方案 / 解决方案报告",
+  "tags": [
+    "商务",
+    "咨询",
+    "解决方案",
+    "金融"
+  ],
+  "accent": "#D4A24E",
+  "dark_mode": true,
+  "framework_roles": [
+    "cover",
+    "section",
+    "closing"
+  ],
+  "layouts": [
+    "agenda-2col",
+    "agenda-rows",
+    "bullets-1col",
+    "bullets-2col",
+    "cards-3",
+    "cards-4",
+    "chart-takeaway",
+    "cns-issue-tree",
+    "cns-pyramid-4",
+    "cns-roadmap-gantt",
+    "cns-value-bridge",
+    "code-block",
+    "compare-2",
+    "funnel-4",
+    "gantt-h",
+    "image-right",
+    "kpi-hero-2",
+    "kpi-row-3",
+    "matrix-2x2",
+    "persona-1",
+    "process-h-4",
+    "process-h-5",
+    "pyramid-4",
+    "quote-center",
+    "quote-wall-6",
+    "statement-center",
+    "swot-2x2",
+    "table-4x3",
+    "team-3",
+    "timeline-h"
+  ],
+  "families": [
+    "agenda",
+    "bullets",
+    "cards",
+    "chart",
+    "code",
+    "compare",
+    "funnel",
+    "image-text",
+    "matrix",
+    "metrics",
+    "persona",
+    "process",
+    "pyramid",
+    "quote",
+    "statement",
+    "table",
+    "team",
+    "timeline"
+  ],
+  "narratives": {
+    "consulting-proposal": {
+      "title": "咨询解决方案报告",
+      "pages": [
+        "cover",
+        "agenda",
+        "statement",
+        "matrix",
+        "process",
+        "timeline",
+        "metrics",
+        "compare",
+        "table",
+        "closing"
+      ]
+    },
+    "issue-review": {
+      "title": "议题诊断报告",
+      "pages": [
+        "cover",
+        "agenda",
+        "metrics",
+        "matrix",
+        "process",
+        "cards",
+        "statement",
+        "closing"
+      ]
+    }
+  },
+  "sample_pages": 33,
+  "engine": {
+    "version": "1.0.0b11",
+    "min": "1.0.0b11"
+  },
+  "industries": [
+    "金融",
+    "咨询",
+    "企业服务",
+    "战略"
+  ],
+  "styles": [
+    "商务",
+    "专业",
+    "克制"
+  ],
+  "colorBucket": "orange",
+  "tone": "dark",
+  "variantOf": "builtin-consulting",
+  "variantKind": "industry"
+}

@@ -50,6 +50,8 @@ Per-version changes (added / changed / fixed / removed) live under
 
 ## QiLin（麒麟）双通道适配（v1.4.2 起）
 
+> 历史兼容说明：QiLin 通道与 manifest 保留，但 2.3.x 只在 DSH 0.3 / 0.4 上做回归，QiLin 引擎未再验证；当前宿主以 DSH 0.4.0-rc.1 为准。
+
 manifest 同时声明 `qilin` 与 `dsh` 两个通道的 `bundle.patch` / `client`：
 QiLin（dsh 0.1.6-alpha.2 合并后）的插件管理器只认原生键
 `qilin.bundle.patch`（缺失会报「没有声明组合包」），DSH 宿主仍读
@@ -83,17 +85,18 @@ qilin plugin --profile qilin add github:kkutysllb/dsh-super-ppts
   插件运行期导入由 profile 安装图经进程内 generation 解析；引擎包按
   框架契约声明于 peerDependencies（`peerDependenciesMeta.optional`，
   由宿主安装副本统一解析、包管理器不自动拉取）。
-- **v2.2.0 兼容目标**：仅承诺 DSH 0.3.0-rc.2+ 的 0.3 线；QiLin 通道与 manifest 仍保留，
-  但 `engines.dsh` 收紧后旧 QiLin 引擎可能拒绝加载，本轮未做 QiLin 回归验证。
+- **兼容目标（v2.3.3 起）**：承诺 DSH 0.3.0-rc.2+ 的 0.3 线与 0.4.0-rc.1+ 的 0.4 线；QiLin 通道与 manifest 仍保留，
+  但 `engines.dsh` 显式声明后旧 QiLin 引擎可能拒绝加载，本轮未做 QiLin 回归验证。
 
 ## 宿主兼容与契约声明（v2.2.0 起）
 
-- **目标宿主**：**DSH 0.3.0-rc.2 及以上 0.3 线**（`0.3.x`）。`package.json` 显式声明
-  `engines.dsh = "^0.3.0-rc.2"`（DSH 0.2.1-alpha.3+ 的兼容门以 `engines.dsh` 为唯一判定），
-  `peerDependencies` 中五条 DSH 包范围同步收紧为 `>=0.3.0-rc.2 <0.4.0`。
+- **目标宿主**：**DSH 0.3.0-rc.2 及以上 0.3 线**（`0.3.x`）与 **0.4.0-rc.1 及以上 0.4 线**（`0.4.x`）。`package.json` 显式声明
+  `engines.dsh = "^0.3.0-rc.2 || ^0.4.0-rc.1"`（DSH 0.2.1-alpha.3+ 的兼容门以 `engines.dsh` 为唯一判定；
+  semver 里 `^0.3.0-rc.2` 只覆盖 `<0.4.0`，0.4 的 rc 已越界，所以必须显式并列 0.4 线），
+  `peerDependencies` 中五条 DSH 包范围同步为 `>=0.3.0-rc.2 <0.5.0`（声明 `engines.dsh` 后仅作口径一致）。
   0.1.x / 0.2.x 不再在本插件的兼容承诺内；`qilin` 通道保留但本轮未在 QiLin 引擎上验证。
 - **WebServer 认证准入**：自 DSH 0.2.2-rc.2 起 `webServer.register` 的 `auth` 默认 `required`。
-  插件 7 条 `/super-ppts/*` 路由（api / upload / jobs upload / tasks upload / thumb / builtin-thumb）
+  插件 8 条 `/super-ppts/*` 路由（api / upload / jobs artifact-upload / jobs material-upload / tasks upload / templates thumb / builtin-thumb / user-packs thumb）
   全部显式声明 `auth: 'required'`，依赖 DSH 登录态的 Peer；插件原有 Host/Origin 信任围栏与
   每进程 UI token 作为纵深防御继续保留。没有匿名 HTTP 入口。
 - **Client bundle 模块元信息（0.2.2-rc.2+）**：`lib/client.js` 仍由
@@ -109,7 +112,7 @@ qilin plugin --profile qilin add github:kkutysllb/dsh-super-ppts
   （`retainedBy.mainView` / `uiWorkspace.openSession` / `sessions.using` / `conversation.input`）。
 - **测试**：`tests/dsh03-compat.test.mjs` 断言 manifest 与路由 auth；`tests/dsh03-auth-integration.test.mjs`
   在装有 DSH 0.3 Desktop 的机器上经 Electron runtime 加载真实 `@deepseek-ai/dsh-host-webserver`，
-  验证 7 条路由在无 Peer 时都被真实准入判为 `deny 503`（无桌面运行时自动 skip）；
+   验证 8 条路由在无 Peer 时都被真实准入判为 `deny 503`（无桌面运行时自动 skip）；
   `tests/client-browser.test.mjs` 在真实 Chrome+React 中验证 meta 样式文本与宿主样式复用。
 - **PPTX 编译链的 python 依赖**（pptx-designer）由 `--ensure-deps`
   现场安装（pip --user，PEP 668 时落 venv），与插件包的 profile
@@ -120,21 +123,24 @@ qilin plugin --profile qilin add github:kkutysllb/dsh-super-ppts
 ### 1. 可编辑 PPTX / Editable PPTX（skills/ppts-pptx）
 
 引擎为 PyPI 公共库 `pptx-designer`。设计导演七步工作流：Brief 契约 →
-视觉预检 → 页面规划 → 视觉方向锁定 → 生成路径（Build Mode / FreeStyle /
-VI Build 企业模板）→ 构建检视循环 → 用户确认。交付前过**结构机检 + 渲染
-验收**双重门（validate_pptx.py 容器/引用闭包/内容 QA；PPTX → PDF → PNG
-逐页视觉复核），交付级任务不得跳过；交付包含 `.pptx` + `.pdf` 成对产物。
+视觉预检 → 页面规划（叙事框架与场景页序见 references/storyline-and-outline.md）→
+视觉方向锁定 → 生成路径（Build Mode / FreeStyle / VI Build 企业模板 / 模板包 2.0）→
+构建检视循环 → 用户确认。交付前过**三层验收**：机检三道（`validate_pptx.py` 结构 /
+`check_typography.py` 排版 / `check_template_conformance.py` 模板一致性，可经 `ppts_qc`
+一次跑完）→ 渲染视觉门（PPTX → PDF → PNG 逐页复核，`ppts_render` 返回 pdf/png 路径）→
+缺陷门；交付级任务不得跳过；交付包含 `.pptx` + `.pdf` 成对产物。
 
 Engine: the public `pptx-designer` Python library. A seven-step
-design-director workflow with a dual gate before delivery — structural
-validation (container/closure/content QA) plus page-by-page render review.
+design-director workflow with a three-layer gate before delivery — machine
+checks (structure / typography / template conformance), page-by-page render review,
+and a defect gate.
 Deliverables pair the `.pptx` with a `.pdf` copy. Three modes: Build Mode
 (element-level control), FreeStyle (fast path), and VI Build (enterprise
 template compliance).
 
 ### 2. HTML 在线演示 / HTML presentations（skills/ppts-html）
 
-单文件自包含 HTML，浏览器直接打开即交付。8 种形态 / 8 forms:
+单文件自包含 HTML，浏览器直接打开即交付。11 种形态 / 11 forms:
 
 | 形态 Form | 目录 | 适用 |
 |---|---|---|
@@ -146,6 +152,14 @@ template compliance).
 | 手写笔记 Scholar notes | `skills/ppts-html/forms/scholar-notes` | 手写本风格学习笔记 |
 | 电影化分镜 Video shots | `skills/ppts-html/forms/video-shots` | 成片级分镜演示（双角色立绘体系） |
 | 手机系统 UI Phone UI | `skills/ppts-html/forms/phone-ui` | 把产品做成「真手机录屏」演示 |
+| 滚动叙事长页 Scroll story | `skills/ppts-html/forms/scroll-story` | 阅读型深度内容（年报/复盘/长文），sticky 章节 + 滚动驱动 |
+| 数据看板 Data dashboard | `skills/ppts-html/forms/data-dashboard` | KPI 同屏态势、手写 SVG 图表、筛选切换 |
+| 课堂互动答题 Interactive quiz | `skills/ppts-html/forms/interactive-quiz` | 作答状态机、即时反馈与计分、键盘操作 |
+
+交付红线：零外链（仅 Google Fonts 渐进增强）、图形用 CSS/SVG、图标一律内联 SVG。
+含 CDN 的示例资产（card-theater / protocol-viz 部分 demo）标为「仅参考」，交付前须内联化或改用合规基座；
+`node skills/ppts-html/scripts/qc_html.js <页面.html>` 零依赖质检（外链 / emoji 图标 / 溢出重叠 / reduced-motion）。
+新形态以「内联 JSON 数据块 + 渲染器」组织内容，并实现 `window.__ppts` 导出协议（逐页截图 / 多页导出）。
 
 ### 3. 参考图重建 / Reference rebuild（skills/ppts-rebuild）
 
@@ -186,13 +200,19 @@ All demos below were generated by this plugin's skill lines (open the files unde
 |---|---|
 | `ppts_check` | 环境自检：Python ≥3.10 / pptx-designer（≥1.0.0b11 版本门）/ 渲染链（soffice + pdftoppm） |
 | `ppts_render` | PPTX → PDF → PNG 渲染验收（跨平台；Win COM 可选加速路径见脚本） |
-| `ppts_templates` | 查询用户模板库与生成偏好（`list` 全量 / `detail` 按名称取单条，内置模板返回 pack：layouts + thumb + frameworkSlots + samples / `history` 生成画像） |
-| `ppts_contract` | 读取/物化用户模板排版契约（levelRules：role/字体/字号/行距/颜色）；`status=free` 表示用户已选择自由设计（不套模板层级规则） |
+| `ppts_templates` | 查询用户模板库与生成偏好（`list` 精简投影 / `detail` 按名称取单条，内置模板返回 pack：layouts + thumb + frameworkSlots + samples / `history` 生成画像 / `recommend` 按场景·行业·受众·明暗推荐内置包） |
+| `ppts_contract` | 读取/物化用户模板排版契约（仅未转换的上传模板；`levels[]`：role/字体/字号/行距/颜色）；`status=free` 表示用户已选择自由设计（不套模板层级规则） |
 | `ppts_job` | 流水线工单桥：`action=plan` 提交逐页规划+视觉方向（G1 前置）、认领/完成/失败/重试工单、登记产物、读取 Job 与 nextAction |
 | `ppts_task` | 历史任务状态桥（旧 task 兼容）：上报阶段、提交大纲、登记产物、请求补充、记录失败 |
+| `ppts_qc` | 一次跑完结构 / 排版 / 模板一致性三道机检，返回逐项 checks + blockers + 报告路径（`qc-blocked` 表示未通过） |
+| `ppts_speaker_notes` | 把逐页备注写入 PPTX（复用 add_speaker_notes.py），返回产物路径与写入页数 |
+| `ppts_theme` | 由品牌色 / 行业 / 情绪生成与 themes/*.tokens.json 同 schema 的主题 token，正文 ≥4.5、大字 ≥3 对比度自动校正 |
+| `ppts_icons` | 内置 Lucide 图标库检索（231 个，中英文别名），返回可直接内联的 SVG 字符串 |
 
 生成主体由技能编排（agent 直跑 Python / 写 HTML），host 侧零本地服务、
 零端口占用（仅插件自有设置页通道 `/super-ppts/*`，带信任围栏）。
+全部工具声明 `host: independent`，成功返回值经无损净化并与 output.schema 对齐（DSH 0.4 输出契约），
+失败统一 `{ok:false, code, message}`（bad-args / not-found / state-conflict / missing-dependency / qc-blocked …）。
 
 ### 流水线加固（v2.1）
 
@@ -220,19 +240,19 @@ skills/ppts-pptx/assets/
 │   ├── context.json               # 审校版 design_context（框架槽位 + atom_styles + 固定层 + 锁）
 │   ├── meta.json  thumbs/*.jpg  gate-report.json
 ├── builtin/index.json             # 面板与 ppts_templates 的索引（ppts-builtin/2.0）
-├── layouts/core/*.json            # 核心版式库：19 版式 / 14 family（slots 契约 + atoms 骨架）
-├── builtin/<id>/layouts/*.json    # 模板特色页：每包 3 个（共 48 个）+ samples.json（包内样例）
+├── layouts/core/*.json            # 核心版式库：26 版式 / 18 family（slots 契约 + atoms 骨架）
+├── builtin/<id>/layouts/*.json    # 模板特色页：每基包 3 个（共 63 个）+ samples.json（包内样例）
 └── layouts/samples.json           # 每版式上限样例（LLM few-shot + 质量门）
 ```
 
-- **薄层** `skills/ppts-pptx/ppts_vi/`：引擎兼容封装（`pptx-designer >= 1.0.0b11`）、版式展开器（11 种宏组件 → 原生原子）、预算（schema 级 + CJK 几何估算）、路由（goal→family 查表 + variant 轮换）、builder（框架页克隆原型 + 内容页原子构建计划 + StructuralQA）、模板包加载、变体派生（`variants.py`：2 颜色 + 7 行业，对比度自动校正）。
-- **160 套外观**：16 基模板 + 32 颜色变体（深浅反相 / 强调色旋转）+ 112 行业变体（金融/科技/教育/政务/医疗/消费/制造）；变体复用基包版式，只换主题 token，各带封面缩略图，版式缩略图路由回退基包。
-- **构建**：`python3 scripts/build-builtin-templates.py [--only <id>] [--variants|--variants-only] [--no-thumbs]`；基包 8 门、变体 light 门。
+- **薄层** `skills/ppts-pptx/ppts_vi/`：引擎兼容封装（`pptx-designer >= 1.0.0b11`）、版式展开器（21 种宏组件 → 原生原子）、预算（schema 级 + CJK 几何估算）、路由（goal→family 查表 + variant 轮换）、builder（框架页克隆原型 + 内容页原子构建计划 + StructuralQA）、模板包加载、变体派生（`variants.py`：3 颜色 + 7 行业，对比度自动校正）。
+- **231 套外观**：21 基模板 + 63 颜色变体（深浅反相 / 强调色旋转 / 柔和版）+ 147 行业变体（金融/科技/教育/政务/医疗/消费/制造）；变体复用基包版式，只换主题 token，各带封面缩略图，版式缩略图路由回退基包。2.3.3 新增 5 个基包：咨询/解决方案报告、年度报告、述职竞聘/年终总结、销售方案、作品集；新增 7 个核心版式（漏斗、金字塔、路线图/甘特、SWOT、人物卡、引用墙、代码块）。
+- **构建**：`<引擎解释器> scripts/build-builtin-templates.py [--only <id>] [--variants|--variants-only] [--no-thumbs] [--check-only] [--thumbs-only]`；基包 8 门、变体 light 门；**fail-closed**：门或缩略图失败的包不入 index 且退出码 1（`--no-thumbs` 只看门）；缩略图需 soffice + pdftoppm（Windows 会探测 `%LOCALAPPDATA%\LibreOffice` 与 WinGet Poppler）。
 - **CLI**：`vi_build.py --pack <包> --outline <json> --output <pptx> [--report <json>] [--lenient] [--check-only]`；strict 模式预检不过（Needs-Revision）不落盘并给逐页 fix 提示。
 - **构建质量门**（8 道，`scripts/build-builtin-templates.py`）：coverage / contrast（≥4.5，未取整判定）/ theme 槽位 / ids 一致 / 上限样例渲染 0 fatal 0 warning / 下限渲染 / 框架页 / 样例文字不泄漏。
 - **宿主管线**：内置包 Job 在 G1 批准后由宿主跑 `vi_build.py`（strict）→ 报告进 G2/G3 闸门；NEEDS_REVISION 自动派修复工单（≤3 轮）；PASS 后正常模式停在 G4 等视觉验收，**快速模式**（`Brief.fastMode`，面板开关）自动批准 G4→G5 交付。
-- **面板**：逐版式预览、四维筛选（行业×风格×颜色×场景）、深浅色/引擎版本徽标、快速模式开关、Job 详情报告区。
-- **兼容**：其余 12 个方向与未转换的用户上传模板仍走既有路径；Build Mode 自由构图继续作为特色页兜底。
+- **面板**：逐版式预览、四维筛选（行业×风格×颜色×场景，优先读包的 `industries/styles/colorBucket/tone` 字段，旧包回落词表）、深浅色/引擎版本徽标、快速模式开关、Job 详情报告区。
+- **兼容**：未转换的用户上传模板仍走 VI Build 契约路径（`ppts_contract`）；Build Mode 自由构图继续作为特色页兜底。
 
 ### 用户模板包（User Packs，v2.3.1）
 
@@ -245,7 +265,7 @@ skills/ppts-pptx/assets/
   - 追加 chrome 页码固定层参考页；生成 3 张框架页缩略图（soffice + pdftoppm，best-effort）。
 - **审校视图（Review UI）**：设置页「自定义模板包」→「审校」：名称/描述、10 个语义色色块+hex、对比度逐项 PASS/WARN（≥4.5）、heading/body/cjkFallback 字体、锁（`colors.background / typography / colors.accent`）、框架页缩略图与槽位（name / maxChars / required 可编辑，fontSize / 原文 placeholder 只读）、页眉槽位只读；「保存」→ `packs.patch`（只改 context.json/meta.json 与 atom_styles），「校验」→ `packs.verify`（真实框架页小样构建 + StructuralQA）。**改色/字体只影响新生成的内容页；框架页原型（base.pptx）保持不变**；typography 锁定后不再应用平台字体覆盖。
 - **同一管线**：用户模板包任务 = `brief.templateId=<user pack id>` + `brief.templateSource='custom'`。宿主 G1 后对 custom pack 跑同一 `vi_build.py`（G2/G3 闸门、NEEDS_REVISION 修复工单、快速模式自动批 G4/G5）；缺包时 G3 显式阻断为 environment。Agent 经 `ppts_templates`：`list` 含 `userPacks`，`detail` 按包 id/名称返回 `template(source=user, kind=custom-pack) + pack + path`。
-- **存储与 API**：`<QILIN_HOME|DSH_HOME>/super-ppts/user-packs/<id>/`；API `packs.list / get / copyBuiltin / fromTemplate / patch / verify / delete`（`/super-ppts/api/*`）；缩略图 `GET /super-ppts/user-packs/thumb/<id>/<name>.jpg`（auth=required + 白名单，插件路由 7→8）。
+- **存储与 API**：`<DSH_HOME>/super-ppts/user-packs/<id>/`；API `packs.list / get / copyBuiltin / fromTemplate / patch / verify / delete`（`/super-ppts/api/*`）；缩略图 `GET /super-ppts/user-packs/thumb/<id>/<name>.jpg`（auth=required + 白名单，插件路由共 8 条）。
 - **CLI**：`<引擎解释器> skills/ppts-pptx/scripts/user_pack.py copy|convert|review|patch|verify`（stdout 末行 JSON；退出码 0/2/1）。
 - **测试**：`tests/user-packs-host.test.mjs`（21）、`tests/python/test_user_pack.py`（5）、`tests/client-browser.test.mjs` +5 审校/Copy-to-custom 用例。
 
@@ -259,7 +279,7 @@ Web 设置页新增「演示文稿 / Presentations」菜单项：
 - **生成偏好**：默认交付形态（每次询问 / PPTX / HTML）、渲染验收策略
   （仅交付级 / 每轮 / 关闭）、输出目录、风格偏好备注——与模板库一起经
   `ppts_templates` 打包提供给 Agent，影响每次 PPT 制作。
-- **内置模板库**：16 个设计方向（经营/发布/技术/教学/路演/周报/营销/大屏/极简/学术/编辑/医疗/政务/电商/ESG/工程）。16 个方向已**全部升级为模板包 2.0**（高管经营汇报 / 工作周报 / 产品发布 / 学术答辩 / 技术架构分享 / 教学课件 / 融资路演 / 营销方案 / 深色数据大屏 / 极简主义 / 杂志编辑风 / 医疗健康 / 政务汇报 / 电商复盘 / ESG / 工程项目）：每个带 base.pptx 母版、审校 context.json、19 个核心版式 + 3 个模板特色页（共 48 个，如结论+三信号、三层架构框图、增长曲线、战报大数字、举措成效对照…）与 25 张逐版式缩略图；再由 `variants.py` 派生 9 个变体/方向（2 颜色变体 + 7 行业变体）= **160 套可用外观**（48 个颜色外观 + 112 个行业外观），变体继承基包特色页。agent 经 `ppts_templates` 取 pack 全量（layouts / frameworkSlots / samples）；面板可「预览版式」并四维筛选（行业×风格×颜色×场景）。
+- **内置模板库**：21 个设计方向（经营/发布/技术/教学/路演/周报/营销/大屏/极简/学术/编辑/医疗/政务/电商/ESG/工程 + 2.3.3 新增咨询报告/年度报告/述职竞聘/销售方案/作品集），**全部为模板包 2.0**：每个带 base.pptx 母版、审校 context.json、26 个核心版式 + 3 个模板特色页（如结论+三信号、三层架构框图、增长曲线、战报大数字、举措成效对照…）与 32 张逐版式缩略图；再由 `variants.py` 派生 10 个变体/方向（3 颜色变体 + 7 行业变体）= **231 套可用外观**（21 基包 + 63 个颜色外观 + 147 个行业外观），变体继承基包特色页。agent 经 `ppts_templates` 取 pack 全量（layouts / frameworkSlots / samples）或 `recommend` 推荐；面板可「预览版式」并四维筛选（行业×风格×颜色×场景）。
 - **转为模板包 / 审校**（v2.3.1）：每个上传模板行有「转为模板包」按钮（转换后进审校视图）；设置页另有「自定义模板包」分组（列表 / 从内置复制 / 审校 / 删除）。选择器把自定义模板包放在「我的模板」组里（徽标「自定义模板包」），选中即 `templateSource=custom`。
 - **对话调用**：上传命名后，直接说「按模板 <名称> 制作」，Agent 查询
   `ppts_templates` 拿模板路径与偏好，按 VI Build 模板化路径生成。
@@ -301,13 +321,14 @@ template store's trust fence and envelope conventions.
 ## 环境要求 / Requirements
 
 - **PPTX 线**：Python ≥ 3.10 + pip（`pptx-designer >= 1.0.0b11` 由编译桥自动安装 / 升级；模板 2.0 的 VI Build 子系统所需）；`--ensure-deps` 同时把可选 `playwright`（HTML 快照/帧捕获）装入专属 venv（失败仅 WARN）；
+- **Windows**：引擎 venv 解释器为 `~/.dsh/venvs/dsh-super-ppts/Scripts/python.exe`（POSIX 为 `bin/python`，宿主按平台解析）；子进程 Python 强制 UTF-8 输出，`ppts_*` 报告与契约里的中文不乱码；缩略图/渲染链会探测用户目录下的 LibreOffice 与 WinGet Poppler。
   G4 渲染证据需要 LibreOffice（soffice）+ poppler（pdftoppm），缺失会在 G4 显式阻断而不是静默放行——
   macOS `brew install --cask libreoffice poppler`。
   PPTX line: Python ≥ 3.10 with pip (`pptx-designer` auto-installed);
   G4 render evidence requires LibreOffice + poppler.
 - **HTML 线**：现代浏览器即可；G4 截图证据需要 Playwright CLI（`playwright screenshot`，优先 Chrome channel）或 macOS Chrome headless；
   也可用 `SUPER_PPTS_PLAYWRIGHT=/path/to/playwright` 指定可执行文件。`ppts_check` 的 playwright 探测同时看系统解释器与专属 venv；
-  装在 venv 时用 `~/.dsh/venvs/dsh-super-ppts/bin/python skills/ppts-pptx/scripts/html_capture.py`（未下载 chromium 时走系统 Chrome/Edge channel）。
+装在 venv 时用 `~/.dsh/venvs/dsh-super-ppts/bin/python skills/ppts-pptx/scripts/html_capture.py`（Windows 为 `~/.dsh/venvs/dsh-super-ppts/Scripts/python.exe`；未下载 chromium 时走系统 Chrome/Edge channel）。
   HTML line: any modern browser; G4 screenshot evidence needs Playwright CLI or macOS Chrome headless.
 - **浏览器测试（dev）**：`pnpm install` 后 `npm run test:unit` 会跑 Playwright + React 的 `tests/client-browser.test.mjs`（找不到 Playwright 模块时自动 skip；可用 `PLAYWRIGHT_MODULE` 指定 ESM 入口）。
 - 全平台可用（macOS / Linux / Windows）；平台差异由脚本内探测处理。
@@ -332,7 +353,7 @@ dsh-super-ppts/
     │   ├── assets/builtin/  # 模板包（base.pptx + context.json + thumbs + index.json）
     │   ├── assets/layouts/  # 核心版式库（19 版式 / 14 family）+ samples.json
     │   └── scripts/user_pack.py  # 用户模板包 CLI（copy/convert/review/patch/verify；数据落 <DSH_HOME>/super-ppts/user-packs/）
-    ├── ppts-html/        # HTML 交付线（入口 + forms/ 8 形态 + 导出脚本）
+├── ppts-html/        # HTML 交付线（入口 + forms/ 11 形态 + 导出/质检脚本）
     ├── ppts-rebuild/     # 参考图重建线（元素盘点 → 原生重建 → 逐元素对账）
     └── shared/           # 双线共享设计 token（含 CJK 排版红线）
 ```

@@ -1,0 +1,82 @@
+{
+  "schema": "ppts-layout/1.0",
+  "variant_id": "sal-pricing-tiers",
+  "density": "high",
+  "header": true,
+  "fixed_base": "chrome",
+  "id": "sal-pricing-tiers",
+  "family": "table",
+  "title": "三档报价（档位卡 + 推荐高亮）",
+  "goals": [
+    "pricing",
+    "tiers",
+    "定价",
+    "套餐",
+    "档位",
+    "价格",
+    "订阅"
+  ],
+  "slots": {
+    "tiers": {
+      "type": "array",
+      "min": 2,
+      "max": 4,
+      "required": true,
+      "desc": "报价档位",
+      "item": {
+        "name": {
+          "type": "string",
+          "max_chars": 8,
+          "required": true
+        },
+        "price": {
+          "type": "string",
+          "max_chars": 6,
+          "required": true
+        },
+        "unit": {
+          "type": "string",
+          "max_chars": 10,
+          "optional": true
+        },
+        "badge": {
+          "type": "string",
+          "max_chars": 4,
+          "optional": true
+        },
+        "highlight": {
+          "type": "boolean",
+          "optional": true
+        },
+        "features": {
+          "type": "array",
+          "min": 2,
+          "max": 4,
+          "required": true,
+          "item": {
+            "type": "string",
+            "max_chars": 10
+          }
+        }
+      }
+    }
+  },
+  "atoms": [
+    {
+      "id": "tiers",
+      "macro": "pricing_tiers",
+      "bind": "slots.tiers",
+      "grid": {
+        "box": [
+          0.8,
+          2.3,
+          11.73,
+          4.4
+        ],
+        "cols": "auto",
+        "gap": 0.3,
+        "min_cell_w": 2.4
+      }
+    }
+  ]
+}

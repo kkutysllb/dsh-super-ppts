@@ -1,0 +1,93 @@
+{
+  "id": "builtin-esg-calm",
+  "name": "可持续 ESG · 柔和版",
+  "description": "白底自然绿的清朗可信风，适合 ESG 报告与可持续发展披露。（柔和版）",
+  "scenario": "ESG 报告 / 可持续发展",
+  "tags": [
+    "绿色",
+    "披露",
+    "可信"
+  ],
+  "accent": "#297947",
+  "dark_mode": false,
+  "framework_roles": [
+    "cover",
+    "section",
+    "closing"
+  ],
+  "layouts": [
+    "agenda-2col",
+    "agenda-rows",
+    "bullets-1col",
+    "bullets-2col",
+    "cards-3",
+    "cards-4",
+    "chart-takeaway",
+    "code-block",
+    "compare-2",
+    "esg-action-list",
+    "esg-green-kpi",
+    "esg-pillar-matrix",
+    "funnel-4",
+    "gantt-h",
+    "image-right",
+    "kpi-hero-2",
+    "kpi-row-3",
+    "matrix-2x2",
+    "persona-1",
+    "process-h-4",
+    "process-h-5",
+    "pyramid-4",
+    "quote-center",
+    "quote-wall-6",
+    "statement-center",
+    "swot-2x2",
+    "table-4x3",
+    "team-3",
+    "timeline-h"
+  ],
+  "families": [
+    "agenda",
+    "bullets",
+    "cards",
+    "chart",
+    "code",
+    "compare",
+    "funnel",
+    "image-text",
+    "matrix",
+    "metrics",
+    "persona",
+    "process",
+    "pyramid",
+    "quote",
+    "statement",
+    "table",
+    "team",
+    "timeline"
+  ],
+  "narratives": {
+    "esg-disclosure": {
+      "title": "2026 可持续发展报告",
+      "pages": [
+        "cover",
+        "agenda",
+        "metrics",
+        "chart",
+        "timeline",
+        "table",
+        "statement",
+        "closing"
+      ]
+    }
+  },
+  "sample_pages": 32,
+  "engine": {
+    "version": "1.0.0b11",
+    "min": "1.0.0b11"
+  },
+  "colorBucket": "green",
+  "tone": "light",
+  "variantOf": "builtin-esg",
+  "variantKind": "color"
+}
